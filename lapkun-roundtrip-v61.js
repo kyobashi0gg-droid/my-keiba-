@@ -489,7 +489,8 @@
   #v4DetailBody .v4-table .v73-own-mark-hidden{display:none!important}
   #v4DetailBody .v73-lapkun-mark{display:inline-block;vertical-align:baseline;margin-right:4px;font-size:1.15em;font-weight:950;line-height:1.2;white-space:nowrap;color:#176444}
   #v4DetailBody .v73-lapkun-mark.v73-axis{color:#b3262d}
-  #v4DetailBody .v73-lapkun-mark.v73-main{color:#176444}
+  /* Draw the main-selection circle explicitly: Android Japanese fonts render ○ unusually small. */
+  #v4DetailBody .v73-lapkun-mark.v73-main{color:#176444;box-sizing:border-box;width:.86em;height:.86em;border:2.5px solid currentColor;border-radius:50%;overflow:hidden;text-indent:-9999px;vertical-align:-.06em}
   #v4DetailBody .v73-lapkun-mark.v73-partner{color:#245b85}
   #v4DetailBody .v73-lapkun-mark.v73-extra{color:#9a6818}
   #v4DetailBody .v73-lapkun-mark.v73-skip{color:#758078}
