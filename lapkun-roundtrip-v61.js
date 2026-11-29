@@ -349,6 +349,7 @@
       if(!window.confirm(message)){status.textContent='保存をキャンセルしました。既存データは変更していません。';return;}
       store(r,value);
       draw(panel,r);
+      syncRaceMarks(r);
       panel.querySelector('.v61-status').textContent='保存完了：'+source+'から本線33・馬別評価'+value.horses.length+'頭・2頭セット'+value.pairs.length+'組を反映しました。';
     }
     body.querySelector('.v65-paste').addEventListener('click',async()=>{
@@ -395,9 +396,54 @@
       if(window[globalName])done();
     });
   }
+  // Read-only race-card marks derived from the existing saved roundtrip result.
+  // Do not write userMark or remove table cells: older metric modules use column indices.
+  function markFor(entry){
+    if(!entry)return null;
+    if(entry.tier==='A'){
+      if(/軸/.test(entry.role||''))return {symbol:'◎',label:'A 軸',kind:'axis'};
+      if(/本線/.test(entry.role||''))return {symbol:'○',label:'A 本線',kind:'main'};
+      return {symbol:'▲',label:'A 相手',kind:'partner'};
+    }
+    if(entry.tier==='B')return {symbol:'△',label:'B 広げる',kind:'extra'};
+    if(entry.tier==='X')return {symbol:'×',label:'X 見送り',kind:'skip'};
+    return null;
+  }
+  function syncRaceMarks(r){
+    const table=document.querySelector('#v4DetailBody .v4-table');
+    if(!r||!table)return;
+    const result=load(r);
+    const byHorse=new Map((result?.horses||[]).map(h=>[String(h.number)+'|'+norm(h.name),h]));
+    const byId=new Map((r.horses||[]).map(h=>[String(h.id),h]));
+    for(const th of table.querySelectorAll('thead th')){
+      if(th.textContent.trim()==='自分印')th.classList.add('v73-own-mark-hidden');
+    }
+    for(const tr of table.querySelectorAll('tbody > tr:not(.v4-horse-detail-row)')){
+      tr.querySelector('.v4-mark-select')?.closest('td')?.classList.add('v73-own-mark-hidden');
+      const cell=tr.querySelector('.v4-name')||tr.children[1];
+      const horse=byId.get(String(tr.querySelector('[data-v4-expand]')?.dataset.v4Expand||''));
+      if(!cell||!horse)continue;
+      const entry=byHorse.get(String(horse.number)+'|'+norm(horse.name));
+      const mark=markFor(entry);
+      let span=cell.querySelector('.v73-lapkun-mark');
+      if(!mark){if(span)span.remove();continue;}
+      if(!span){
+        span=document.createElement('span');
+        span.className='v73-lapkun-mark';
+        cell.insertBefore(span,cell.firstChild);
+      }
+      const className='v73-lapkun-mark v73-'+mark.kind;
+      if(span.className!==className)span.className=className;
+      if(span.textContent!==mark.symbol)span.textContent=mark.symbol;
+      const label='ラップ君：'+mark.label;
+      if(span.title!==label)span.title=label;
+      if(span.getAttribute('aria-label')!==label)span.setAttribute('aria-label',label);
+    }
+  }
   function decorate(){
     const r=currentRace(),body=document.querySelector('#v4DetailBody');
     if(!r||!body)return;
+    syncRaceMarks(r);
     let panel=body.querySelector('#v61RoundtripPanel');
     if(panel)return;
     panel=document.createElement('section');panel.id='v61RoundtripPanel';panel.className='v61-panel';
@@ -428,8 +474,25 @@
   function schedule(){clearTimeout(timer);timer=setTimeout(decorate,110);}
   document.addEventListener('click',e=>{if(e.target?.closest?.('[data-v4-race],.v4-race-card,[data-v4-expand],.v4-nav'))schedule();},true);
   for(const ev of ['pageshow','mykeiba:resume','mykeiba:modules-ready','mykeiba:db-result-decorated'])window.addEventListener(ev,schedule);
+  // The detail table may be rebuilt after sorting, odds updates, or data imports.
+  // Only schedule on insertion of a new table/row; our own span updates are ignored.
+  const detailBody=document.querySelector('#v4DetailBody');
+  if(detailBody&&typeof MutationObserver!=='undefined'){
+    const observer=new MutationObserver(records=>{
+      if(records.some(record=>Array.from(record.addedNodes).some(node=>
+        node.nodeType===1&&(node.matches?.('.v4-table, .v4-table-wrap, tbody, tr')||node.querySelector?.('.v4-table')))))schedule();
+    });
+    observer.observe(detailBody,{childList:true,subtree:true});
+  }
   const style=document.createElement('style');
   style.textContent=`
+  #v4DetailBody .v4-table .v73-own-mark-hidden{display:none!important}
+  #v4DetailBody .v73-lapkun-mark{display:inline-block;vertical-align:baseline;margin-right:4px;font-size:1.15em;font-weight:950;line-height:1.2;white-space:nowrap;color:#176444}
+  #v4DetailBody .v73-lapkun-mark.v73-axis{color:#b3262d}
+  #v4DetailBody .v73-lapkun-mark.v73-main{color:#176444}
+  #v4DetailBody .v73-lapkun-mark.v73-partner{color:#245b85}
+  #v4DetailBody .v73-lapkun-mark.v73-extra{color:#9a6818}
+  #v4DetailBody .v73-lapkun-mark.v73-skip{color:#758078}
   .v61-panel{margin:11px 0;border:1px solid #bcdccc;border-radius:17px;background:#fff;padding:12px;color:#345b45}
   .v61-root>summary{font-size:14px;font-weight:950;cursor:pointer;color:#196141}
   .v61-root>summary small{display:block;color:#789588;font-size:10px;margin-top:3px}
@@ -507,5 +570,5 @@
   .v61-advanced{margin-top:12px;border-top:1px solid #e4eee7;padding-top:9px}.v61-advanced p{font-size:10px;color:#83948a}`;
   document.head.appendChild(style);
   schedule();
-  window.MyKeibaRoundtripV61={dataText,parse,summaryHTML,decorate,load,openConsult};
+  window.MyKeibaRoundtripV61={dataText,parse,summaryHTML,decorate,load,openConsult,syncRaceMarks};
 })();
