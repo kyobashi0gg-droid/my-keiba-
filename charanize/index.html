@@ -1137,7 +1137,7 @@ function compactCharaText(){
   out.push(label+'：平均'+f(vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null)+'／有効'+vs.length+'/'+d.arr.length+'／50超'+vs.filter(x=>x>50).length+'／56以上'+vs.filter(x=>x>=56).length+'／44以下'+vs.filter(x=>x<=44).length);
  }
  out.push('軸順：逃/先/追/脚/ギ（同級のみ逃/先/脚/ギ）',
- '値(本人走数:基準数)。個体基点は軸順。',
+ '値(本人走数:基準数)、同級のみ基準数は冒頭参照。個体基点は軸名で集約。',
  '馬番|馬名|原指数(走数)|同級偏差値|レース内偏差値|馬自身偏差値|個体基点(軸順)|同距離帯/同芝ダ走数');
  for(const st of [...d.arr].sort((a,b)=>(Number(a.h.number)||999)-(Number(b.h.number)||999))){
   const dual=charDualAxes(d,st);
@@ -1147,15 +1147,10 @@ function compactCharaText(){
   const dist=Number(String(r.condition||'').match(/\d+/)?.[0]);
   const basis=x=>x.target?clean([x.target.date,x.target.where,x.target.surfaceDistance].filter(Boolean).join(' ')):'—';
   const raw=pack(labs.map(([k])=>f(v11ClassRaw(st,k))+'('+counts(k)+')'));
-  const cls=pack(axes.map(([k])=>f(v6ClassScore(st,co,k))+'('+counts(k)+':'+(co.stats?.[k]?.n??0)+')'));
+  const cls=pack(axes.map(([k])=>f(v6ClassScore(st,co,k))+'('+counts(k)+')'));
   const field=pack(dual.map(x=>f(x.fieldSc.score)+'('+x.fieldCount+':'+x.fieldSc.n+')'+(x.fieldBroad?'*':'')));
   const own=pack(dual.map(x=>f(x.ownSc.score)+'('+(x.target?1:0)+':'+x.ownSc.n+')'+(x.ownBroad?'*':'')));
-  out.push([st.h.number,st.h.name,raw,cls,field,own,dual.every(x=>basis(x)===basis(dual[0]))?basis(dual[0]):dual.map(basis).join('/'),all.filter(z=>charDualBand(getDist(z))===charDualBand(dist)).length+'/'+all.length].map(clean).join('|'));
- }
- // These use the same raw class-comparison values as the per-horse table, not a new score.
- for(const [k,label] of labs){
-  const top=d.arr.map(st=>({st,v:v11ClassRaw(st,k)})).filter(x=>Number.isFinite(x.v)).sort((a,b)=>b.v-a.v).slice(0,5);
-  out.push(label+'原指数TOP5：'+(top.map(x=>clean(x.st.h.number+' '+x.st.h.name)+' '+f(x.v)).join('／')||'—'));
+  out.push([st.h.number,st.h.name,raw,cls,field,own,(()=>{const groups=new Map();dual.forEach((x,i)=>{const b=basis(x);if(!groups.has(b))groups.set(b,[]);groups.get(b).push(['逃','先','追','脚','ギ'][i]);});return groups.size===1?basis(dual[0]):[...groups].map(([b,ks])=>ks.join('')+':'+b).join('／');})(),all.filter(z=>charDualBand(getDist(z))===charDualBand(dist)).length+'/'+all.length].map(clean).join('|'));
  }
  out.push('v1.9でMY KEIBA LABと統合。対象レース結果は参照しない。');
  return out.join('\n');
