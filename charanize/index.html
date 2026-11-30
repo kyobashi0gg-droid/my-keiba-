@@ -1105,7 +1105,8 @@ function v9ClassOverview(d,co){
  <div class="v9Caution">数字は同級標本内の相対偏差値です。追走指数は負荷指標のため優劣判定に含めません。指数基準を超えた頭数は勝ち馬の頭数や勝率を意味しません。基準未達とデータ不足は分けています。</div></details>`;
 }
 
-function v6Render(d){const co=v6ClassCohort(d.r);v10RawOverview(d);v9ClassOverview(d,co);window.CHARA_DB_COHORT_BRIDGE?.decorate(document.getElementById('classRaceOverview'),co,d,v6ClassScore);document.getElementById('charaOfficialGuide').innerHTML=v7Guide(d);document.getElementById('charaClassProfile').innerHTML=v6ClassPanel(d,co);document.getElementById('charaFieldMatrix').innerHTML=v6GroupPanel(d,co);}
+let compactSnapshot=null;
+function v6Render(d,co){v10RawOverview(d);v9ClassOverview(d,co);window.CHARA_DB_COHORT_BRIDGE?.decorate(document.getElementById('classRaceOverview'),co,d,v6ClassScore);document.getElementById('charaOfficialGuide').innerHTML=v7Guide(d);document.getElementById('charaClassProfile').innerHTML=v6ClassPanel(d,co);document.getElementById('charaFieldMatrix').innerHTML=v6GroupPanel(d,co);}
 
 function charRender(){if(!document.getElementById('charaDashboard'))return;let d=charData();if(!d)return;let base=d.br;let sizes=labs.map(([k,label])=>label+':'+base[k].n);let mode=baseMode==='race'?'出走馬の相対比較':'収録過去走（重複を除いた同芝ダ・距離）';
 let warn=anyRefCaution(base)?'｜※一部の軸は母数30未満、参考値に注意':'';
@@ -1114,19 +1115,20 @@ if(state.surface==='all')scope+=' ｜ ⚠ 芝・ダ混在モードは比較不�
 if(state.span==='profile5')scope+=' ｜ 直近5走に5〜1の重みで平均'; else if(state.span!=='last')scope+=' ｜ ⚠ 各軸の最高値が異なるレース由来の可能性';
 document.getElementById('charaCohort').textContent=scope;
 document.getElementById('charaCards').innerHTML=charCards(d);
-document.getElementById('charaFocus').innerHTML=charFocus(d);v6Render(d);
+document.getElementById('charaFocus').innerHTML=charFocus(d);const co=v6ClassCohort(d.r);v6Render(d,co);compactSnapshot={d,co};
 }
 
 function compactCharaText(){
- const d=charData();if(!d||!d.arr.length)throw Error('レースを選択してください');
+ const snapshot=compactSnapshot;if(!snapshot||snapshot.d.r!==race()||!snapshot.d.arr.length)throw Error('レース画面を再表示してください');
+ const {d,co}=snapshot;
  if(state.span!=='profile5'||state.surface!=='course')throw Error('指数の表示条件を「過去5走の加重平均」「同じ芝・ダート」に戻してください');
- const r=d.r,co=v6ClassCohort(r),axes=labs.filter(([k])=>k!=='tsui');
+ const r=d.r,axes=labs.filter(([k])=>k!=='tsui');
  const clean=v=>String(v??'—').replace(/[\r\n|\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]+/g,' ').trim()||'—';
  const f=v=>Number.isFinite(v)?v.toFixed(1):'—';
  const pack=(values)=>values.join('/');
  const out=['【CHARANIZE LAB｜コンパクト相談 v1.9】',
  '開催：'+[r.date,r.venue,r.raceNo+'R',r.name,r.condition].map(clean).join(' ')+'／全'+d.arr.length+'頭',
- '基準：直近5走加重平均・同芝ダ。過去走詳細は週次DB LAB JSON。追＝負荷。—＝保留。*＝距離混合参考。',
+ '画面②と同一標本。過去走は週次JSON。追＝負荷、—＝保留、*＝距離混合。',
  '同級標本：'+(co.valid?[co.className,co.scope,co.records+'走',co.horses+'頭',co.source==='db'?'DB LAB':'新聞'].join('／'):'保留 '+clean(co.reason)),
  '同級標本指数件数（逃/先/脚/ギ）：'+pack(axes.map(([k])=>co.stats?.[k]?.n??0))];
  if(co.dbReason)out.push('DB標本代替理由：'+clean(co.dbReason));
@@ -1135,7 +1137,7 @@ function compactCharaText(){
   out.push(label+'：平均'+f(vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null)+'／有効'+vs.length+'/'+d.arr.length+'／50超'+vs.filter(x=>x>50).length+'／56以上'+vs.filter(x=>x>=56).length+'／44以下'+vs.filter(x=>x<=44).length);
  }
  out.push('軸順：逃/先/追/脚/ギ（同級のみ逃/先/脚/ギ）',
- '各セル：値(有効走数:比較標本数)。個体は最新該当走:別走数、基点は軸順で記載。',
+ '値(本人走数:基準数)。個体基点は軸順。',
  '馬番|馬名|原指数(走数)|同級偏差値|レース内偏差値|馬自身偏差値|個体基点(軸順)|同距離帯/同芝ダ走数');
  for(const st of [...d.arr].sort((a,b)=>(Number(a.h.number)||999)-(Number(b.h.number)||999))){
   const dual=charDualAxes(d,st);
