@@ -998,53 +998,34 @@ function consultCreateText(scope){
  if(!race||!runners.length)throw Error('出走レースを選択してください。');
  const chosen=scope==='horse'?runners.filter(r=>r[1]===app.current):runners;
  if(!chosen.length)throw Error('相談対象の馬を選択してください。');
- const lines=[
- '【CHARANIZE DB LAB｜ラップ君に相談／指数・偏差値・馬キャラ v2】',
+ const clean=v=>String(v??'—').replace(/[\r\n|\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]+/g,' ').trim()||'—';
+ const dev=axes=>axes?axes.map(a=>a.label+':'+(a.score==null?'—':Math.round(a.score))+'('+a.sourceN+':'+a.n+')'+(a.fallback?'*':'')).join('/'):'—';
+ const lines=['【CHARANIZE DB LAB｜予備用コンパクト相談 v1.9】',
  '開催：'+app.raceDate+' '+app.raceVenue+' '+app.raceNo+'R '+race[0]+' '+race[1]+race[2]+'m',
- '対象：'+(scope==='horse'?'選択馬':'全出走馬')+chosen.length+'頭 / メンバー'+runners.length+'頭',
- '',
- '【重要】これはCHARANIZE指数側の補足資料。MY KEIBA LABのDB33、新聞PDF、テン/上がり順位、調教、相手関係を別途照合。欠けた資料を推測で埋めないこと。',
- '・出走馬内偏差値は選択レースの全頭を比較。芝ダと距離帯を揃えた直近5走の加重平均。比較対象5頭未満は保留。',
- '・馬自身の偏差値は今回の出走前の最新過去走と、自分の別走（最低3走）を比較。今回のレース結果は含まない。',
- '・各偏差値50は比較集団の平均。距離混合参考は能力・適性の断定に使わない。芝とダートを混合しない。',
- '・逃は初速、先は二の脚、追走は負荷経験。脚力指数は差し馬に有利な偏りに注意。脚力上位を瞬発力最上位と見なさない。',
- '・持続力型、瞬発型などは仮説。上がり順位、走った位置、相手レベル、ラスト6F実33、中弛みと再加速で確認する。',
- '・33＝ラスト6F前半3F−後半3F。実33はレース全体値。大逃げ・分離の後続実効33とは分ける。指数上位を機械的に本命にしない。',
- '',
- '【分析の依頼】',
- '1. 全頭の逃・先・追走から隊列と先行圧の材料を探す。33予測はテン順・実通過順・中盤の緩みと照合。',
- '2. 出走馬内偏差値と馬自身の偏差値を別々に評価し、今回のクラスと相手関係での再現性を検討。',
- '3. 高脚力だが上がり順位が低い馬について、格上能力、持続力、先行負荷、キレ負け等の原因を比較。',
- '4. 33適合型／33がズレても能力で勝ち切る能力克服型／今回のメンバーで力を出す型を分ける。',
- '5. 偏差値・馬キャラ・33・調教を総合し、A/B候補を論じる。未確認の情報は保留。',
- ];
- lines.push(...consultClassProfile(app.db,app.races,window.__CH_PRIVATE?.lapRuns,race,app.raceDate,runners));
- lines.push('【追加分析の依頼】同級標本比較からメンバー能力構成を把握し、テンP・実通過順・希望ペースと照合して33を独立予測する。各シナリオで必要な能力（ギア・持続・先行・追走負荷下の脚など）を特定し、突出能力のある馬を検討。A/B各馬の採用理由と未経験条件を明記。M指数が別途あれば同じ過去走で照合し、低い追走指数だけで未経験馬を切らない。');
+ '対象：'+chosen.length+'/'+runners.length+'頭。通常は週次JSON＋CHARANIZE LAB三偏差値を使用。',
+ '偏差値：値(本人走数:基準数)、*距離混合参考、—保留。原指数軸順＝逃/先/追/脚/ギ。'];
+ // Only the alternate cohort summary, never a substitute for the CHARANIZE LAB screen.
+ const classLines=consultClassProfile(app.db,app.races,window.__CH_PRIVATE?.lapRuns,race,app.raceDate,runners);
+ lines.push('同級標本はDB LAB独自参考（CHARANIZE LAB優先）');
+ lines.push(...classLines.filter(x=>!/^(※|基準：|【追加分析)/.test(x)));
+ lines.push('馬番|馬名|レース内偏差値|馬自身偏差値|個体基点|同距離帯/同芝ダ|出典差大の走数');
  for(const [no,name] of chosen){
-  lines.push('','■ '+(no??'—')+'番 '+String(name).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]/g,''));
   const h=getHorse(name);
-  if(!h){lines.push('指数DB未収録。偏差値・馬キャラは保留');continue;}
-  const raw=horseRows(name),all=deviationRuns(raw,race[1],race[2],app.raceDate,true);
-  const same=deviationRuns(raw,race[1],race[2],app.raceDate,false);
+  if(!h){lines.push([no,name,'—','—','—','0/0','—'].map(clean).join('|'));continue;}
+  const raw=horseRows(name),all=deviationRuns(raw,race[1],race[2],app.raceDate,true),same=deviationRuns(raw,race[1],race[2],app.raceDate,false);
   const field=fieldDeviationFor(name),self=personalDeviationFor(name,all);
-  lines.push('出走馬内偏差値：'+consultDeviation(field?.axes));
-  lines.push('馬自身の偏差値：'+consultDeviation(self?.axes)+(self?.latest?' / 基点 '+runSummary(self.latest):''));
-  lines.push('過去走：同芝ダ'+all.length+'走、同距離帯'+same.length+'走（DB最大10走）');
-  const charaRows=same.length?same:all;
-  if(!same.length&&all.length)lines.push('馬キャラは同距離帯に指数なし。芝ダ一致の異距離から参考評価。');
-  lines.push(...consultHorseCharacter(name,charaRows));
-  for(const r of all.slice(0,4)){
-   const ix=r[9]||[];
-   lines.push('過去走：'+runSummary(r)+' 通過'+(r[7]||'—')+' 上がり'+(r[8]??'—')+
-   ' / 逃'+fmt(ix[0])+' 先'+fmt(ix[1])+' 追'+fmt(ix[2])+' 脚'+fmt(ix[3])+' ギ'+fmt(ix[4]));
-  }
-  const laps=lapMatches(name,all).slice(0,4);
-  if(laps.length)for(const x of laps)lines.push('実33：'+runSummary(x.ch)+' レース全体'+(num(x.raw?.[4])?(x.raw[4]>0?'+':'')+fmt(x.raw[4]):'—')+' 場一致'+(x.courseConfirmed?'確認':'未確認'));
-  else lines.push('実33照合：一致する記録なし（DB原本を別途確認）');
-  const issues=all.filter(r=>largeSourceDifference(r).large).length;
-  if(issues)lines.push('⚠同一過去走で指数出典差が大きい'+issues+'走。既存採用値を維持。');
+  lines.push([no,name,dev(field?.axes),dev(self?.axes),self?.latest?runSummary(self.latest):'—',same.length+'/'+all.length,all.filter(r=>largeSourceDifference(r).large).length].map(clean).join('|'));
  }
- lines.push('','【回答希望】','まず指数・偏差値・馬キャラの発見と根拠を説明。MY KEIBA LAB資料と統合するときは33予測と能力評価を分け、未確認事項を明示。事前予測をレース結果から後付けしないでください。');
+ lines.push('過去走（直近5走・同芝ダ）','馬番|馬名|日付・場・R・条件・着順|通過|上がり|原指数|実33/場照合');
+ for(const [no,name] of chosen){
+  if(!getHorse(name))continue;
+  const all=deviationRuns(horseRows(name),race[1],race[2],app.raceDate,true),laps=lapMatches(name,all);
+  for(const r of all.slice(0,5)){
+   const x=laps.find(z=>z.ch===r||runSummary(z.ch)===runSummary(r)),v=x?.raw?.[4];
+   const lp=v==null?'—':fmt(v)+'/'+(x.courseConfirmed?'一致':'未確認');
+   lines.push([no,name,runSummary(r),r[7],r[8],Array.from({length:5},(_,k)=>fmt(r[9]?.[k])).join('/'),lp].map(clean).join('|'));
+  }
+ }
  return lines.join('\n');
 }
 async function consultCopy(s){
@@ -1062,7 +1043,7 @@ function initCharaConsult(){
   if(btn.disabled)return;
   btn.disabled=true;share.disabled=true;
   try{
-   status.textContent='全頭の指数・偏差値・馬キャラを照合中…';
+   status.textContent='予備用の指数・偏差値を照合中…';
    const value=consultCreateText(scope.value);
    preview.hidden=false;box.value=value;
    if(mode==='share'&&typeof navigator.share==='function'){
