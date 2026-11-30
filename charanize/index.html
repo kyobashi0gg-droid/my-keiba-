@@ -231,6 +231,13 @@
 
 <section id="classRaceOverview" class="v9ClassOverview" aria-label="同クラス水準と出走馬の比較"></section>
 
+<section class="panel" id="charaCompactConsult">
+ <div class="heading"><div><div class="kicker">LAP-KUN · v1.9</div><h2>ラップ君に相談（コンパクト）</h2></div></div>
+ <p class="note">全馬の同級標本・出走馬内・馬自身の偏差値と原指数を1回でコピー。過去走の詳細は週次DB LAB JSONを参照します。</p>
+ <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="smallbtn" id="compactCharaCopy" style="flex:1;min-height:44px">今のChatで続ける（コピー）</button><button type="button" class="smallbtn" id="compactCharaShare" style="flex:1;min-height:44px">新しいChatに共有</button></div>
+ <p id="compactCharaStatus" class="note" role="status" aria-live="polite">過去5走加重平均・同じ芝ダで出力します。</p>
+ <details id="compactCharaPreview" hidden><summary>相談文の全文を確認する</summary><textarea id="compactCharaText" readonly rows="8" style="width:100%;box-sizing:border-box;font:inherit"></textarea></details>
+</section>
 <section class="panel" id="charaDashboard" aria-label="CHARANIZEキャラ偏差値メイン画面">
   <div class="heading"><div><div class="kicker">CHARACTER PROFILE · MAIN</div><h2>馬のキャラ偏差値</h2></div><span class="tag">偏差値50＝比較集団の平均</span></div>
   <div class="charaIntro"><b>目的：予想より先に馬の個性を把握。</b>「逃・先・追負荷・脚・ギア」を同じ物差しで可視化します。<b>隊列・逃げ先行の判断はsmarRcと照合</b>し、この画面だけで決めません。キャラは過去5走から合成します。<b>集団内偏差値と、指数原値の水準は別</b>です。過去の高指数が近走不振で埋もれないよう、最高値と近況を分けます。追走は負荷の大きさを表し、偏差値が高い＝強いとは限りません。</div>
@@ -692,7 +699,7 @@ for(const id of ['v4target','v4aTrack','v4bTrack','v4aIndex','v4bIndex','v4aPace
 sync(true);
 })();
 </script>
-<script src="./db-cohort-bridge-v1.js?v=20261119-2"></script>
+<script src="./db-cohort-bridge-v1.js?v=20261201-compact"></script>
 <script>
 (()=>{'use strict';
 const labs=[['nige','逃'],['sen','先'],['tsui','追負'],['ashi','脚'],['gear','ギ']];
@@ -793,7 +800,7 @@ function charDualRawDetail(r,h,k,broad=false){
  if(state.span==='last')return {v:valid[0].indices[k].value,n:valid.length};
  return {v:Math.max(...valid.map(z=>z.indices[k].value)),n:valid.length};
 }
-function charDualDeviation(d,st){
+function charDualAxes(d,st){
  const surf=String(d.r.condition||'')[0],distance=Number(String(d.r.condition||'').match(/\d+/)?.[0]);
  const axes=labs.map(([k,label])=>{
   // Switch the WHOLE entrant reference to broad mode if the strict cohort/target fails.
@@ -823,8 +830,12 @@ function charDualDeviation(d,st){
   const ownBroad=ownStrict.score===null;
   const ownSc=ownBroad?dualScore(target?.indices?.[k]?.value,otherValues(true),3):ownStrict;
   return {label,k,fieldSc,fieldBroad:useBroad,fieldCount:my?.n||0,
-   ownSc,ownBroad,targetRaw:target?.indices?.[k]?.value,raw:my?.v};
+   ownSc,ownBroad,targetRaw:target?.indices?.[k]?.value,raw:my?.v,target};
  });
+ return axes;
+}
+function charDualDeviation(d,st){
+ const axes=charDualAxes(d,st);
  const cell=(v,n,raw,broad,sourceN)=>{
   const shown=v==null?'—':v.toFixed(0);
   const detail=v==null?(raw==null?'該当指数不足':'標本不足・変動小'):'原'+fmtVal(raw);
@@ -858,7 +869,7 @@ function v6CandidateRuns(r,h){let target=(r.condition||'').charAt(0);return h.ru
 function v6TargetClass(r){return v6Class(r.name)||null}
 function v6PaperClassCohort(r){if(v6IsJumpRace(r))return {className:null,valid:false,reason:'障害競走は平地指数のクラス比較対象外です'};let className=v6TargetClass(r),sf=(r.condition||'').charAt(0),dist=Number(((r.condition||'').match(/\d+/)||[])[0]);
  if(!className||!['芝','ダ'].includes(sf)||!dist)return {className,valid:false,reason:'開催クラスが不明、または芝ダ・距離を特定できません'};
- let data=v6Pool().filter(o=>o.sf===sf&&v6Class(o.z.summary?.split(' ')[0])===className),chosen,scope;
+ let cutoff=String(r.date||'').replace(/\D/g,'').slice(-6);let data=v6Pool().filter(o=>{const day=String(o.z.date||'').replace(/\D/g,'').slice(-6);return cutoff.length===6&&day.length===6&&day<cutoff&&o.sf===sf&&v6Class(o.z.summary?.split(' ')[0])===className}),chosen,scope;
  let exact=data.filter(o=>o.dist===dist);let near=data.filter(o=>groupDistance(o.dist)===groupDistance(dist));
  if(exact.length>=20){chosen=exact;scope='同クラス・同芝ダ・同距離'}
  else if(near.length>=30){chosen=near;scope='同クラス・同芝ダ・同距離帯'}
@@ -1105,6 +1116,62 @@ document.getElementById('charaCohort').textContent=scope;
 document.getElementById('charaCards').innerHTML=charCards(d);
 document.getElementById('charaFocus').innerHTML=charFocus(d);v6Render(d);
 }
+
+function compactCharaText(){
+ const d=charData();if(!d||!d.arr.length)throw Error('レースを選択してください');
+ if(state.span!=='profile5'||state.surface!=='course')throw Error('指数の表示条件を「過去5走の加重平均」「同じ芝・ダート」に戻してください');
+ const r=d.r,co=v6ClassCohort(r),axes=labs.filter(([k])=>k!=='tsui');
+ const clean=v=>String(v??'—').replace(/[\r\n|\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]+/g,' ').trim()||'—';
+ const f=v=>Number.isFinite(v)?v.toFixed(1):'—';
+ const pack=(values)=>values.join('/');
+ const out=['【CHARANIZE LAB｜コンパクト相談 v1.9】',
+ '開催：'+[r.date,r.venue,r.raceNo+'R',r.name,r.condition].map(clean).join(' ')+'／全'+d.arr.length+'頭',
+ '基準：直近5走加重平均・同芝ダ。過去走詳細は週次DB LAB JSON。追＝負荷。—＝保留。*＝距離混合参考。',
+ '同級標本：'+(co.valid?[co.className,co.scope,co.records+'走',co.horses+'頭',co.source==='db'?'DB LAB':'新聞'].join('／'):'保留 '+clean(co.reason)),
+ '同級標本指数件数（逃/先/脚/ギ）：'+pack(axes.map(([k])=>co.stats?.[k]?.n??0))];
+ if(co.dbReason)out.push('DB標本代替理由：'+clean(co.dbReason));
+ for(const [k,label] of axes){
+  const vs=d.arr.map(st=>v6ClassScore(st,co,k)).filter(Number.isFinite);
+  out.push(label+'：平均'+f(vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null)+'／有効'+vs.length+'/'+d.arr.length+'／50超'+vs.filter(x=>x>50).length+'／56以上'+vs.filter(x=>x>=56).length+'／44以下'+vs.filter(x=>x<=44).length);
+ }
+ out.push('軸順：逃/先/追/脚/ギ（同級のみ逃/先/脚/ギ）',
+ '各セル：値(有効走数:比較標本数)。個体は最新該当走:別走数、基点は軸順で記載。',
+ '馬番|馬名|原指数(走数)|同級偏差値|レース内偏差値|馬自身偏差値|個体基点(軸順)|同距離帯/同芝ダ走数');
+ for(const st of [...d.arr].sort((a,b)=>(Number(a.h.number)||999)-(Number(b.h.number)||999))){
+  const dual=charDualAxes(d,st);
+  const classRuns=v6CandidateRuns(r,st.h);
+  const counts=k=>classRuns.filter(z=>Number.isFinite(z.indices?.[k]?.value)).length;
+  const all=st.h.runs.filter(z=>whereSurface(z)===String(r.condition||'')[0]);
+  const dist=Number(String(r.condition||'').match(/\d+/)?.[0]);
+  const basis=x=>x.target?clean([x.target.date,x.target.where,x.target.surfaceDistance].filter(Boolean).join(' ')):'—';
+  const raw=pack(labs.map(([k])=>f(v11ClassRaw(st,k))+'('+counts(k)+')'));
+  const cls=pack(axes.map(([k])=>f(v6ClassScore(st,co,k))+'('+counts(k)+':'+(co.stats?.[k]?.n??0)+')'));
+  const field=pack(dual.map(x=>f(x.fieldSc.score)+'('+x.fieldCount+':'+x.fieldSc.n+')'+(x.fieldBroad?'*':'')));
+  const own=pack(dual.map(x=>f(x.ownSc.score)+'('+(x.target?1:0)+':'+x.ownSc.n+')'+(x.ownBroad?'*':'')));
+  out.push([st.h.number,st.h.name,raw,cls,field,own,dual.every(x=>basis(x)===basis(dual[0]))?basis(dual[0]):dual.map(basis).join('/'),all.filter(z=>charDualBand(getDist(z))===charDualBand(dist)).length+'/'+all.length].map(clean).join('|'));
+ }
+ // These use the same raw class-comparison values as the per-horse table, not a new score.
+ for(const [k,label] of labs){
+  const top=d.arr.map(st=>({st,v:v11ClassRaw(st,k)})).filter(x=>Number.isFinite(x.v)).sort((a,b)=>b.v-a.v).slice(0,5);
+  out.push(label+'原指数TOP5：'+(top.map(x=>clean(x.st.h.number+' '+x.st.h.name)+' '+f(x.v)).join('／')||'—'));
+ }
+ out.push('v1.9でMY KEIBA LABと統合。対象レース結果は参照しない。');
+ return out.join('\n');
+}
+async function compactCharaSend(mode){
+ const status=document.getElementById('compactCharaStatus'),preview=document.getElementById('compactCharaPreview'),box=document.getElementById('compactCharaText');
+ try{
+  const data=compactCharaText();box.value=data;preview.hidden=false;preview.open=false;
+  if(mode==='share'&&navigator.share){try{await navigator.share({title:'CHARANIZE LAB コンパクト相談',text:data});status.textContent='共有メニューの操作完了。送信先を確認してください。';return;}catch(e){if(e.name==='AbortError'){status.textContent='共有をキャンセルしました';return;}}}
+  let ok=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data);ok=true;}}catch(e){}
+  if(!ok){preview.open=true;box.focus();box.select();try{ok=document.execCommand('copy');}catch(e){}}
+  status.textContent=ok?'コピー完了（'+data.length.toLocaleString('ja-JP')+'文字）。今のChatへ貼り付けてください。':'自動コピーできません。全文を開いて手動コピーしてください。';
+  if(!ok)preview.open=true;
+ }catch(e){preview.hidden=true;box.value='';status.textContent='生成できません：'+String(e.message||e);}
+}
+document.getElementById('compactCharaCopy').addEventListener('click',()=>compactCharaSend('copy'));
+document.getElementById('compactCharaShare').addEventListener('click',()=>compactCharaSend('share'));
+
 const originalRender=render;
 render=function(){originalRender();charRender()};
 document.getElementById('v10OfficialOverview').addEventListener('change',e=>{if(e.target.id!=='v10LevelSel')return;v10LevelChoice=e.target.value;charRender();});
