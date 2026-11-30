@@ -928,13 +928,78 @@ function consultHorseCharacter(name,rows){
  if(leg)v.push('指数型の仮説：'+leg.textContent.replace(/\s+/g,' ').trim().slice(0,280));
  return v;
 }
+function consultClassProfile(db,races,lapRuns,race,day,runners){
+ const labs=['逃','先','追','脚','ギ'], axes=[0,1,3,4];
+ const numeric=v=>typeof v==='number'&&Number.isFinite(v);
+ const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v<day;
+ const norm=v=>String(v??'').normalize('NFKC').replace(/[\s\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]+/g,'');
+ const venues={東:'東京',新:'新潟',京:'京都',阪:'阪神',中:'中山',小:'小倉',札:'札幌',函:'函館',名:'中京',福:'福島'};
+ const venue=v=>venues[v]||v||'';
+ const cls=v=>{
+  const s=norm(v);if(/障|ジャンプ|JG[123]/i.test(s))return null;
+  if(/G3|GIII/i.test(s))return 'G3';if(/G2|GII/i.test(s))return 'G2';if(/G1|GI/i.test(s))return 'G1';
+  if(/OP|オープン|\(L\)/i.test(s))return 'OP/L';
+  return ['3勝','2勝','1勝','未勝利','新馬'].find(c=>s.includes(c))||null;
+ };
+ const band=d=>d<=1300?'short':d<=1800?'mile':'long';
+ const surface=race[1],distance=Number(race[2]),target=cls(race[0]);
+ const out=['','【収録同級標本比較・レース全体】','基準：CHARANIZE DB LAB蓄積指数（公式クラス平均ではない）。開催日前の記録のみ。各馬は直近5走のうち同芝ダの有効指数を新しい順に5,4,3,2,1で加重平均。1〜2走は少数参考。異距離を含み得るため再現性を別途確認。'];
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day||'')||!['芝','ダ'].includes(surface)||!distance||/障|ジャンプ|JG[123]/i.test(norm(race[0])))return [...out,'比較・TOP5保留：開催日または平地条件が特定できません。'];
+ const entries=runners.map(([no,name])=>{
+  const rr=(db[name]?.[2]||[]).filter(r=>validDate(r[0])).slice().sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
+  return {no,name:norm(name),raw:labs.map((_,i)=>{
+   const x=rr.map((r,j)=>({v:r[9]?.[i],w:5-j,sf:r[3]})).filter(z=>z.sf===surface&&numeric(z.v));
+   return {n:x.length,v:x.length?x.reduce((a,z)=>a+z.v*z.w,0)/x.reduce((a,z)=>a+z.w,0):null};
+  })};
+ });
+ const cohort=[],seen=new Set();
+ if(target)for(const [name,h] of Object.entries(db)){
+  const lr=lapRuns?.byHorse?.[name]||lapRuns?.byHorse?.[norm(name)]||[];
+  for(const r of h?.[2]||[]){
+   if(!validDate(r[0])||r[3]!==surface||!Number(r[4])||!Array.isArray(r[9])||!r[9].some(numeric))continue;
+   const key=[norm(name),r[0],venue(r[1]),r[2],r[3],r[4]].join('|');if(seen.has(key))continue;seen.add(key);
+   let c=cls(r[10]);
+   if(!c&&Array.isArray(lr)){
+    const matches=lr.filter(z=>Array.isArray(z)&&z[0]===r[0]&&venue(z[1])===venue(r[1])&&z[2]===r[3]&&Number(z[3])===Number(r[4]));
+    if(matches.length===1)c=cls(matches[0][10])||cls(matches[0][7]);
+   }
+   if(!c){const card=races?.[[r[0],venue(r[1]),r[2]].join('|')];c=cls(Array.isArray(card)?card[0]:card?.name||card?.race_name||card?.class_name);}
+   if(c===target)cohort.push({name:norm(name),d:Number(r[4]),v:r[9]});
+  }
+ }
+ const exact=cohort.filter(x=>x.d===distance),near=cohort.filter(x=>band(x.d)===band(distance));
+ const chosen=exact.length>=20?exact:near.length>=30?near:cohort.length>=40?cohort:[];
+ const scope=chosen===exact?'同クラス・同芝ダ・同距離':chosen===near?'同クラス・同芝ダ・同距離帯':'同クラス・同芝ダ（距離混合参考）';
+ const stats=labs.map((_,i)=>{const xs=chosen.map(r=>r.v[i]).filter(numeric);if(xs.length<5)return {n:xs.length,mu:null,sd:null};const mu=xs.reduce((a,b)=>a+b,0)/xs.length,sd=Math.sqrt(xs.reduce((a,b)=>a+(b-mu)**2,0)/xs.length);return {n:xs.length,mu,sd:sd>=0.001?sd:null};});
+ const score=(e,i)=>{const v=e.raw[i].v,s=stats[i];return numeric(v)&&numeric(s.sd)?Math.round((50+10*(v-s.mu)/s.sd)*10)/10:null;};
+ const label=e=>String(e.no??'—')+'番 '+e.name;
+ if(!chosen.length)out.push('同級標本比較保留：'+(target?target+'の標本不足（同距離'+exact.length+'走・同距離帯'+near.length+'走・同芝ダ'+cohort.length+'走）':'クラス不明')+'。');
+ else{
+  out.push(target+'／'+scope+'／収録'+chosen.length+'走（'+new Set(chosen.map(r=>r.name)).size+'頭）。偏差値50＝収録標本平均。');
+  for(const i of axes){
+   const valid=entries.map(e=>({e,v:score(e,i)})).filter(x=>numeric(x.v)),n=valid.length;
+   const strong=valid.filter(x=>x.v>=56);
+   out.push(labs[i]+'：平均偏差値 '+(n?(valid.reduce((a,x)=>a+x.v,0)/n).toFixed(1):'保留')+'（'+n+'/'+entries.length+'頭・標本指数'+stats[i].n+'走）／50超 '+valid.filter(x=>x.v>50).length+'頭／50以下 '+valid.filter(x=>x.v<=50).length+'頭／56以上 '+strong.length+'頭／44以下 '+valid.filter(x=>x.v<=44).length+'頭／算出不可 '+(entries.length-n)+'頭');
+   out.push('　56以上：'+(strong.map(x=>label(x.e)+' '+x.v.toFixed(1)).join('、')||'該当なし'));
+  }
+  out.push('【全出走馬の同級標本偏差値】','馬番｜馬名｜逃｜先｜脚｜ギ（括弧内は有効走数、1〜2走は少数参考）');
+  for(const e of entries)out.push([e.no??'—',e.name,...axes.map(i=>{const v=score(e,i);return (numeric(v)?v.toFixed(1):'保留')+'（'+e.raw[i].n+'走）';})].join('｜'));
+ }
+ out.push('','【全出走馬・指数実数値TOP5】','同じ直近5走加重平均。追は負荷経験であり優劣判定ではない。欠損は順位から除外、少数標本は参考。');
+ for(let i=0;i<labs.length;i++){
+  const best=entries.filter(e=>numeric(e.raw[i].v)).sort((a,b)=>b.raw[i].v-a.raw[i].v).slice(0,5);
+  out.push(labs[i]+'指数 TOP5：'+(best.map((e,j)=>(j+1)+'. '+label(e)+' '+e.raw[i].v.toFixed(1)+'（'+e.raw[i].n+'走）').join('／')||'算出不可'));
+ }
+ out.push('※既存の出走馬内偏差値・馬自身の偏差値とは別基準。新聞版とDB採用値・収録時点が異なる場合があり、数値の完全一致は保証しない。指数の発行時期差・相手・馬場・距離を確認し、未経験の能力を不足と決めつけない。');
+ return out;
+}
 function consultCreateText(scope){
  const race=activeRace(),runners=currentRunners();
  if(!race||!runners.length)throw Error('出走レースを選択してください。');
  const chosen=scope==='horse'?runners.filter(r=>r[1]===app.current):runners;
  if(!chosen.length)throw Error('相談対象の馬を選択してください。');
  const lines=[
- '【CHARANIZE DB LAB｜ラップ君に相談／指数・偏差値・馬キャラ v1】',
+ '【CHARANIZE DB LAB｜ラップ君に相談／指数・偏差値・馬キャラ v2】',
  '開催：'+app.raceDate+' '+app.raceVenue+' '+app.raceNo+'R '+race[0]+' '+race[1]+race[2]+'m',
  '対象：'+(scope==='horse'?'選択馬':'全出走馬')+chosen.length+'頭 / メンバー'+runners.length+'頭',
  '',
@@ -953,6 +1018,8 @@ function consultCreateText(scope){
  '4. 33適合型／33がズレても能力で勝ち切る能力克服型／今回のメンバーで力を出す型を分ける。',
  '5. 偏差値・馬キャラ・33・調教を総合し、A/B候補を論じる。未確認の情報は保留。',
  ];
+ lines.push(...consultClassProfile(app.db,app.races,window.__CH_PRIVATE?.lapRuns,race,app.raceDate,runners));
+ lines.push('【追加分析の依頼】同級標本比較からメンバー能力構成を把握し、テンP・実通過順・希望ペースと照合して33を独立予測する。各シナリオで必要な能力（ギア・持続・先行・追走負荷下の脚など）を特定し、突出能力のある馬を検討。A/B各馬の採用理由と未経験条件を明記。M指数が別途あれば同じ過去走で照合し、低い追走指数だけで未経験馬を切らない。');
  for(const [no,name] of chosen){
   lines.push('','■ '+(no??'—')+'番 '+String(name).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]/g,''));
   const h=getHorse(name);
