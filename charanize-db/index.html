@@ -129,14 +129,14 @@
 <div class="race-identity"><strong id="race-title">開催・レースを選択</strong><span id="race-detail"></span></div>
 
 <details class="chara-consult" id="chara-consult">
-<summary>ラップ君に相談｜指数・2種類の偏差値・馬キャラ</summary>
+<summary>ラップ君に相談（予備用コンパクト）</summary>
 <p>MY KEIBA LABと同じ操作で、選択レースの指数分析をChatGPTへ共有。出走馬内・馬自身の偏差値、馬キャラ、根拠となる過去走・実33照合をまとめます。指数データが自動送信されることはありません。</p>
 <div class="chara-consult-actions">
  <label>相談する範囲<select id="chara-consult-scope"><option value="race" selected>選択レースの全頭</option><option value="horse">今選んでいる馬だけ</option></select></label>
  <button class="btn-primary" type="button" id="chara-consult-copy">今のChatで続ける（コピー）</button>
  <button class="btn-outline" type="button" id="chara-consult-share">新しいChatに共有</button>
 </div>
-<div class="chara-consult-status" id="chara-consult-status" role="status" aria-live="polite">レースを選択したらボタンを押してください。全頭の情報を生成します。</div>
+<div class="chara-consult-status" id="chara-consult-status" role="status" aria-live="polite">週次JSONを共有できない場合の予備用です。レースを選択してコピーしてください。</div>
 <details class="chara-consult-preview" id="chara-consult-preview" hidden>
  <summary>相談文の全文を確認・手動コピー</summary>
  <textarea id="chara-consult-text" rows="10" readonly aria-label="ラップ君に渡すCHARANIZE分析データ"></textarea>
@@ -200,6 +200,6 @@
   <p class="gate-hint">指数データはGitHubへ公開せず、ネットに送信しません。この端末のブラウザ内（IndexedDB）にだけ保存されます。端末変更やブラウザデータ消去に備え、元のJSONは保管してください。</p>
   <p class="gate-hint">初回の指数DB設定には従来のJSONを使用してください。設定後は「データ更新」から新しいCHARANIZE指数新聞PDFを追加取り込みできます。</p>
 </section></div>
-<script src="./lap-sync.js?v=20261116-lapimport02" defer></script><script src="./pdf-import.js?v=20261117-pdfclean2" defer></script><script src="./bootstrap.js?v=20261130-classconsult2" defer></script>
+<script src="./lap-sync.js?v=20261116-lapimport02" defer></script><script src="./pdf-import.js?v=20261117-pdfclean2" defer></script><script src="./bootstrap.js?v=20261201-compact" defer></script>
 
 </body></html>
