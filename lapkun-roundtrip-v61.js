@@ -24,66 +24,38 @@
   }
   function dataText(r){
     const detailed=window.MyKeibaLapkunV6?.buildConsultText?.(r);
-    const lines=[
-      '【MY KEIBA LAB｜ラップ君・事前予想＆サイト保存】',
-      `開催・レース：${r.track} ${r.raceNo}R ${r.raceName}`,
-      `開催日：${r.v3DateLabel||'未設定'}`,
-      '【情報源と優先順位】',
-      '・以下のMY KEIBA LAB資料はサイトの現時点の登録内容。過去走のレベル・総評・相手関係は別途DB Lab原本を確認して評価する。',
-      '・CHARANIZE指数はサイトに取り込まない。この会話へ別途送った新聞画像からラップ君が読み取って組み合わせる。画像がなければ「未確認」と明記し、指数や能力を推測しない。',
-      '・テン1Fが欠損でもテン順とテンP、CHARANIZEの逃・先指数、過去の実通過順を使って隊列を確認する。テン/上がり順位は33適性へ直接加点しない。',
-      '・テンPはP15/P30/P50の先行力パターン。非該当・未確認を区別し、Pだけで実際の通過順や逃げ意思を決めない。全出走馬のテンPを確認し、実通過順と照合して初動先行圧を調整する。',
-      '・CHARANIZE追走は負荷、脚指数は差し有利の偏りに注意。芝ダを混ぜず、他場・異距離での指数再現性は慎重に扱う。',
-      '・33はラスト6Fの前半3F−後半3F。芝1400mは2F目〜4F目が前半3F。',
-      '・DBレース総評の「ハイ」「超ハイ」はレースの質で、新聞のペース指数とは別。',
-      '・新聞PDFの人気・オッズは信用しない。最新の実オッズを確認できた場合にのみ妙味を判定。',
-      '【今回の分析順序】',
-      '1. 逃/先指数と実通過順から初動先行圧を確認し、33区間の緩み・途中進出・直線再加速から本線/速い側/遅い側33を先に予測。DB適合が増える方向へ予測を合わせない。',
-      '2. 各馬の実績クラス・過去走総評・勝ち方・相手関係・昇級実績・成長・休養・調教を精査し、33適合と勝ち切る能力を別々に評価する。',
-      '3. 軸・本線・相手（A）と広げる（B）、見送り（X）を設定。同じ33・馬場・位置取りの条件で2頭が同時好走する根拠があるA+A/B+B/A+Bだけ提示する。別シナリオでのみ好走する2頭は無理に組み合わせない。',
-      '4. レース結果を参照せずに事前分析を固定する。未確認の情報は明記し、根拠が弱ければ「見送り」も提示する。',
-      '',
-      '【サイトから送った馬別資料】',
-    ];
-    if(detailed){
-      lines.push(detailed);
-    }else{
-      lines.push(`コース: ${r.v3Course||'—'} / 平均33: ${r.v3Avg33??'—'} / 馬場: ${r.going||'未設定'}`);
-      lines.push('馬番|馬名|テン順|上がり順|調教印|調教採点|前走比');
-      for(const h of r.horses||[]){
-        lines.push([h.number||'—',h.name,h.tenRank||'—',h.agariRank||'—',h.mark||'—',h.trainingScore||'—',h.diff??'—'].map(safe).join('|'));
-      }
-      lines.push('※従来の詳細DB33データは一部取得できていません。サイトでDB評価の保存状況を確認してください。');
-    }
-    const pace=window.MyKeibaPaceSimV42?.consultSection?.(r);
-    if(pace)lines.push('', '【サイトの展開シミュレーション（補助）】',pace);
-    const tenPattern=window.MyKeibaTenPatternV69?.consultSection?.(r);
-    if(tenPattern)lines.push('', '【テンP連動・新方式の比較検証】',tenPattern);
-    const rank=window.MyKeibaLapConsultV46?.siteRankingSection?.();
-    if(rank)lines.push('',rank);
-    const c1400=window.MyKeibaLapConsultV46?.caution1400Section?.(r);
-    if(c1400)lines.push('',c1400);
-    lines.push(
-      '',
-      '【サイトへ戻す分析結果】',
-      'まず通常の文章で、33形成、全馬の能力比較、A/Bの取捨理由、同時好走の可否を説明する。',
-      'その最後に必ず以下の形式でコピペ用の「結果ブロック」を作る。',
-      'これは入力形式の説明であり、ダミーの馬名・数値を残してはいけない。実際に評価した馬・33に置き換え、不要な行は省く。',
-      '本線SCENARIOは必須。FAST/SLOWはシナリオが合理的に成立するときだけ。HORSE・PAIRは無理に増やさず、理由を具体的に。',
-      '「|」は列の区切り専用。理由本文に縦棒や改行を入れない。RACE名は以下と完全一致させる。',
-      '',
-      'MYKEIBA_PAIRRESULT_V1',
-      `RACE|${safe(r.track)}|${safe(r.raceNo)}|${safe(r.raceName)}`,
-      'SCENARIO|MAIN|33下限数値|33上限数値|区間の緩みと再加速を含む根拠',
-      'SCENARIO|FAST|33下限数値|33上限数値|速い側の原因（必要な場合のみ）',
-      'SCENARIO|SLOW|33下限数値|33上限数値|遅い側の原因（必要な場合のみ）',
-      'HORSE|実際の馬番|実際の馬名|A|軸・本線・相手の別|33適合と能力・位置取りの根拠',
-      'HORSE|実際の馬番|実際の馬名|B|広げる|好走条件・能力不確実性と採用理由',
-      'PAIR|A+A|1頭目の実際の馬名|2頭目の実際の馬名|MAIN|2頭が同時好走する理由',
-      'PAIR|B+B|1頭目の実際の馬名|2頭目の実際の馬名|FAST|条件変化で両馬が浮上する理由（必要な場合のみ）',
-      'NOTE|馬場・調教・CHARANIZE画像の未確認事項、買い目上の見送り理由',
-      '【結果ブロック終わり】'
-    );
+    if(!detailed)throw Error('全馬データ生成機能が未読込');
+    const raw=detailed.split('\n'),a=raw.indexOf('■全馬データ'),b=raw.indexOf('■データ上の事実メモ');
+    if(a<0||b<=a)throw Error('全馬データの形式不一致');
+    const header=raw[a+1].split('|'),idx=k=>header.indexOf(k);
+    const wanted=['馬番','馬名','KTM','調教印','調教採点','前走比','新聞33','DB33主評価','DB分類','復活適合','コア33','DB根拠','テン1F過去','テン1F前走','テン順','上がり順'];
+    if(wanted.some(k=>idx(k)<0))throw Error('全馬データの必須項目不足');
+    const p=window.MyKeibaTenPatternV69?.profile?.(r);
+    const pp=new Map((p?.horses||[]).map(x=>[String(x.h.number),x]));
+    const db=window.MyKeibaDbResultBridgeV44?.savedFor?.(r);
+    const ds=new Map((db?.horses||[]).map(x=>[norm(x.name),x]));
+    const rows=raw.slice(a+2,b).filter(x=>x.trim()).map(line=>{
+      const x=line.split('|');if(x.length!==header.length)throw Error('馬別データ列数不一致');
+      const t=pp.get(x[idx('馬番')]),d=ds.get(norm(x[idx('馬名')]));
+      return [...wanted.map(k=>x[idx(k)]),t?.p==null?'未確認':t.p===0?'非該当':'P'+t.p,t?.legacyPosition||'未確認',d?.abilityCode==='ability'?'能力型':'—'].map(v=>safe(v)||'—').join('|');
+    });
+    const lines=['【MY KEIBA LAB｜コンパクト相談 v1.9】',
+      '分析・活用ルールv1.9準拠。馬DB・CHARANIZE LAB三偏差値・週次指数JSON・M指数（提供時）を照合し事前分析。欠損は未確認。',
+      '開催：'+safe(r.v3DateLabel||r.date||'未設定')+' '+safe(r.track)+' '+safe(r.raceNo)+'R '+safe(r.raceName),
+      ...raw.slice(0,a).filter(x=>/^(コース:|平均33ラップ:|レースレベル:|天気:|展開・馬場メモ:)/.test(x)),
+      '■全馬データ',
+      [...wanted,'テンP','旧想定位置','DB能力補助'].join('|'),...rows,
+      '■データ上の事実メモ',
+      'DB33保存：'+(db?'あり':'未確認')+'／出走'+(r.horses||[]).length+'頭'];
+    if(p){
+      const rg=x=>x?fmt(x.min)+'〜'+fmt(x.max):'保留';
+      lines.push('テンP確認 '+p.knownCount+'/'+p.total+'頭（P15 '+p.p15+'・P30 '+p.p30+'・P50 '+p.p50+'・非該当 '+p.none+'・未確認 '+(p.total-p.knownCount)+'）',
+        'サイト試算：初動先行圧 '+p.legacyPressure+'→'+p.pressure+'／参考33 '+rg(p.legacyMain)+'→'+rg(p.reference33)+'（独立予測の参考）');
+    }else lines.push('テンP・サイト試算未確認');
+    lines.push('オッズ・人気は別途最新実値で確認。','【サイトへ戻す分析結果】','v1.9に従い採用能力タイプと根拠を説明し、MYKEIBA_PAIRRESULT_V1で返却。',
+      'RACE|'+safe(r.track)+'|'+safe(r.raceNo)+'|'+safe(r.raceName),
+      'SCENARIO: MAIN必須、FAST/SLOWは合理的な場合。HORSE:A/B、PAIR:同時好走根拠、NOTE:未確認事項。',
+      '【結果ブロック終わり】');
     return lines.join('\n');
   }
   function parse(text,r){
@@ -242,15 +214,15 @@
   function draw(panel,r){
     const result=load(r),body=panel.querySelector('.v61-inside');
     if(!body)return;
-    body.innerHTML=`<p class="v61-help">CHARANIZEの新聞スクショはこのチャットに送ってください。サイトには指数を登録せず、ラップ君がDB・展開・調教と合わせて分析し、その結果だけをここへ保存します。</p>
+    body.innerHTML=`<p class="v61-help">分析・活用ルールv1.9。CHARANIZE LABの三偏差値と週次指数JSONは別途共有し、分析結果だけをここへ保存します。</p>
     ${summaryHTML(result)}
-    <div class="v61-step"><strong>① ラップ君に相談する</strong><p>従来の全馬・DB33・調教・テン順などをまとめた依頼文を作ります。CHARANIZEの画像は別途チャットへ送ります。</p>
+    <div class="v61-step"><strong>① ラップ君に相談する</strong><p>全馬・DB33・調教・テンPを1頭1行でコピーします（v1.9コンパクト版）。</p>
       <div class="v65-send-actions"><button type="button" class="v61-copy">今のChatで続ける（コピー）</button><button type="button" class="v65-share">新しいChatに共有</button></div>
       <p class="v61-readiness" role="status" aria-live="polite">準備状況：待機中。ボタンを押すと全馬データの生成・照合・コピーまで自動で行います。</p>
       <details class="v61-preview" hidden><summary>生成した相談文の全文を確認する</summary>
         <textarea readonly rows="9" aria-label="生成した相談文" class="v61-preview-text"></textarea>
       </details>
-      <p class="v61-help">これまでのラップ君との会話を引き継ぐ場合は左の「今のChatで続ける」を選び、ChatGPTの既存の会話を開いて貼り付けてください。「新しいChatに共有」はAndroidの共有メニューを開きますが、既存チャットは直接指定できません。CHARANIZE画像は従来どおり別送です。</p></div>
+      <p class="v61-help">これまでのラップ君との会話を引き継ぐ場合は左の「今のChatで続ける」を選び、ChatGPTの既存の会話を開いて貼り付けてください。「新しいChatに共有」はAndroidの共有メニューを開きますが、既存チャットは直接指定できません。CHARANIZE LABのコンパクト相談は別送です。</p></div>
     <div class="v61-step"><strong>② ラップ君の結果をサイトへ戻す</strong><p>返信中の「MYKEIBA_PAIRRESULT_V1」から「【結果ブロック終わり】」までを貼り付けます。</p>
       <div class="v65-receive-actions"><button type="button" class="v65-paste">クリップボードから保存</button><button type="button" class="v65-manual" aria-expanded="false">手動で貼り付け</button></div>
       <div class="v65-manual-wrap" hidden><textarea class="v61-input" rows="5" placeholder="MYKEIBA_PAIRRESULT_V1&#10;RACE|東京|11|富士S&#10;SCENARIO|MAIN|+0.3|+0.9|..."></textarea>
