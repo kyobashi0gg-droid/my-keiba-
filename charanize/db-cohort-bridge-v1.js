@@ -50,7 +50,7 @@ function compile(pack){
      if(set.has(id))continue;set.add(id);all++;
      const cls=classify(pack,r,horse);if(!cls)continue;
      identified++;
-     result.push({horse,cls,sf:r[3],dist:Number(r[4]),vals});
+     result.push({horse,cls,sf:r[3],dist:Number(r[4]),vals,day:String(r[0]||'').replace(/\D/g,'').slice(-6)});
    }
  }
  return {rows:result,total:all,known:identified,horseCount:Object.keys(pack.horses).length};
@@ -88,7 +88,8 @@ function cohort(r,deps){
  const cls=targetClass(r),sf=String(r.condition||'').charAt(0);
  const dist=Number((String(r.condition||'').match(/\d+/)||[])[0]);
  if(!cls||!['芝','ダ'].includes(sf)||!dist)return {valid:false,source:'db',reason:'クラス・芝ダ・距離が特定できません',className:cls};
- const data=rows.filter(o=>o.cls===cls&&o.sf===sf);
+ const cutoff=String(r.date||'').replace(/\D/g,'').slice(-6);
+ const data=rows.filter(o=>cutoff.length===6&&o.day.length===6&&o.day<cutoff&&o.cls===cls&&o.sf===sf);
  const exact=data.filter(o=>o.dist===dist),near=data.filter(o=>groupDistance(o.dist)===groupDistance(dist));
  let chosen,scope;
  if(exact.length>=20){chosen=exact;scope='同クラス・同芝ダ・同距離';}
