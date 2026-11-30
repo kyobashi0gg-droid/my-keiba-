@@ -50,7 +50,8 @@
     if(p){
       const rg=x=>x?fmt(x.min)+'〜'+fmt(x.max):'保留';
       lines.push('テンP確認 '+p.knownCount+'/'+p.total+'頭（P15 '+p.p15+'・P30 '+p.p30+'・P50 '+p.p50+'・非該当 '+p.none+'・未確認 '+(p.total-p.knownCount)+'）',
-        'サイト試算：初動先行圧 '+p.legacyPressure+'→'+p.pressure+'／参考33 '+rg(p.legacyMain)+'→'+rg(p.reference33)+'（独立予測の参考）');
+        'サイト試算：旧先行圧 '+p.legacyPressure+'／テンP初動 '+p.pressure+'／33区間 '+(p.intervalPressure||'未確認')+'（'+(p.intervalReason||'根拠未確認')+'）',
+        '参考33：旧 '+rg(p.legacyMain)+'／従来テンP '+rg(p.initialReference33)+'／独立 '+rg(p.reference33)+'（試算・独立予測の参考）');
     }else lines.push('テンP・サイト試算未確認');
     lines.push('オッズ・人気は別途最新実値で確認。','【サイトへ戻す分析結果】','v1.9に従い採用能力タイプと根拠を説明し、MYKEIBA_PAIRRESULT_V1で返却。',
       'RACE|'+safe(r.track)+'|'+safe(r.raceNo)+'|'+safe(r.raceName),
