@@ -108,6 +108,9 @@
     const types=['初速型','二の足型','両立型','二の足候補'];
     const candidates=profiles.filter(x=>types.includes(x.type)&&x.intent>0&&Number.isInteger(Number(x.h.number))&&Number(x.h.number)>0).sort((a,b)=>Number(a.h.number)-Number(b.h.number));
     if(!surface)return {pairs:[],points:null,level:'判定保留',candidates};
+    const potential=profiles.filter(x=>x.intent>0);
+    const classified=potential.filter(x=>types.includes(x.type)||x.type==='その他');
+    const typeCoverage=potential.length?classified.length/potential.length:null;
     const pairs=[];
     const family=x=>x.type==='二の足候補'?'二の足型':x.type;
     const matrix={'初速型':{'初速型':1,'二の足型':2,'両立型':2},'二の足型':{'初速型':1,'二の足型':1,'両立型':2},'両立型':{'初速型':1,'二の足型':2,'両立型':2}};
@@ -130,7 +133,7 @@
     const used=new Set();let sum=0;
     for(const p of pairs){const a=p.a.h.number,b=p.b.h.number;if(used.has(a)||used.has(b))continue;used.add(a);used.add(b);sum+=p.points;}
     const points=Math.round(Math.min(3,sum)*100)/100;
-    return {pairs,points,level:points>=2?'高':points>=1?'やや高':points>0?'中':'低',candidates};
+    return {pairs,points,level:typeCoverage!==null&&typeCoverage<.6?'判定保留（資料不足）':points>=2?'高':points>=1?'やや高':points>0?'中':'低',typeCoverage,candidates};
   }
   function distanceWeight(distance,surface){
     if(!Number.isFinite(distance)||distance<1200||!surface)return null;
@@ -193,7 +196,7 @@
     const v74Reference33=band(legacy.base,mid.pressure);
     const types=typeProfiles(horses,legacy,n),surface=surfaceOf(race),comp=competition(types,surface,n);
     const idx=pressureLevels.indexOf(pressure);
-    const adjustedPressure=ready&&idx>=0&&comp.points!==null?pressureLevels[Math.min(3,idx+(comp.points>=1.5?1:0))]:pressure;
+    const adjustedPressure=ready&&idx>=0&&comp.points!==null?pressureLevels[Math.min(3,idx+(comp.points>=1.5&&!comp.level.startsWith('判定保留')?1:0))]:pressure;
     const next=v75Interval(race,legacy,ready,adjustedPressure,comp);
     const reference33=next.reference;
     return {horses:types,coverage,knownCount:known.length,total:n,
