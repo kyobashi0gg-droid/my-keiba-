@@ -30,7 +30,7 @@
   }
   function desc(p){
     if(!p.ready) return 'テンP取得率60%未満。初動・33区間とも保留。旧方式は比較用。';
-    return '初動と33区間を分離。脚質メモは実通過順ではないため、33区間の根拠不足時は保留。従来試算は比較用。';
+    return '初速・二の足は順位差による仮分類。芝ダ別の枠競合を反映し距離別に33への影響を減衰。砂被り適性・実通過順・中盤の緩みは別途確認。';
   }
   function options(p){
     return [['','未確認'],['15','P15'],['30','P30'],['50','P50'],['0','非該当（表示なし）']]
@@ -62,11 +62,16 @@
   function card(p){
     const rivals=p.strong.map(x=>(x.h.number||'—')+' '+x.h.name).join(' / ')||'該当なし';
     const alerts=p.horses.filter(x=>x.needsReview).map(x=>(x.h.number||'—')+' '+x.h.name).join(' / ')||'なし';
-    return '<div class="v69-title"><div><small>PACE SIM / TEN PATTERN</small><strong>テンP連動・展開シミュレーション <em>v74 検証版</em></strong></div></div>'+
-      '<div class="v69-cols"><div><small>旧方式の先行圧</small><b>'+esc(p.legacyPressure)+'</b></div><div><small>テンP初動先行圧</small><b>'+esc(p.pressure)+'</b></div></div>'+
+    return '<div class="v69-title"><div><small>PACE SIM / TEN PATTERN</small><strong>テンP連動・展開シミュレーション <em>v75 検証版</em></strong></div></div>'+
+      '<div class="v69-cols"><div><small>旧方式の先行圧</small><b>'+esc(p.legacyPressure)+'</b></div><div><small>初動先行圧（枠補正後）</small><b>'+esc(p.adjustedPressure??p.pressure)+'</b></div></div>'+
       '<div class="v69-count">テンP確認 '+p.knownCount+'/'+p.total+'頭（'+count(p.coverage)+'） ／ P15：'+p.p15+'頭・P30：'+p.p30+'頭・P50：'+p.p50+'頭・非該当：'+p.none+'頭</div>'+
-      '<div class="v69-cols"><div><small>33区間先行圧（独立仮説）</small><b>'+esc(p.intervalPressure)+'</b></div><div><small>33区間開始</small><b>'+esc(p.intervalStart==null?'未確認':p.intervalStart+'F目')+'</b></div></div>'+
-      '<div class="v69-range"><div>旧方式の本線33（比較）：<b>'+esc(range(p.legacyMain))+'</b></div><div>従来テンP参考33（比較）：<b>'+esc(range(p.initialReference33))+'</b></div><div>独立33参考帯：<b>'+esc(range(p.reference33))+'</b></div><div>'+esc(p.intervalReason)+'</div></div>'+
+      '<div class="v69-cols"><div><small>33区間先行圧（独立仮説）</small><b>'+esc(p.intervalPressure)+'</b></div><div><small>33区間開始</small><b>'+esc(p.intervalStartLabel||'未確認')+'</b></div></div>'+
+      '<div class="v69-range"><div>旧方式の本線33（比較）：<b>'+esc(range(p.legacyMain))+'</b></div><div>従来テンP参考33（比較）：<b>'+esc(range(p.initialReference33))+'</b></div><div>距離・枠補正33参考帯：<b>'+esc(range(p.reference33))+'</b></div><div>'+esc(p.intervalReason)+'</div></div>'+
+      '<div class="v69-cols"><div><small>枠競合度（'+esc(p.surface||'芝ダ未確認')+'）</small><b>'+esc(p.competition?.level||'保留')+'</b></div><div><small>33への初動反映率（仮）</small><b>'+esc(p.intervalWeight==null?'保留':count(p.intervalWeight))+'</b></div></div>'+
+      '<p class="v69-lines">テンPのみ '+esc(p.pressure)+' → 枠補正後 '+esc(p.adjustedPressure)+' ／ 競合点 '+esc(p.competition?.points??'—')+'（上限3・重複抑制）</p>'+
+      '<details><summary>先行タイプ・枠競合の内訳</summary><p>過去1F順位／前走1F順位／テンT順位。欠損は—。実通過順・砂被り適性は未確認。</p>'+
+      '<div class="v69-list">'+p.horses.map(x=>'<div class="v69-item"><span><strong>'+esc((x.h.number||'—')+' '+x.h.name)+'</strong><small>'+esc(x.type)+' ／ '+esc([x.pastRank??'—',x.prevRank??'—',x.tRank??'—'].join('/'))+' ／ T '+esc(x.tenTime??'—')+'</small></span></div>').join('')+'</div>'+
+      '<p><b>競合候補（上位6組）：</b></p>'+((p.competition?.pairs||[]).slice(0,6).map(x=>'<p class="v69-lines">'+esc(x.a.h.number+' '+x.a.h.name+' × '+x.b.h.number+' '+x.b.h.name+'：'+x.points+'点／'+x.reason)+'</p>').join('')||'<p>確認できる競合なし（欠損に注意）</p>')+'</details>'+
       '<p class="v69-note">'+esc(desc(p))+'</p>'+
       '<p class="v69-lines"><b>先行力上位候補：</b>'+esc(rivals)+'</p>'+
       (alerts!=='なし'?'<p class="v69-alert">脚質メモとテンPの照合が必要：'+esc(alerts)+'</p>':'')+
@@ -110,20 +115,20 @@
     const changed=p.horses.filter(x=>x.p!==null&&['逃げ候補','先行'].includes(x.legacyPosition)&&x.score<.48)
       .map(x=>(x.h.number||'—')+' '+x.h.name+'（'+(x.p===0?'非該当':'P'+x.p)+'、旧位置'+x.legacyPosition+'）');
     return [
-      '■テンP連動・展開シミュレーション v74（試験版）',
+      '■テンP連動・展開シミュレーション v75（試験版）',
       'テンP確認：'+p.knownCount+'/'+p.total+'頭、P15 '+p.p15+'頭 / P30 '+p.p30+'頭 / P50 '+p.p50+'頭 / 非該当 '+p.none+'頭 / 未確認 '+(p.total-p.knownCount)+'頭',
-      '先行圧比較：旧方式 '+p.legacyPressure+' → テンP方式 '+p.pressure,
+      '先行圧比較：旧 '+p.legacyPressure+'／テンP '+p.pressure+'／枠補正 '+p.adjustedPressure+'／競合 '+p.competition.level+' '+p.competition.points+'点／距離反映 '+(p.intervalWeight==null?'保留':count(p.intervalWeight)),
       '33比較：旧本線 '+range(p.legacyMain)+'／従来テンP参考 '+range(p.initialReference33)+'／独立33参考 '+range(p.reference33),
       '33区間先行圧：'+p.intervalPressure+'／開始 '+(p.intervalStart==null?'未確認':p.intervalStart+'F目')+'／'+p.intervalReason,
       '【全出走馬テンP・実際の判断に使う素材（全馬）】',
-      '馬番|馬名|テンP|テン順位|旧方式の想定位置|テンP＋テン順の仮分類',
+      '馬番|馬名|テンP|テン順位|旧方式の想定位置|テンP＋テン順の仮分類|初速タイプ|過去1F順位|前走1F順位|T実数',
       ...p.horses.map(x=>[
         x.h.number||'—',
         x.h.name,
         x.p===null?'未確認':x.p===0?'非該当':'P'+x.p,
         x.h.tenRank??'未確認',
         x.legacyPosition||'不明',
-        x.kind
+        x.kind,x.type,x.pastRank??'—',x.prevRank??'—',x.tenTime??'—'
       ].map(v=>String(v??'—').replace(/[\r\n|]+/g,' / ')).join('|')),
       '先行力上位候補：'+(front.join(' / ')||'なし'),
       '旧方式で先行扱いだがテンP先行根拠の弱い馬：'+(changed.join(' / ')||'なし'),
