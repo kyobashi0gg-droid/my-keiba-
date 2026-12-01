@@ -1,7 +1,7 @@
 /* Pure matching/merge logic. No network, storage, or private-data export. */
 (function (root) {
   'use strict';
-  const fields = ['tenPast1f', 'tenPrev1f', 'tenRank', 'agariRank', 'tenPattern'];
+  const fields = ['tenPast1f', 'tenPrev1f', 'tenRank', 'agariRank', 'tenPattern', 'tenTime'];
   // New feed packets must declare whether their P column was checked.
   // Historical packets remain compatible and are never misread as P=0.
   const TEN_P_START = Date.parse('2026-11-21T06:15:00Z');
@@ -48,7 +48,7 @@
             continue;
           }
           if (h[f] == null || h[f] === '') continue;
-          if (typeof h[f] !== 'number' || !Number.isFinite(h[f]) || (f.endsWith('Rank') ? !Number.isInteger(h[f]) || h[f]<1 || h[f]>18 : h[f]<8 || h[f]>30)) throw Error('配信の数値が不正です');
+          if (typeof h[f] !== 'number' || !Number.isFinite(h[f]) || (f.endsWith('Rank') ? !Number.isInteger(h[f]) || h[f]<1 || h[f]>18 : f==='tenTime' ? h[f]<25 || h[f]>60 : h[f]<8 || h[f]>30)) throw Error('配信の数値が不正です');
         }
       }
     }
