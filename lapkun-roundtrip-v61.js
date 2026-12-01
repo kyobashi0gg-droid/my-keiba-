@@ -37,20 +37,21 @@
     const rows=raw.slice(a+2,b).filter(x=>x.trim()).map(line=>{
       const x=line.split('|');if(x.length!==header.length)throw Error('馬別データ列数不一致');
       const t=pp.get(x[idx('馬番')]),d=ds.get(norm(x[idx('馬名')]));
-      return [...wanted.map(k=>x[idx(k)]),t?.p==null?'未確認':t.p===0?'非該当':'P'+t.p,t?.legacyPosition||'未確認',d?.abilityCode==='ability'?'能力型':'—'].map(v=>safe(v)||'—').join('|');
+      return [...wanted.map(k=>x[idx(k)]),t?.p==null?'未確認':t.p===0?'非該当':'P'+t.p,t?.legacyPosition||'未確認',t?.type||'未確認',t?.tenTime??'—',d?.abilityCode==='ability'?'能力型':'—'].map(v=>safe(v)||'—').join('|');
     });
     const lines=['【MY KEIBA LAB｜コンパクト相談 v1.9】',
       '分析・活用ルールv1.9準拠。馬DB・CHARANIZE LAB三偏差値・週次指数JSON・M指数（提供時）を照合し事前分析。欠損は未確認。',
       '開催：'+safe(r.v3DateLabel||r.date||'未設定')+' '+safe(r.track)+' '+safe(r.raceNo)+'R '+safe(r.raceName),
       ...raw.slice(0,a).filter(x=>/^(コース:|平均33ラップ:|レースレベル:|天気:|展開・馬場メモ:)/.test(x)),
       '■全馬データ',
-      [...wanted,'テンP','旧想定位置','DB能力補助'].join('|'),...rows,
+      [...wanted,'テンP','旧想定位置','先行タイプ','テンT実数','DB能力補助'].join('|'),...rows,
       '■データ上の事実メモ',
       'DB33保存：'+(db?'あり':'未確認')+'／出走'+(r.horses||[]).length+'頭'];
     if(p){
       const rg=x=>x?fmt(x.min)+'〜'+fmt(x.max):'保留';
       lines.push('テンP確認 '+p.knownCount+'/'+p.total+'頭（P15 '+p.p15+'・P30 '+p.p30+'・P50 '+p.p50+'・非該当 '+p.none+'・未確認 '+(p.total-p.knownCount)+'）',
-        'サイト試算：旧先行圧 '+p.legacyPressure+'／テンP初動 '+p.pressure+'／33区間 '+(p.intervalPressure||'未確認')+'（'+(p.intervalReason||'根拠未確認')+'）',
+        'サイトv75：旧 '+p.legacyPressure+'／テンP '+p.pressure+'／枠補正 '+(p.adjustedPressure||'未確認')+'／競合 '+(p.competition?.points??'—')+'点／33区間 '+(p.intervalPressure||'未確認')+'／距離反映 '+(p.intervalWeight==null?'保留':Math.round(p.intervalWeight*100)+'%'),
+        '枠競合候補：'+((p.competition?.pairs||[]).slice(0,4).map(x=>x.a.h.number+' '+x.a.h.name+'×'+x.b.h.number+' '+x.b.h.name+' '+x.points+'点').join('／')||'未確認・該当なし'),
         '参考33：旧 '+rg(p.legacyMain)+'／従来テンP '+rg(p.initialReference33)+'／独立 '+rg(p.reference33)+'（試算・独立予測の参考）');
     }else lines.push('テンP・サイト試算未確認');
     lines.push('オッズ・人気は別途最新実値で確認。','【サイトへ戻す分析結果】','v1.9に従い採用能力タイプと根拠を説明し、MYKEIBA_PAIRRESULT_V1で返却。',
