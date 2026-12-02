@@ -1,5 +1,5 @@
-const CACHE='charanize-lab-v31-composition';
-const ASSETS=['./index.html','./db-cohort-bridge-v1.js?v=20261201-compact','./manifest.webmanifest','./icon.svg'];
+const CACHE='charanize-lab-v32-distance';
+const ASSETS=['./index.html','./db-cohort-bridge-v1.js?v=20261203-distance','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('charanize-lab-')&&key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim()});
 self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;event.respondWith(fetch(event.request).then(resp=>{if(resp.ok){let copy=resp.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}return resp}).catch(()=>caches.match(event.request).then(cached=>cached||caches.match('./index.html'))))});
