@@ -6,7 +6,7 @@ const DB_NAME='CHARANIZE_DB_LAB_PRIVATE_V1',STORE='settings',KEY='private-pack';
 const MODE_KEY='charanize-lab-class-cohort-source-v1';
 const index={nige:0,sen:1,tsui:2,ashi:3,gear:4};
 const venues={東:'東京',新:'新潟',京:'京都',阪:'阪神',中:'中山',小:'小倉',札:'札幌',函:'函館',名:'中京',福:'福島'};
-let mode='auto',update=()=>{},last=0,loading=false,loaded=false,issue='この端末のDB LABは未確認',rows=[],total=0,known=0,horseCount=0;
+let mode='auto',update=()=>{},last=0,loading=false,loaded=false,issue='この端末のDB LABは未確認',rows=[],distanceRows=[],total=0,known=0,horseCount=0;
 try{let x=localStorage.getItem(MODE_KEY);if(['auto','db','paper'].includes(x))mode=x;}catch(_){}
 function getClass(s){
  s=String(s||'').normalize('NFKC').replace(/ｸﾗｽ/g,'クラス');
@@ -39,7 +39,7 @@ function classify(pack,r,horse){
 }
 function compile(pack){
  if(!pack?.horses||typeof pack.horses!=='object'||Array.isArray(pack.horses))throw Error('保存形式が一致しません');
- let result=[],set=new Set(),all=0,identified=0;
+ let result=[],distanceRows=[],set=new Set(),all=0,identified=0;
  for(const [horse,h] of Object.entries(pack.horses)){
    if(!Array.isArray(h?.[2]))continue;
    for(const r of h[2]){
@@ -48,12 +48,13 @@ function compile(pack){
      if(!vals.some(v=>v!==null))continue;
      const id=[horse,r[0],courseVenue(r[1]),r[2],r[3],r[4]].join('|');
      if(set.has(id))continue;set.add(id);all++;
+     distanceRows.push({sf:r[3],dist:Number(r[4]),vals,day:String(r[0]||'').replace(/\D/g,'').slice(-6)});
      const cls=classify(pack,r,horse);if(!cls)continue;
      identified++;
      result.push({horse,cls,sf:r[3],dist:Number(r[4]),vals,day:String(r[0]||'').replace(/\D/g,'').slice(-6)});
    }
  }
- return {rows:result,total:all,known:identified,horseCount:Object.keys(pack.horses).length};
+ return {rows:result,distanceRows,total:all,known:identified,horseCount:Object.keys(pack.horses).length};
 }
 function openPack(){
  return new Promise((resolve,reject)=>{
@@ -76,9 +77,9 @@ async function load(cb,force=false){
  loading=true;update();
  try{
   const parsed=compile(await openPack());
-  ({rows,total,known,horseCount}=parsed);
+  ({rows,distanceRows,total,known,horseCount}=parsed);
   loaded=true;issue='';
- }catch(e){loaded=false;rows=[];issue=String(e?.message||e);}
+ }catch(e){loaded=false;rows=[];distanceRows=[];issue=String(e?.message||e);}
  last=Date.now();loading=false;update();
 }
 function cohort(r,deps){
@@ -134,6 +135,13 @@ function decorate(root,co,d,scoreFn){
  };
  p.querySelector('#charaClassReloadV1').onclick=()=>load(null,true);
 }
-window.CHARA_DB_COHORT_BRIDGE={choose,decorate,load};
+function distanceMeans(r){
+ if(!loaded)return null;
+ const cutoff=String(r.date||'').replace(/\D/g,'').slice(-6),sf=String(r.condition||'')[0], groups={};
+ for(const o of distanceRows){if(o.sf!==sf||o.day.length!==6||cutoff.length!==6||o.day>=cutoff||![0,1,3,4].every(i=>Number.isFinite(o.vals[i])))continue;
+ const g=groups[o.dist]||(groups[o.dist]={n:0,s:[0,0,0,0,0]});g.n++;for(const i of [0,1,3,4])g.s[i]+=o.vals[i];}
+ return Object.fromEntries(Object.entries(groups).filter(([k,g])=>g.n>=35).map(([k,g])=>[k,{n:g.n,means:g.s.map(x=>x/g.n)}]));
+}
+window.CHARA_DB_COHORT_BRIDGE={choose,decorate,load,distanceMeans};
 window.addEventListener('focus',()=>{if(Date.now()-last>5000)load();});
 })();
