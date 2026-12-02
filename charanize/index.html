@@ -212,7 +212,7 @@
 .charaDualDev p{color:#647d70;line-height:1.65;font-size:11px;margin:10px 0 0}
 </style>
 </head>
-<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v17</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
+<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v25</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
 <main class="wrap"><section class="panel" style="margin-top:12px;border-color:#8db8b1;background:#f2faf7"><b>CHARANIZE LAB（個人用・データ非公開）</b><p class="note">CHARANIZEの「指数新聞」PDF、または当サイトの解析済みJSONを読み込むと、公式指数水準と同クラス比較を表示します。読み込みデータはGitHub側には送信せず、お使いのブラウザ内に保存します。</p></section>
 <section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="demoBtn">サンプルを初期化</button><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn">解析データを保存</button></div><span id="status">CHARANIZE指数新聞PDF／解析済みJSONを選んでください</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。端末保存の容量制限に備えて、読込後はJSONを書き出してください。</p></section>
 <section class="panel raceSelectPanel" id="raceSelectPanel">
@@ -226,6 +226,8 @@
 <div class="controls"><div class="control"><label for="surfaceSel">参照する過去走</label><select id="surfaceSel"><option value="course">今回と同じ芝・ダ</option><option value="all">芝・ダ両方（参考）</option></select></div><div class="control"><label for="spanSel">指数の集計方法</label><select id="spanSel"><option value="profile5" selected>過去5走の加重平均（基本）</option><option value="last">直近の該当走</option><option value="max">過去5走の各指数最高</option><option value="3">過去3走の最高</option></select></div><div class="control"><label for="horseSearch">馬名で絞る</label><input type="search" id="horseSearch" placeholder="馬名を入力"/></div></div><div class="row" style="margin-top:11px"><label class="switch"><input id="hideMissing" type="checkbox"/> 記録なしの馬を非表示</label><span class="note" id="raceMeta"></span></div></section>
 <section><div class="stats" id="stats"></div></section>
 <section id="rankOverview" class="rankOverview" aria-label="各指数TOP5"><div class="heading"><div><div class="kicker">RACE INDEX</div><h2>各指数の上位馬</h2></div><div class="note" id="rankBasis">過去5走の加重平均で順位付け（各指数を別々に集計）</div></div><div id="ranks" class="rankgrid"></div></section>
+
+<section id="charaOwnMatrix" class="panel" aria-label="馬個体の4方向分布マトリクス"></section>
 
 <section id="v10OfficialOverview" class="v10Official" aria-label="公式原指数水準の到達と追走負荷経験"></section>
 
@@ -916,6 +918,22 @@ function v6FieldScatter(d){let rows=d.arr.map(st=>({st,x:axisScore(st,'sen'),y:a
  let dots=rows.map((q,i)=>{let active=q.st.h.name===selectedHorse, xx=X(q.x), yy=Y(q.y);return `<circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${active?8:5}" fill="${active?'#bd8246':'#16857f'}" opacity="${active?1:.67}" stroke="#fff" stroke-width="1.5"><title>${esc(q.st.h.name)} 先${v6S(q.x)}/脚${v6S(q.y)}</title></circle>${active?`<text x="${Math.min(w-85,xx+8)}" y="${Math.max(t+6,yy-9)}" class="v6lab" font-weight="bold">${esc(q.st.h.name)}</text>`:''}`}).join('');
  return `<div class="v6chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="馬ごとの先行偏差値と脚力偏差値を比較する散布図">${lines}<line x1="${X(50)}" y1="${t}" x2="${X(50)}" y2="${h-b}" stroke="#94afa9" stroke-dasharray="4 3"/><line x1="${l}" y1="${Y(50)}" x2="${w-r}" y2="${Y(50)}" stroke="#94afa9" stroke-dasharray="4 3"/>${dots}<text x="${w/2}" y="${h-5}" class="v6lab" text-anchor="middle">先行偏差値 →</text><text x="${l+1}" y="12" class="v6lab">↑脚力偏差値</text></svg></div>`;
 }
+// v25: Japanese frame colors. Use explicit frame when supplied; otherwise infer from complete numbered entry list.
+function v25FrameNumber(n,total){
+ if(!Number.isInteger(n)||!Number.isInteger(total)||total<1||total>18||n<1||n>total)return null;
+ const base=Math.floor(total/8),extra=total%8;
+ let end=0;for(let f=1;f<=8;f++){end+=total<=8?(f<=total?1:0):base+(f>8-extra?1:0);if(n<=end)return f;}
+ return null;
+}
+function v25FrameStyle(h,d){
+ const nums=d.arr.map(q=>Number(q.h.number)).sort((a,b)=>a-b);
+ const complete=nums.length<=18&&nums.every((v,i)=>v===i+1);
+ const explicit=Number(h.waku??h.frame??h.frameNumber);
+ const f=Number.isInteger(explicit)&&explicit>=1&&explicit<=8?explicit:complete?v25FrameNumber(Number(h.number),nums.length):null;
+ const fills=['#ffffff','#222222','#d63840','#2876c3','#f3d13b','#258a49','#ef8b2c','#ec93b5'];
+ const ink=['#252525','#ffffff','#ffffff','#ffffff','#292400','#ffffff','#222222','#29202a'];
+ return {f,fill:f?fills[f-1]:'#d7dce0',ink:f?ink[f-1]:'#35424b',stroke:f===1?'#777':f===5?'#a68a1d':f===null?'#89949a':fills[f-1]};
+}
 // v24: four-direction distribution of each horse's OWN deviations, never entrant-relative scores.
 function v24OwnMatrix(d){
  const axes=[{k:'nige',name:'逃・初速',angle:-90,color:'#2675a5'},{k:'sen',name:'先・二の足',angle:0,color:'#ad8036'},{k:'ashi',name:'脚力',angle:90,color:'#16857f'},{k:'gear',name:'ギア',angle:180,color:'#8464ad'}];
@@ -951,9 +969,9 @@ function v24OwnMatrix(d){
   }
  }
  const dots=spots.sort((a,b)=>Number(a.q.st.h.name===selectedHorse)-Number(b.q.st.h.name===selectedHorse)).map(({q,a,x,y})=>{
-  const active=q.st.h.name===selectedHorse,strong=q.max>=56,number=String(q.st.h.number??'');
+  const active=q.st.h.name===selectedHorse,strong=q.max>=56,number=String(q.st.h.number??''),frame=v25FrameStyle(q.st.h,d);
   const desc=axes.map(k=>k.name+' '+(q.vals[k.k]?.ownSc?.score??'—')).join(' / ');
-  return `<g><title>${esc(number+' '+q.st.h.name+' ｜ '+desc)}${q.broad?'（距離混合・参考）':''}</title>${active?`<circle cx="${x}" cy="${y}" r="12" stroke="#bd8246" stroke-width="2.5" fill="none"/>`:''}<circle cx="${x}" cy="${y}" r="8" fill="${strong?a.color:'#fff'}" stroke="${a.color}" stroke-width="1.5" ${q.broad?'stroke-dasharray="2 2"':''}/><text x="${x}" y="${y+.5}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="bold" fill="${strong?'#fff':a.color}">${esc(number)}</text></g>`;
+  return `<g><title>${esc(number+' '+q.st.h.name+' ｜ '+desc)}${q.broad?'（距離混合・参考）':''}</title>${active?`<circle cx="${x}" cy="${y}" r="12" stroke="#bd8246" stroke-width="2.5" fill="none"/>`:''}<circle cx="${x}" cy="${y}" r="8" fill="${frame.fill}" stroke="${frame.stroke}" stroke-width="1.2"/>${strong?`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${a.color}" stroke-width="1.6" ${q.broad?'stroke-dasharray="2 2"':''}/>`:q.broad?`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#697b87" stroke-dasharray="2 2"/>`:''}<text x="${x}" y="${y+.5}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="bold" fill="${frame.ink}">${esc(number)}</text></g>`;
  }).join('');
  const axisLabel=(x,y,name,a)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="bold" fill="${a.color}">${name}</text>`;
  const centerCount=rows.filter(q=>q.primary==='flat'||q.primary==='mixed').length;
@@ -968,7 +986,7 @@ function v24OwnMatrix(d){
  const rest=[['全4軸50以下','flat'],['最高値同率（複合型）','mixed'],['4軸のデータ不足','missing']].map(([name,key])=>{const list=rows.filter(q=>q.primary===key);return `<div class="v6sub"><b>${name} ${list.length}頭：</b>${numList(list)}</div>`}).join('');
  const cell=x=>x?.ownSc?.score==null?'—':v6S(x.ownSc.score)+(x.ownBroad?'※':'');
  const body=rows.map(q=>`<tr><td>${esc(q.st.h.number)} ${esc(q.st.h.name)}</td>${axes.map(a=>`<td>${cell(q.vals[a.k])}</td>`).join('')}<td>${q.primary==='flat'?'50以下':q.primary==='mixed'?'複合':q.primary==='missing'?'保留':axes.find(a=>a.k===q.primary)?.name||'—'}</td></tr>`).join('');
- return `<div class="v6block"><h3>馬個体の指数偏差値 · 4方向分布マトリクス</h3><div class="v6sub">上＝逃（初速）、右＝先（二の足）、下＝脚力、左＝ギア。各馬の最新該当走と自身の別走を比較し、最も高い軸（50超）へ馬番を1つ配置。中心から遠いほどその個体偏差値が高い（80以上は外周）。角度のずれは重なり回避用。全4軸算出 ${complete.length}/${rows.length}頭・方向配置 ${directed.length}頭。</div>${graph}<div class="v6sub">塗りつぶし＝偏差値56以上、白抜き＝50超〜56未満、点線の縁・※＝距離混合参考、橙の輪＝選択馬。</div><div class="v6row">${stats}</div>${rest}<details><summary style="font-size:13px;color:#166d67">全馬の4軸個体偏差値（${rows.length}頭）</summary><div style="overflow-x:auto"><table class="v6table"><thead><tr><th>馬番・馬名</th><th>逃</th><th>先</th><th>脚</th><th>ギ</th><th>主方向</th></tr></thead><tbody>${body}</tbody></table></div></details><div class="v6warn">主方向は1頭1分類、56以上の頭数は複数軸に重複計上。全馬の50はそれぞれ別の個体基準です。これはメンバーの特徴の偏りを把握する図であり、絶対能力・今回の位置取り・勝率の判定ではありません。追は追走負荷なので4方向には含めません。軸ごとに最新の参照走が異なる場合があります。</div></div>`;
+ return `<div class="v6block"><h3>馬個体の指数偏差値 · 4方向分布マトリクス</h3><div class="v6sub">上＝逃（初速）、右＝先（二の足）、下＝脚力、左＝ギア。各馬の最新該当走と自身の別走を比較し、最も高い軸（50超）へ馬番を1つ配置。中心から遠いほどその個体偏差値が高い（80以上は外周）。角度のずれは重なり回避用。全4軸算出 ${complete.length}/${rows.length}頭・方向配置 ${directed.length}頭。</div>${graph}<div class="v6sub">馬番の塗り色＝枠色（出馬表の枠番、なければ連続した全馬番から推定）。灰色＝枠不明。方向色の外輪＝偏差値56以上、点線・※＝距離混合参考、橙の外輪＝選択馬。取消・欠落がある場合は枠色が実際と異なることがあります。</div><div class="v6row">${stats}</div>${rest}<details><summary style="font-size:13px;color:#166d67">全馬の4軸個体偏差値（${rows.length}頭）</summary><div style="overflow-x:auto"><table class="v6table"><thead><tr><th>馬番・馬名</th><th>逃</th><th>先</th><th>脚</th><th>ギ</th><th>主方向</th></tr></thead><tbody>${body}</tbody></table></div></details><div class="v6warn">主方向は1頭1分類、56以上の頭数は複数軸に重複計上。全馬の50はそれぞれ別の個体基準です。これはメンバーの特徴の偏りを把握する図であり、絶対能力・今回の位置取り・勝率の判定ではありません。追は追走負荷なので4方向には含めません。軸ごとに最新の参照走が異なる場合があります。</div></div>`;
 }
 function v6ClassPanel(d,co){let st=d.arr.find(q=>q.h.name===selectedHorse)||d.arr[0];if(!st)return '';let traits=v6Traits(d.r,st.h,d.br);let intro=co.valid?`収録新聞のサンプルから推定：${co.scope}／${co.records}走・${co.horses}頭。※過去のレース実績からの参考水準であり、今回の能力順位や勝率ではありません。`:`クラス比較は保留：${esc(co.reason)}。`;
  let axes=[['nige','逃（初速）'],['sen','先（二の足）'],['ashi','脚（末脚）'],['gear','ギ（加速）']];let tiles=axes.map(([k,label])=>{let sc=v6ClassScore(st,co,k),mean=co.valid?co.stats[k].mu:null,n=co.valid?co.stats[k].n:0;let labelS=sc==null?'データ不足':sc>=56?'明確に平均超え（56以上）':sc>50?'平均超え（50超）':sc<=44?'明確に平均以下（44以下）':'平均以下（50以下）';return `<div class="v6tile"><small>${label} · 直近5走加重平均</small><b>${sc==null?'—':`標本内偏差値 ${v6S(sc)}`}</b><span class="v6status">${labelS}</span><small>原指数 ${fmtVal(st.raw[k].v)}／比較平均 ${fmtVal(mean)}／標本 ${n}走</small></div>`}).join('');
@@ -1160,7 +1178,7 @@ function v9ClassOverview(d,co){
 }
 
 let compactSnapshot=null;
-function v6Render(d,co){v10RawOverview(d);v9ClassOverview(d,co);window.CHARA_DB_COHORT_BRIDGE?.decorate(document.getElementById('classRaceOverview'),co,d,v6ClassScore);document.getElementById('charaOfficialGuide').innerHTML=v7Guide(d);document.getElementById('charaClassProfile').innerHTML=v6ClassPanel(d,co);document.getElementById('charaFieldMatrix').innerHTML=v6GroupPanel(d,co)+v24OwnMatrix(d);}
+function v6Render(d,co){v10RawOverview(d);v9ClassOverview(d,co);window.CHARA_DB_COHORT_BRIDGE?.decorate(document.getElementById('classRaceOverview'),co,d,v6ClassScore);document.getElementById('charaOfficialGuide').innerHTML=v7Guide(d);document.getElementById('charaClassProfile').innerHTML=v6ClassPanel(d,co);document.getElementById('charaFieldMatrix').innerHTML=v6GroupPanel(d,co);document.getElementById('charaOwnMatrix').innerHTML=v24OwnMatrix(d);}
 
 function charRender(){if(!document.getElementById('charaDashboard'))return;let d=charData();if(!d)return;let base=d.br;let sizes=labs.map(([k,label])=>label+':'+base[k].n);let mode=baseMode==='race'?'出走馬の相対比較':'収録過去走（重複を除いた同芝ダ・距離）';
 let warn=anyRefCaution(base)?'｜※一部の軸は母数30未満、参考値に注意':'';
