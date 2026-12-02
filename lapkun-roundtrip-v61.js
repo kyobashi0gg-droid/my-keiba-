@@ -13,6 +13,9 @@
   function load(r){
     if(r.v76Factors?.version===2)return r.v76Factors;
     try{const saved=JSON.parse(localStorage.getItem(FACTOR_BACKUP)||'{}');if(saved[key(r)]?.version===2)return saved[key(r)];}catch{}
+    return loadLegacy(r);
+  }
+  function loadLegacy(r){
     if(r.v61Roundtrip?.version===1)return r.v61Roundtrip;
     try{const saved=JSON.parse(localStorage.getItem(BACKUP)||'{}');const x=saved[key(r)];return x?.version===1?x:null;}catch{return null;}
   }
@@ -64,7 +67,7 @@
         '枠競合候補：'+((p.competition?.pairs||[]).slice(0,4).map(x=>x.a.h.number+' '+x.a.h.name+'×'+x.b.h.number+' '+x.b.h.name+' '+x.points+'点').join('／')||'未確認・該当なし'),
         '参考33：旧 '+rg(p.legacyMain)+'／従来テンP '+rg(p.initialReference33)+'／独立 '+rg(p.reference33)+'（試算・独立予測の参考）');
     }else lines.push('テンP・サイト試算未確認');
-    lines.push('オッズ・人気は別途最新実値で確認。','【サイトへ戻す分析結果】','全馬を馬番＋馬名で独立評価。33重視＝◎○▲注または—（DBコア一致のみで決めない。注は本線とは逆の33・展開で浮上）。能力水準＝◎○▲または—。発揮条件＝◎○▲または—（展開・位置・馬キャラ等）。WIN5＝★または—、最大3頭、2・3着向きは原則除外。各軸の理由を別々に記述。33適合と能力を混同しない。人気・オッズは確認時のみ。',
+    lines.push('オッズ・人気は別途最新実値で確認。','【サイトへ戻す分析結果】','全馬を馬番＋馬名で独立評価。33重視＝◎○▲注または—（DBコア一致のみで決めない。注は本線とは逆の33・展開で浮上）。能力水準＝◎○▲△または—。発揮条件＝◎○▲△または—（展開・位置・馬キャラ等）。WIN5＝★または—、最大3頭、2・3着向きは原則除外。各軸の理由を別々に記述。33適合と能力を混同しない。人気・オッズは確認時のみ。',
       'MYKEIBA_FACTORRESULT_V2',
       'RACE|'+safe(r.track)+'|'+safe(r.raceNo)+'|'+safe(r.raceName),
       'SCENARIO|MAIN|下限|上限|形成根拠（FAST/SLOWも合理的な場合に追加）',
@@ -95,7 +98,7 @@
         if(p.length!==11)throw Error('HORSEは11列です：'+(p[2]||''));
         const h=allowed.get(String(Number(p[1]))+'|'+norm(p[2]));
         if(!h||out.horses.some(x=>x.number===String(h.number)))throw Error('馬番・馬名の不一致または重複：'+p[1]+' '+p[2]);
-        const marks=[m(p[3],['◎','○','▲','注','—']),m(p[4],['◎','○','▲','—']),m(p[5],['◎','○','▲','—']),m(p[6],['★','—'])];
+        const marks=[m(p[3],['◎','○','▲','注','—']),m(p[4],['◎','○','▲','△','—']),m(p[5],['◎','○','▲','△','—']),m(p[6],['★','—'])];
         const reasons=p.slice(7).map(safe);if(reasons.some(x=>!x))throw Error('4評価の理由が必要です：'+h.name);
         out.horses.push({number:String(h.number),name:h.name,lapMark:marks[0],abilityMark:marks[1],conditionMark:marks[2],winMark:marks[3],lapReason:reasons[0],abilityReason:reasons[1],conditionReason:reasons[2],winReason:reasons[3]});
       }else if(type==='NOTE'){out.note=safe(p.slice(1).join(' / '));}
@@ -163,7 +166,7 @@
     const names={MAIN:'本線',FAST:'速い側',SLOW:'遅い側'};
     const main=result.scenarios.find(s=>s.kind==='MAIN'),wins=result.horses.filter(h=>h.winMark==='★');
     const cols=[['lapMark','33重視','lapReason'],['abilityMark','能力','abilityReason'],['conditionMark','発揮条件','conditionReason'],['winMark','WIN5','winReason']];
-    const mark=v=>'<span class="v76-sign v76-'+({'◎':'strong','○':'good','▲':'sub','注':'reverse','★':'win'}[v]||'none')+'">'+esc(v)+'</span>';
+    const mark=v=>'<span class="v76-sign v76-'+({'◎':'strong','○':'good','▲':'sub','△':'low','注':'reverse','★':'win'}[v]||'none')+'">'+esc(v)+'</span>';
     return `<section class="v61-analysis v64-analysis"><div class="v64-topline"><strong>ラップ君の事前分析 · 独立4評価</strong><small>${esc(result.updatedAt?.slice(0,10)||'')}</small></div><div class="v64-overview"><div class="v64-main-range"><span>本線33</span><strong>${main?esc(fmt(main.lo)+'〜'+fmt(main.hi)):'未設定'}</strong></div><p class="v64-muted">WIN5勝ち切り：${wins.map(h=>esc(h.number+' '+h.name)).join('／')||'該当なし'}（${wins.length}/3頭）</p></div><div class="v76-results-wrap"><table class="v76-results"><thead><tr><th>馬番・馬名</th>${cols.map(x=>'<th>'+x[1]+'</th>').join('')}</tr></thead><tbody>${result.horses.map(h=>'<tr><td>'+esc(h.number+' '+h.name)+'</td>'+cols.map(x=>'<td>'+mark(h[x[0]])+'</td>').join('')+'</tr>').join('')}</tbody></table></div><details class="v64-detail"><summary>33予測・展開根拠</summary><div class="v64-detail-body">${result.scenarios.map(s=>'<div class="v64-scenario-line"><strong>'+esc(names[s.kind]+' '+fmt(s.lo)+'〜'+fmt(s.hi))+'</strong><p>'+esc(s.reason)+'</p></div>').join('')}${result.note?'<p>'+esc(result.note)+'</p>':''}</div></details><details class="v64-detail"><summary>全${result.horses.length}頭の4評価根拠</summary><div class="v64-detail-body">${result.horses.map(h=>'<div class="v64-scenario-line"><strong>'+esc(h.number+' '+h.name)+'</strong>'+cols.map(x=>'<p><b>'+x[1]+' '+esc(h[x[0]])+'</b>：'+esc(h[x[2]])+'</p>').join('')+'</div>').join('')}</div></details><p class="v64-qualifier">独立した評価材料。総合印・買い目は設定しません。注＝逆シナリオで浮上。★＝勝ち切り候補。</p></section>`;
   }
   function summaryHTML(result){
@@ -273,6 +276,7 @@
     if(!body)return;
     body.innerHTML=`<p class="v61-help">分析・活用ルールv2.0。従来分析を維持し、33重視・能力・発揮条件・WIN5の4評価を保存。CHARANIZE LABの三偏差値と週次指数JSONは別途共有。</p>
     ${summaryHTML(result)}
+    ${result?.version===2&&loadLegacy(r)?'<details class="v64-detail"><summary>旧A/B分析記録（保存済み）</summary>'+summaryHTML(loadLegacy(r))+'</details>':''}
     <div class="v61-step"><strong>① ラップ君に相談する</strong><p>全馬・DB33・調教・テンPを1頭1行でコピーします（v2.0コンパクト版）。</p>
       <div class="v65-send-actions"><button type="button" class="v61-copy">今のChatで続ける（コピー）</button><button type="button" class="v65-share">新しいChatに共有</button></div>
       <p class="v61-readiness" role="status" aria-live="polite">準備状況：待機中。ボタンを押すと全馬データの生成・照合・コピーまで自動で行います。</p>
@@ -452,7 +456,7 @@
       if(markCell){
         markCell.classList.remove('v73-own-mark-hidden');markCell.classList.add('v76-factor-cell');
         let g=markCell.querySelector('.v76-factor-grid');if(!g){g=document.createElement('div');g.className='v76-factor-grid';markCell.appendChild(g);}
-        const html=[['abilityMark','abilityReason'],['conditionMark','conditionReason'],['winMark','winReason']].map(([k,reason])=>{const v=entry?.[k]||'—';return '<span class="v76-sign v76-'+({'◎':'strong','○':'good','▲':'sub','★':'win'}[v]||'none')+'" title="'+esc(entry?.[reason]||'未評価')+'">'+esc(v)+'</span>';}).join('');
+        const html=[['abilityMark','abilityReason'],['conditionMark','conditionReason'],['winMark','winReason']].map(([k,reason])=>{const v=entry?.[k]||'—';return '<span class="v76-sign v76-'+({'◎':'strong','○':'good','▲':'sub','△':'low','★':'win'}[v]||'none')+'" title="'+esc(entry?.[reason]||'未評価')+'">'+esc(v)+'</span>';}).join('');
         if(g.innerHTML!==html)g.innerHTML=html;
       }
       const mark=markFor(entry);let span=cell.querySelector('.v73-lapkun-mark');
@@ -518,7 +522,7 @@
   #v4DetailBody .v76-factor-head,#v4DetailBody .v76-factor-cell{min-width:108px;padding:4px!important}
   .v76-factor-grid{display:grid;grid-template-columns:repeat(3,minmax(29px,1fr));gap:3px;align-items:center;text-align:center;white-space:nowrap}
   .v76-factor-head .v76-factor-grid{font-size:10px;font-weight:900}
-  .v76-sign{font-size:16px;font-weight:950;line-height:1.3}.v76-strong{color:#b3262d}.v76-good{color:#176444}.v76-sub{color:#245b85}.v76-reverse{color:#9a6818}.v76-win{color:#a96813}.v76-none{color:#9ca8a0;font-size:12px}
+  .v76-sign{font-size:16px;font-weight:950;line-height:1.3}.v76-strong{color:#b3262d}.v76-good{color:#176444}.v76-sub{color:#245b85}.v76-low{color:#77837a}.v76-reverse{color:#9a6818}.v76-win{color:#a96813}.v76-none{color:#9ca8a0;font-size:12px}
   .v76-results-wrap{overflow-x:auto;margin-top:10px}.v76-results{width:100%;border-collapse:collapse;font-size:12px}.v76-results th,.v76-results td{padding:7px 4px;border-bottom:1px solid #e3ece5;text-align:center;white-space:nowrap}.v76-results td:first-child,.v76-results th:first-child{text-align:left}
   #v4DetailBody .v73-lapkun-mark{display:inline-block;vertical-align:baseline;margin-right:4px;font-size:1.15em;font-weight:950;line-height:1.2;white-space:nowrap;color:#176444}
   #v4DetailBody .v73-lapkun-mark.v73-axis{color:#b3262d}
