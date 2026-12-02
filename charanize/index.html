@@ -218,7 +218,7 @@
 .charaDualDev p{color:#647d70;line-height:1.65;font-size:11px;margin:10px 0 0}
 </style>
 </head>
-<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v30</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
+<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v31</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
 <main class="wrap"><section class="panel" style="margin-top:12px;border-color:#8db8b1;background:#f2faf7"><b>CHARANIZE LAB（個人用・データ非公開）</b><p class="note">CHARANIZEの「指数新聞」PDF、または当サイトの解析済みJSONを読み込むと、公式指数水準と同クラス比較を表示します。読み込みデータはGitHub側には送信せず、お使いのブラウザ内に保存します。</p></section>
 <section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="demoBtn">サンプルを初期化</button><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn">解析データを保存</button></div><span id="status">CHARANIZE指数新聞PDF／解析済みJSONを選んでください</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。端末保存の容量制限に備えて、読込後はJSONを書き出してください。</p></section>
 <section class="panel raceSelectPanel" id="raceSelectPanel">
@@ -241,7 +241,7 @@
 
 <section class="panel" id="charaCompactConsult">
  <div class="heading"><div><div class="kicker">LAP-KUN · v2.0</div><h2>ラップ君に相談（コンパクト）</h2></div></div>
- <p class="note">全馬の同級標本・出走馬内・馬自身の偏差値と原指数を1回でコピー。過去走の詳細は週次DB LAB JSONを参照します。</p>
+ <p class="note">全馬の同級標本・出走馬内・馬自身の指数構成比と原指数を1回でコピー。過去走の詳細は週次DB LAB JSONを参照します。</p>
  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="smallbtn" id="compactCharaCopy" style="flex:1;min-height:44px">今のChatで続ける（コピー）</button><button type="button" class="smallbtn" id="compactCharaShare" style="flex:1;min-height:44px">新しいChatに共有</button></div>
  <p id="compactCharaStatus" class="note" role="status" aria-live="polite">過去5走加重平均・同じ芝ダで出力します。</p>
  <details id="compactCharaPreview" hidden><summary>相談文の全文を確認する</summary><textarea id="compactCharaText" readonly rows="8" style="width:100%;box-sizing:border-box;font:inherit"></textarea></details>
@@ -834,18 +834,25 @@ function charDualRawDetail(r,h,k,broad=false){
  return {v:Math.max(...valid.map(z=>z.indices[k].value)),n:valid.length};
 }
 // v30: compare last five condition-matching runs (weights 5..1, omit missing values) with all matching stored runs, including those five.
-function ownWeightedDeviation(values){
- const xs=values.filter(Number.isFinite),n=xs.length;
- const recent=values.slice(0,5).map((v,i)=>({v,w:5-i})).filter(x=>Number.isFinite(x.v));
- const sourceN=recent.length;
- const raw=sourceN>=3?recent.reduce((a,x)=>a+x.v*x.w,0)/recent.reduce((a,x)=>a+x.w,0):null;
- const mean=n?xs.reduce((a,b)=>a+b,0)/n:null;
- const sd=n?Math.sqrt(xs.reduce((a,b)=>a+(b-mean)**2,0)/n):null;
- const score=raw!==null&&n>=3&&sd>=2?Math.round((50+10*(raw-mean)/sd)*10)/10:null;
- return {score,n,sourceN,raw,mean,sd,reason:sourceN<3?'直近5走の有効指数3走未満':sd<2?'指数の変動小':'算出可能'};
+function ownComposition(values){
+ const axes=[0,1,3,4];
+ const details=Array.from({length:5},(_,i)=>{
+  const recent=values.slice(0,5).map((v,j)=>({v:v[i],w:5-j})).filter(x=>Number.isFinite(x.v));
+  const raw=recent.length>=3?recent.reduce((a,x)=>a+x.v*x.w,0)/recent.reduce((a,x)=>a+x.w,0):null;
+  return {raw,sourceN:recent.length,score:null};
+ });
+ const valid=axes.every(i=>Number.isFinite(details[i].raw));
+ const total=valid?axes.reduce((a,i)=>a+Math.max(0,details[i].raw),0):0;
+ if(total>0)for(const i of axes)details[i].score=100*Math.max(0,details[i].raw)/total;
+ return {details,valid:total>0,total};
 }
 function charDualAxes(d,st){
  const surf=String(d.r.condition||'')[0],distance=Number(String(d.r.condition||'').match(/\d+/)?.[0]);
+ const seen=new Set();
+ const all=st.h.runs.filter(z=>whereSurface(z)===surf).slice().sort((a,b)=>(a.seq||99)-(b.seq||99)).filter(z=>{if(!z.date||!z.where||!z.surfaceDistance)return true;const key=[z.date,z.where,z.surfaceDistance].join('|');if(seen.has(key))return false;seen.add(key);return true;});
+ const primary=all.filter(z=>charDualBand(getDist(z))===charDualBand(distance));
+ const measure=rows=>ownComposition(rows.map(z=>labs.map(([k])=>z.indices?.[k]?.value)));
+ const tight=measure(primary),ownBroad=!tight.valid,ownRows=ownBroad?all:primary,own=ownBroad?measure(all):tight;
  const axes=labs.map(([k,label])=>{
   // Switch the WHOLE entrant reference to broad mode if the strict cohort/target fails.
   const strict=d.arr.map(item=>charDualRawDetail(d.r,item.h,k,false));
@@ -856,19 +863,9 @@ function charDualAxes(d,st){
   my=field[d.arr.findIndex(item=>item.h===st.h)];
   const fieldSc=dualScore(my?.v,field.map(x=>x.v).filter(Number.isFinite),5);
 
-  const seen=new Set();
-  const all=st.h.runs.filter(z=>whereSurface(z)===surf).slice().sort((a,b)=>(a.seq||99)-(b.seq||99)).filter(z=>{
-   if(!z.date||!z.where||!z.surfaceDistance)return true;
-   const key=[z.date,z.where,z.surfaceDistance].join('|');if(seen.has(key))return false;seen.add(key);return true;
-  });
-  const primary=all.filter(z=>charDualBand(getDist(z))===charDualBand(distance));
-  const measure=rows=>ownWeightedDeviation(rows.map(z=>z.indices?.[k]?.value));
-  const ownStrict=measure(primary),ownBroad=ownStrict.score===null;
-  const ownSc=ownBroad?measure(all):ownStrict;
-  const ownRows=ownBroad?all:primary;
+  const i=labs.findIndex(x=>x[0]===k),ownSc=own.details[i];
   const ownBasis=ownRows.slice(0,5).filter(z=>Number.isFinite(z.indices?.[k]?.value));
-  return {label,k,fieldSc,fieldBroad:useBroad,fieldCount:my?.n||0,
-   ownSc,ownBroad,targetRaw:ownSc.raw,raw:my?.v,ownBasis};
+  return {label,k,fieldSc,fieldBroad:useBroad,fieldCount:my?.n||0,ownSc,ownBroad,targetRaw:ownSc.raw,raw:my?.v,ownBasis};
  });
  return axes;
 }
@@ -881,11 +878,11 @@ function charDualDeviation(d,st){
    (broad?'［距離混合・参考］':'')+'</small></td>';
  };
  const mode=state.span==='profile5'?'過去5走加重平均':state.span==='last'?'直近該当走':'指数最高値';
- return '<div class="charaDualDev"><h3>2つの偏差値を比較</h3><div class="charaDualScroll"><table><thead><tr><th>指数</th><th>出走馬内</th><th>馬自身</th></tr></thead><tbody>'+
+ return '<div class="charaDualDev"><h3>出走馬内偏差値と馬自身の指数構成比</h3><div class="charaDualScroll"><table><thead><tr><th>指数</th><th>出走馬内</th><th>馬自身の構成比</th></tr></thead><tbody>'+
  axes.map(x=>'<tr><th>'+esc(x.label)+'</th>'+
   cell(x.fieldSc.score,x.fieldSc.n,x.raw,x.fieldBroad,x.fieldCount)+
-  cell(x.ownSc.score,x.ownSc.n,x.targetRaw,x.ownBroad,x.ownSc.sourceN)+'</tr>').join('')+
- '</tbody></table></div><p>出走馬内＝レース全頭の'+mode+'を比較。まず同芝ダ・距離帯、対象馬または集団標本が不足する場合は全頭を同じ芝ダの全距離に広げて［参考］表示。馬自身＝直近5該当走の加重平均（5〜1、欠損除外）を自身の収録全該当走（直近5走を含む）と比較。同距離帯で不足すれば同芝ダ全距離を参考にします。本人有効3走未満・標準偏差2未満は保留。個体値は近走の変化であり、馬本来の脚質ではありません。出走馬内は集団5頭未満で保留。追走は負荷経験です。競馬場・距離・馬場差による数値の偏りに注意。</p></div>';
+  '<td><b>'+(x.ownSc.score==null?'—':x.ownSc.score.toFixed(1)+'%')+'</b><small>'+(x.k==='tsui'?'追走は構成比対象外':'原 '+fmtVal(x.targetRaw)+' / 本人'+x.ownSc.sourceN+'走'+(x.ownBroad?'［距離混合・参考］':''))+'</small></td>'+'</tr>').join('')+
+ '</tbody></table></div><p>出走馬内＝レース全頭の'+mode+'を比較。まず同芝ダ・距離帯、対象馬または集団標本が不足する場合は全頭を同じ芝ダの全距離に広げて［参考］表示。馬自身＝逃・先・脚力・ギアの直近5該当走加重平均（5〜1、各軸最低3有効走）の非負値合計を100%として配分。負の加重平均は構成比計算時だけ0。4軸不足・合計0は保留。同距離帯で不足時は全4軸を同芝ダ全距離へ広げる。追走は負荷なので除外。原指数の尺度が異なるため能力配分ではなく参考の特徴比率。凡走・ペース・実通過順と照合。</p></div>';
 }
 function charFocus(d){if(!d.arr.length)return '';let st=d.arr.find(x=>x.h.name===selectedHorse);if(!st){st=d.arr[0];selectedHorse=st.h.name;}let typ=desc(st),h=st.h;
 const extra=compareRelation(st).map(s=>`<div class="charaExplain">${esc(s)}</div>`).join('');const bars=labs.map(([k,label])=>{let sc=axisScore(st,k),raw=st.raw[k].v,b=st.base[k];return `<div class="charaAxisRow"><b>${label}</b><b style="color:${styleScore(sc,k)}">${sc==null?'—':sc.toFixed(0)}</b><div class="track"><div class="fill" style="width:${clipped(sc)}%;background:${styleScore(sc,k)}"></div><div class="mid"></div></div><small>原 ${fmtVal(raw)}</small></div>`}).join('');
@@ -957,15 +954,14 @@ function v6FieldScatter(d){let rows=d.arr.map(st=>({st,x:axisScore(st,'sen'),y:a
 // v25: Japanese frame colors. Use explicit frame when supplied; otherwise infer from complete numbered entry list.
 // v26: individual deviation, two groups, equal-weight averages; provisional near-tie threshold 2.
 const v26Axes=[{k:'nige',name:'逃・初速',color:'#2675a5'},{k:'sen',name:'先・二の足',color:'#ad8036'},{k:'ashi',name:'脚力',color:'#16857f'},{k:'gear',name:'ギア',color:'#8464ad'}];
-const v26Labels={front:'逃・先寄り',back:'脚力・ギア寄り',both:'両面上昇型',balanced:'同程度',flat:'両平均50以下',missing:'算出保留'};
+const v26Labels={front:'逃・先寄り',back:'脚力・ギア寄り',balanced:'前後均衡',missing:'算出保留'};
 function v26Classify(scores){
- if(!scores.every(Number.isFinite))return {primary:'missing',front:null,back:null,angle:null,strength:null,bothHigh:false};
- const [n,s,a,g]=scores,front=(n+s)/2,back=(a+g)/2,bothHigh=front>=56&&back>=56;
- const primary=Math.max(front,back)<=50?'flat':Math.abs(front-back)<=2?(bothHigh?'both':'balanced'):front>back?'front':'back';
- const strength=primary==='front'?front:primary==='back'?back:Math.max(front,back);
- const pos=x=>Math.max(0,x-50);
- const angle=primary==='front'?-Math.atan2(pos(n),pos(s))*180/Math.PI:primary==='back'?Math.atan2(pos(a),-pos(g))*180/Math.PI:null;
- return {primary,front,back,bothHigh,strength,angle};
+ if(!scores.every(Number.isFinite))return {primary:'missing',front:null,back:null,angle:null,strength:null};
+ const [n,s,a,g]=scores,front=n+s,back=a+g;
+ const primary=Math.abs(front-back)<=2?'balanced':front>back?'front':'back';
+ const strength=Math.max(front,back);
+ const angle=primary==='front'?-Math.atan2(n,s)*180/Math.PI:primary==='back'?Math.atan2(a,-g)*180/Math.PI:null;
+ return {primary,front,back,strength,angle};
 }
 function v26OwnRows(d,dualMap){
  return d.arr.map(st=>{
@@ -977,12 +973,12 @@ function v26OwnRows(d,dualMap){
 }
 function v26OwnMatrix(d){
  const rows=v26OwnRows(d),directed=rows.filter(q=>['front','back'].includes(q.primary));
- const central=rows.filter(q=>['both','balanced','flat'].includes(q.primary));
+ const central=rows.filter(q=>q.primary==='balanced');
  const complete=rows.filter(q=>q.primary!=='missing');
  const w=360,h=356,cx=180,cy=177,R=127;
- const radius=v=>34+(R-34)*Math.max(0,Math.min(8,v-50))/8;
+ const radius=v=>34+(R-34)*Math.max(0,Math.min(20,v-50))/20;
  const xy=(angle,rr)=>[cx+Math.cos(angle*Math.PI/180)*rr,cy+Math.sin(angle*Math.PI/180)*rr];
- const circles=[52,54,56,58].map(v=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+radius(v)+'" fill="none" stroke="#ccd9d6" stroke-dasharray="3 4"/><text x="'+(cx+5)+'" y="'+(cy-radius(v)+10)+'" class="v6lab">'+v+(v===58?'+':'')+'</text>').join('');
+ const circles=[55,60,65,70].map(v=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+radius(v)+'" fill="none" stroke="#ccd9d6" stroke-dasharray="3 4"/><text x="'+(cx+5)+'" y="'+(cy-radius(v)+10)+'" class="v6lab">'+v+'%'+(v===70?'+':'')+'</text>').join('');
  const sector=(a,b,color)=>{const p=xy(a,R),q=xy(b,R);return '<path d="M '+cx+' '+cy+' L '+p[0]+' '+p[1]+' A '+R+' '+R+' 0 0 1 '+q[0]+' '+q[1]+' Z" fill="'+color+'" fill-opacity=".12"/>';};
  const spots=[];
  for(const q of [...directed].sort((a,b)=>b.strength-a.strength||Number(a.st.h.number)-Number(b.st.h.number))){
@@ -995,21 +991,21 @@ function v26OwnMatrix(d){
  }
  const marker=(q,x,y,base)=>{
   const active=q.st.h.name===selectedHorse,frame=v25FrameStyle(q.st.h,d),number=String(q.st.h.number??'');
-  const strong=q.strength>=56,ring=q.bothHigh?'#c28a25':q.primary==='front'?'#2675a5':q.primary==='back'?'#16857f':'#82928b';
+  const strong=q.strength>=60,ring=q.primary==='front'?'#2675a5':q.primary==='back'?'#16857f':'#82928b';
   const desc=v26Axes.map((a,i)=>a.name+' '+(q.scores[i]??'—')).join(' / ')+' ｜ '+v26Labels[q.primary]+' ｜ 前半 '+v6S(q.front)+' / 後半 '+v6S(q.back);
-  return '<g><title>'+esc(number+' '+q.st.h.name+' ｜ '+desc)+'</title>'+(base&&Math.hypot(x-base[0],y-base[1])>3?'<line x1="'+base[0]+'" y1="'+base[1]+'" x2="'+x+'" y2="'+y+'" stroke="#859892" stroke-width=".7"/><circle cx="'+base[0]+'" cy="'+base[1]+'" r="1.6" fill="#859892"/>':'')+(active?'<circle cx="'+x+'" cy="'+y+'" r="13" stroke="#bd8246" stroke-width="2.5" fill="none"/>':'')+'<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+frame.fill+'" stroke="'+frame.stroke+'" stroke-width="1.2"/>'+((strong||q.broad||q.bothHigh)?'<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="none" stroke="'+ring+'" stroke-width="'+(q.bothHigh?2.5:1.5)+'" '+(q.broad?'stroke-dasharray="2 2"':'')+'/>':'')+'<text x="'+x+'" y="'+(y+.5)+'" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="bold" fill="'+frame.ink+'">'+esc(number)+'</text></g>';
+  return '<g><title>'+esc(number+' '+q.st.h.name+' ｜ '+desc)+'</title>'+(base&&Math.hypot(x-base[0],y-base[1])>3?'<line x1="'+base[0]+'" y1="'+base[1]+'" x2="'+x+'" y2="'+y+'" stroke="#859892" stroke-width=".7"/><circle cx="'+base[0]+'" cy="'+base[1]+'" r="1.6" fill="#859892"/>':'')+(active?'<circle cx="'+x+'" cy="'+y+'" r="13" stroke="#bd8246" stroke-width="2.5" fill="none"/>':'')+'<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+frame.fill+'" stroke="'+frame.stroke+'" stroke-width="1.2"/>'+((strong||q.broad)?'<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="none" stroke="'+ring+'" stroke-width="'+1.5+'" '+(q.broad?'stroke-dasharray="2 2"':'')+'/>':'')+'<text x="'+x+'" y="'+(y+.5)+'" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="bold" fill="'+frame.ink+'">'+esc(number)+'</text></g>';
  };
  const dots=spots.sort((a,b)=>Number(a.q.st.h.name===selectedHorse)-Number(b.q.st.h.name===selectedHorse)).map(z=>marker(z.q,z.x,z.y,z.base)).join('');
  const lab=(x,y,t,col)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="12" font-weight="bold" fill="'+col+'">'+t+'</text>';
- const graph='<div class="v6chart"><svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="馬個体偏差値の2グループ内バランス">'+sector(-90,0,'#2675a5')+sector(90,180,'#16857f')+circles+'<path d="M53 177 H307 M180 50 V304" stroke="#a6b4b2" stroke-opacity=".7"/><circle cx="180" cy="177" r="32" fill="#f1f5f4" stroke="#ccd9d6"/><text x="180" y="174" text-anchor="middle" class="v6lab">50</text><text x="180" y="187" text-anchor="middle" font-size="9" fill="#58716b">中心 '+central.length+'頭</text>'+dots+lab(180,24,'逃（初速）','#2675a5')+lab(333,162,'先','#ad8036')+lab(333,177,'二の足','#ad8036')+lab(180,337,'脚力','#16857f')+lab(27,177,'ギア','#8464ad')+lab(277,49,'前半','#2675a5')+lab(83,311,'後半','#16857f')+'</svg></div>';
+ const graph='<div class="v6chart"><svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="馬個体偏差値の2グループ内バランス">'+sector(-90,0,'#2675a5')+sector(90,180,'#16857f')+circles+'<path d="M53 177 H307 M180 50 V304" stroke="#a6b4b2" stroke-opacity=".7"/><circle cx="180" cy="177" r="32" fill="#f1f5f4" stroke="#ccd9d6"/><text x="180" y="174" text-anchor="middle" class="v6lab">50%</text><text x="180" y="187" text-anchor="middle" font-size="9" fill="#58716b">中心 '+central.length+'頭</text>'+dots+lab(180,24,'逃（初速）','#2675a5')+lab(333,162,'先','#ad8036')+lab(333,177,'二の足','#ad8036')+lab(180,337,'脚力','#16857f')+lab(27,177,'ギア','#8464ad')+lab(277,49,'前半','#2675a5')+lab(83,311,'後半','#16857f')+'</svg></div>';
  const numList=items=>items.map(q=>esc(q.st.h.number)+' '+esc(q.st.h.name)).join('、')||'なし';
- const centerCards=['both','balanced','flat'].map(k=>{const list=central.filter(q=>q.primary===k);return '<div class="v6sub"><b>'+v26Labels[k]+' '+list.length+'頭：</b>'+numList(list)+(list.length?'<svg viewBox="0 0 '+Math.max(100,list.length*27+8)+' 30" style="display:block;width:'+Math.min(100,list.length*9+8)+'%;max-width:100%;height:30px">'+list.map((q,i)=>marker(q,15+i*27,15)).join('')+'</svg>':'')+'</div>';}).join('');
+ const centerCards=['balanced'].map(k=>{const list=central.filter(q=>q.primary===k);return '<div class="v6sub"><b>'+v26Labels[k]+' '+list.length+'頭：</b>'+numList(list)+(list.length?'<svg viewBox="0 0 '+Math.max(100,list.length*27+8)+' 30" style="display:block;width:'+Math.min(100,list.length*9+8)+'%;max-width:100%;height:30px">'+list.map((q,i)=>marker(q,15+i*27,15)).join('')+'</svg>':'')+'</div>';}).join('');
  const groups=['front','back'].map(k=>{const list=rows.filter(q=>q.primary===k);return '<div class="v6tile"><b style="color:'+(k==='front'?'#2675a5':'#16857f')+'">'+v26Labels[k]+' '+list.length+'頭</b><small>'+numList(list)+'</small></div>';}).join('');
- const stats=v26Axes.map((a,i)=>{const available=rows.filter(q=>Number.isFinite(q.scores[i])),strong=available.filter(q=>q.scores[i]>=56);return '<div class="v6tile"><b style="color:'+a.color+'">'+a.name+'</b><span class="v6status">個体偏差値56以上 '+strong.length+'/'+available.length+'頭</span><small>'+numList(strong)+'</small></div>';}).join('');
- const cell=x=>x?.ownSc?.score==null?'—':v6S(x.ownSc.score)+(x.ownBroad?'※':'');
- const f=x=>Number.isFinite(x)?v6S(x):'—';
- const body=rows.map(q=>'<tr><td>'+esc(q.st.h.number)+' '+esc(q.st.h.name)+'</td>'+v26Axes.map(a=>'<td>'+cell(q.vals[a.k])+'</td>').join('')+'<td>'+f(q.front)+'</td><td>'+f(q.back)+'</td><td>'+v26Labels[q.primary]+(q.bothHigh&&q.primary!=='both'?'・両面上昇':'')+'</td></tr>').join('');
- return '<div class="v6block"><h3>馬個体の指数偏差値 · 2グループ内バランスマトリクス</h3><div class="v6sub">直近5走加重平均の自身の全収録走に対する変化。右上＝逃・先、左下＝脚力・ギア。2指数の平均でグループを選び、各指数の50超の幅で角度を決定。半径＝選択側の平均（58以上は外周）。差2以内は中心分類、両平均50以下も中心。全4軸算出 '+complete.length+'/'+rows.length+'頭・方向配置 '+directed.length+'頭。</div>'+graph+'<div class="v6sub">枠色＝馬番の塗り（枠番がなければ連続馬番から推定）。方向色の外輪＝グループ平均56以上、金の外輪＝両平均56以上、点線・※＝距離混合参考、橙＝選択馬。細線は重なり回避前の位置。中心分類の馬は直下に個別表示。</div><div class="v6row">'+groups+'</div>'+centerCards+'<div class="v6sub"><b>算出保留 '+(rows.length-complete.length)+'頭：</b>'+numList(rows.filter(q=>q.primary==='missing'))+'</div><div class="v6sub"><b>逃・先とも56以上：</b>'+numList(rows.filter(q=>q.scores[0]>=56&&q.scores[1]>=56))+'<br><b>脚力・ギアとも56以上：</b>'+numList(rows.filter(q=>q.scores[2]>=56&&q.scores[3]>=56))+'</div><div class="v6row">'+stats+'</div><details><summary style="font-size:13px;color:#166d67">全馬の4軸個体偏差値・分類（'+rows.length+'頭）</summary><div style="overflow-x:auto"><table class="v6table"><thead><tr><th>馬番・馬名</th><th>逃</th><th>先</th><th>脚</th><th>ギ</th><th>前半平均</th><th>後半平均</th><th>分類</th></tr></thead><tbody>'+body+'</tbody></table></div></details><div class="v6warn">試験版：差2・平均56の閾値は暫定。個体偏差値は自身の過去比であり、絶対能力や逃げ意思ではありません。テンP・テン順・通過順・枠順と照合。指数別56以上は重複集計。取消・欠落時の枠色は要確認。凡走・ペースの影響も受けるので出走馬内偏差値・原指数・通過順と必ず照合。軸ごとに有効走が異なる場合あり。</div></div>';
+ const stats=v26Axes.map((a,i)=>{const available=rows.filter(q=>Number.isFinite(q.scores[i])),strong=available.filter(q=>q.scores[i]>=25);return '<div class="v6tile"><b style="color:'+a.color+'">'+a.name+'</b><span class="v6status">構成比25%以上 '+strong.length+'/'+available.length+'頭</span><small>'+numList(strong)+'</small></div>';}).join('');
+ const cell=x=>x?.ownSc?.score==null?'—':x.ownSc.score.toFixed(1)+'%'+(x.ownBroad?'※':'');
+ const f=x=>Number.isFinite(x)?x.toFixed(1)+'%':'—';
+ const body=rows.map(q=>'<tr><td>'+esc(q.st.h.number)+' '+esc(q.st.h.name)+'</td>'+v26Axes.map(a=>'<td>'+cell(q.vals[a.k])+'</td>').join('')+'<td>'+f(q.front)+'</td><td>'+f(q.back)+'</td><td>'+v26Labels[q.primary]+'</td></tr>').join('');
+ return '<div class="v6block"><h3>馬自身の指数構成比 · 2グループ内バランスマトリクス</h3><div class="v6sub">直近5走加重平均の逃・先・脚力・ギアの非負値合計を100%とした参考比率。右上＝逃・先、左下＝脚力・ギア。半径＝優勢グループの合計比率（70%以上は外周）、角度＝グループ内の比率。前後差2ポイント以内は均衡。全4軸算出 '+complete.length+'/'+rows.length+'頭・方向配置 '+directed.length+'頭。</div>'+graph+'<div class="v6sub">枠色＝馬番の塗り（枠番がなければ連続馬番から推定）。方向色の外輪＝グループ60%以上、点線・※＝距離混合参考、橙＝選択馬。細線は重なり回避前の位置。均衡馬は直下に個別表示。</div><div class="v6row">'+groups+'</div>'+centerCards+'<div class="v6sub"><b>算出保留 '+(rows.length-complete.length)+'頭：</b>'+numList(rows.filter(q=>q.primary==='missing'))+'</div><div class="v6sub"><b>逃・先とも25%以上：</b>'+numList(rows.filter(q=>q.scores[0]>=25&&q.scores[1]>=25))+'<br><b>脚力・ギアとも25%以上：</b>'+numList(rows.filter(q=>q.scores[2]>=25&&q.scores[3]>=25))+'</div><div class="v6row">'+stats+'</div><details><summary style="font-size:13px;color:#166d67">全馬の4軸構成比・分類（'+rows.length+'頭）</summary><div style="overflow-x:auto"><table class="v6table"><thead><tr><th>馬番・馬名</th><th>逃</th><th>先</th><th>脚</th><th>ギ</th><th>前半比率</th><th>後半比率</th><th>分類</th></tr></thead><tbody>'+body+'</tbody></table></div></details><div class="v6warn">試験版：原指数の尺度は異なるため能力の配分・勝率ではありません。負の加重平均は構成比のみ0、欠損とは区別。追走は除外。凡走・ペースの影響に注意し、出走馬内偏差値・原指数・テンP・通過順と照合。25%以上は均等配分の参考線であり能力基準ではありません。</div></div>';
 }
 function v6ClassPanel(d,co){let st=d.arr.find(q=>q.h.name===selectedHorse)||d.arr[0];if(!st)return '';let traits=v6Traits(d.r,st.h,d.br);let intro=co.valid?`収録新聞のサンプルから推定：${co.scope}／${co.records}走・${co.horses}頭。※過去のレース実績からの参考水準であり、今回の能力順位や勝率ではありません。`:`クラス比較は保留：${esc(co.reason)}。`;
  let axes=[['nige','逃（初速）'],['sen','先（二の足）'],['ashi','脚（末脚）'],['gear','ギ（加速）']];let tiles=axes.map(([k,label])=>{let sc=v6ClassScore(st,co,k),mean=co.valid?co.stats[k].mu:null,n=co.valid?co.stats[k].n:0;let labelS=sc==null?'データ不足':sc>=56?'明確に平均超え（56以上）':sc>50?'平均超え（50超）':sc<=44?'明確に平均以下（44以下）':'平均以下（50以下）';return `<div class="v6tile"><small>${label} · 直近5走加重平均</small><b>${sc==null?'—':`標本内偏差値 ${v6S(sc)}`}</b><span class="v6status">${labelS}</span><small>原指数 ${fmtVal(st.raw[k].v)}／比較平均 ${fmtVal(mean)}／標本 ${n}走</small></div>`}).join('');
@@ -1234,15 +1230,15 @@ function compactCharaText(){
  const dualMap=new Map(d.arr.map(st=>[st,charDualAxes(d,st)]));
  const groupRows=v26OwnRows(d,dualMap);
  const list=items=>items.map(q=>clean(q.st.h.number+' '+q.st.h.name)).join('／')||'なし';
- out.push('■馬個体偏差値・2グループ内バランス（試験版）','馬自身＝直近5該当走の加重平均（5〜1、欠損除外、最低3走）と自身の収録全該当走（直近5走含む）を比較。前半＝逃先平均／後半＝脚ギ平均。差2以内は中心分類、両平均50以下は中心。両平均56以上は両面上昇。自身の過去比の近走変化であり、絶対能力・本来の脚質・逃げ意思ではない。凡走やペースの影響に注意。先行圧に自動加点せずテンP・テン順・枠順・実通過順と照合。');
- for(const k of ['front','back','both','balanced','flat','missing']){const items=groupRows.filter(q=>q.primary===k);out.push(v26Labels[k]+' '+items.length+'頭：'+list(items));}
- for(const [label,i,j] of [['逃・先とも56以上',0,1],['脚力・ギアとも56以上',2,3]]){const items=groupRows.filter(q=>q.scores[i]>=56&&q.scores[j]>=56);out.push(label+' '+items.length+'頭：'+list(items));}
- for(const [i,a] of v26Axes.entries()){const available=groupRows.filter(q=>Number.isFinite(q.scores[i])),high=available.filter(q=>q.scores[i]>=56);out.push(a.name+'56以上 '+high.length+'/'+available.length+'頭：'+list(high));}
- out.push('馬番|馬名|前半平均|後半平均|分類|グループ内偏り|距離混合');
- for(const q of groupRows){const i=q.primary==='front'?0:q.primary==='back'?2:null;const lean=i===null?'—':q.scores[i]===q.scores[i+1]?'均衡':q.scores[i]>q.scores[i+1]?v26Axes[i].name:v26Axes[i+1].name;out.push([q.st.h.number,q.st.h.name,f(q.front),f(q.back),v26Labels[q.primary]+(q.bothHigh&&q.primary!=='both'?'・両面上昇':''),lean,q.broad?'参考':'—'].map(clean).join('|'));}
+ out.push('■馬自身の指数構成比・2グループ内バランス（試験版）','直近5該当走加重平均（5〜1、各軸最低3有効走）の逃先脚ギの非負値合計を100%。負の加重平均のみ0、欠損・合計0は保留。追走除外。全4軸同距離帯優先、足りなければ同芝ダ全距離参考。前半＝逃先の合計比率、後半＝脚ギの合計比率。前後差2ポイント以内は均衡。尺度の異なる原指数の参考比率であり、能力配分・脚質・逃げ意思ではない。先行圧に自動加点せずテンP・枠順・実通過順と照合。');
+ for(const k of ['front','back','balanced','missing']){const items=groupRows.filter(q=>q.primary===k);out.push(v26Labels[k]+' '+items.length+'頭：'+list(items));}
+ for(const [label,i,j] of [['逃・先とも25%以上',0,1],['脚力・ギアとも25%以上',2,3]]){const items=groupRows.filter(q=>q.scores[i]>=25&&q.scores[j]>=25);out.push(label+' '+items.length+'頭：'+list(items));}
+ for(const [i,a] of v26Axes.entries()){const available=groupRows.filter(q=>Number.isFinite(q.scores[i])),high=available.filter(q=>q.scores[i]>=25);out.push(a.name+'25%以上 '+high.length+'/'+available.length+'頭：'+list(high));}
+ out.push('馬番|馬名|前半比率%|後半比率%|分類|グループ内偏り|距離混合');
+ for(const q of groupRows){const i=q.primary==='front'?0:q.primary==='back'?2:null;const lean=i===null?'—':q.scores[i]===q.scores[i+1]?'均衡':q.scores[i]>q.scores[i+1]?v26Axes[i].name:v26Axes[i+1].name;out.push([q.st.h.number,q.st.h.name,f(q.front),f(q.back),v26Labels[q.primary],lean,q.broad?'参考':'—'].map(clean).join('|'));}
  out.push('軸順：逃/先/追/脚/ギ（同級のみ逃/先/脚/ギ）',
- '値(本人走数:基準数)、同級のみ基準数は冒頭参照。個体対象期間は軸名で集約。',
- '馬番|馬名|原指数(走数)|同級偏差値|レース内偏差値|馬自身偏差値|個体対象期間(軸順)|同距離帯/同芝ダ走数');
+ '偏差値(本人走数:基準数)、構成比%(本人走数)、同級のみ基準数は冒頭参照。個体対象期間は軸名で集約。',
+ '馬番|馬名|原指数(走数)|同級偏差値|レース内偏差値|馬自身指数構成比%|個体対象期間(軸順)|同距離帯/同芝ダ走数');
  for(const st of [...d.arr].sort((a,b)=>(Number(a.h.number)||999)-(Number(b.h.number)||999))){
   const dual=dualMap.get(st);
   const classRuns=v6CandidateRuns(r,st.h);
@@ -1253,7 +1249,7 @@ function compactCharaText(){
   const raw=pack(labs.map(([k])=>f(v11ClassRaw(st,k))+'('+counts(k)+')'));
   const cls=pack(axes.map(([k])=>f(v6ClassScore(st,co,k))+'('+counts(k)+')'));
   const field=pack(dual.map(x=>f(x.fieldSc.score)+'('+x.fieldCount+':'+x.fieldSc.n+')'+(x.fieldBroad?'*':'')));
-  const own=pack(dual.map(x=>f(x.ownSc.score)+'('+x.ownSc.sourceN+':'+x.ownSc.n+')'+(x.ownBroad?'*':'')));
+  const own=pack(dual.map(x=>f(x.ownSc.score)+'('+x.ownSc.sourceN+')'+(x.ownBroad?'*':'')));
   out.push([st.h.number,st.h.name,raw,cls,field,own,(()=>{const groups=new Map();dual.forEach((x,i)=>{const b=basis(x);if(!groups.has(b))groups.set(b,[]);groups.get(b).push(['逃','先','追','脚','ギ'][i]);});return groups.size===1?basis(dual[0]):[...groups].map(([b,ks])=>ks.join('')+':'+b).join('／');})(),all.filter(z=>charDualBand(getDist(z))===charDualBand(dist)).length+'/'+all.length].map(clean).join('|'));
  }
  out.push('v2.0の独立4評価でMY KEIBA LABと統合。対象レース結果は参照しない。');
