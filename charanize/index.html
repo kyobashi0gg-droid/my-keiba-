@@ -916,6 +916,29 @@ function v6FieldScatter(d){let rows=d.arr.map(st=>({st,x:axisScore(st,'sen'),y:a
  let dots=rows.map((q,i)=>{let active=q.st.h.name===selectedHorse, xx=X(q.x), yy=Y(q.y);return `<circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${active?8:5}" fill="${active?'#bd8246':'#16857f'}" opacity="${active?1:.67}" stroke="#fff" stroke-width="1.5"><title>${esc(q.st.h.name)} 先${v6S(q.x)}/脚${v6S(q.y)}</title></circle>${active?`<text x="${Math.min(w-85,xx+8)}" y="${Math.max(t+6,yy-9)}" class="v6lab" font-weight="bold">${esc(q.st.h.name)}</text>`:''}`}).join('');
  return `<div class="v6chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="馬ごとの先行偏差値と脚力偏差値を比較する散布図">${lines}<line x1="${X(50)}" y1="${t}" x2="${X(50)}" y2="${h-b}" stroke="#94afa9" stroke-dasharray="4 3"/><line x1="${l}" y1="${Y(50)}" x2="${w-r}" y2="${Y(50)}" stroke="#94afa9" stroke-dasharray="4 3"/>${dots}<text x="${w/2}" y="${h-5}" class="v6lab" text-anchor="middle">先行偏差値 →</text><text x="${l+1}" y="12" class="v6lab">↑脚力偏差値</text></svg></div>`;
 }
+// v23: use the existing horse-self deviation (latest matching run vs OTHER runs of that horse).
+function v23OwnMatrix(d){
+ const rows=d.arr.map(st=>{
+  const ax=charDualAxes(d,st),sen=ax.find(a=>a.k==='sen'),ashi=ax.find(a=>a.k==='ashi');
+  return {st,sen,ashi,x:sen?.ownSc?.score??null,y:ashi?.ownSc?.score??null};
+ }).sort((a,b)=>(Number(a.st.h.number)||999)-(Number(b.st.h.number)||999));
+ const valid=rows.filter(q=>Number.isFinite(q.x)&&Number.isFinite(q.y));
+ const values=valid.flatMap(q=>[q.x,q.y]);
+ const lo=Math.min(25,Math.floor(Math.min(50,...values)/10)*10),hi=Math.max(80,Math.ceil(Math.max(50,...values)/10)*10);
+ const w=345,h=286,l=38,r=15,t=23,b=38;
+ const X=v=>l+(v-lo)/(hi-lo)*(w-l-r),Y=v=>h-b-(v-lo)/(hi-lo)*(h-t-b);
+ const ticks=[...new Set([lo,Math.round((lo+50)/2),50,Math.round((50+hi)/2),hi])].sort((a,b)=>a-b);
+ const lines=ticks.map(v=>`<line x1="${X(v)}" y1="${t}" x2="${X(v)}" y2="${h-b}" stroke="#e7eded"/><line x1="${l}" y1="${Y(v)}" x2="${w-r}" y2="${Y(v)}" stroke="#e7eded"/><text x="${X(v)}" y="${h-b+15}" text-anchor="middle" class="v6lab">${v}</text><text x="${l-4}" y="${Y(v)+4}" text-anchor="end" class="v6lab">${v}</text>`).join('');
+ const dots=[...valid].sort((a,b)=>Number(a.st.h.name===selectedHorse)-Number(b.st.h.name===selectedHorse)).map(q=>{
+  const active=q.st.h.name===selectedHorse,xx=X(q.x),yy=Y(q.y),broad=q.sen.ownBroad||q.ashi.ownBroad;
+  const label=String(q.st.h.number??'');
+  return `<g><circle cx="${xx}" cy="${yy}" r="${active?8:6}" fill="${active?'#bd8246':'#16857f'}" fill-opacity="${active?1:.77}" stroke="${broad?'#996c3b':'#fff'}" stroke-width="1.3" ${broad?'stroke-dasharray="2 2"':''}><title>${esc(label+' '+q.st.h.name)} 先${v6S(q.x)} / 脚${v6S(q.y)}${broad?'（距離混合・参考）':''}</title></circle><text x="${Math.min(w-14,xx+8)}" y="${Math.max(t+7,yy-6)}" class="v6lab" font-weight="bold">${esc(label)}</text></g>`;
+ }).join('');
+ const graph=valid.length?`<div class="v6chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="全出走馬の馬自身の先行偏差値と脚力偏差値">${lines}<line x1="${X(50)}" y1="${t}" x2="${X(50)}" y2="${h-b}" stroke="#94afa9" stroke-dasharray="4 3"/><line x1="${l}" y1="${Y(50)}" x2="${w-r}" y2="${Y(50)}" stroke="#94afa9" stroke-dasharray="4 3"/>${dots}<text x="${w/2}" y="${h-5}" class="v6lab" text-anchor="middle">馬自身の先行偏差値 →</text><text x="${l+1}" y="12" class="v6lab">↑ 馬自身の脚力偏差値</text></svg></div>`:'<div class="v6warn">先・脚両方の個体偏差値を算出できる馬がいません。</div>';
+ const cell=a=>a?.ownSc?.score==null?'—':v6S(a.ownSc.score)+(a.ownBroad?'※':'');
+ const body=rows.map(q=>`<tr><td>${esc(q.st.h.number)} ${esc(q.st.h.name)}${q.st.h.name===selectedHorse?' ●':''}</td><td>${cell(q.sen)}</td><td>${cell(q.ashi)}</td><td>${q.sen?.ownSc?.n??0} / ${q.ashi?.ownSc?.n??0}</td></tr>`).join('');
+ return `<div class="v6block"><h3>馬自身の指数偏差値 · 全馬マトリクス</h3><div class="v6sub">各馬の最新該当走の先・脚を、その馬自身の別走と比較。50はそれぞれの馬自身の平均で、馬同士の絶対能力の順位ではありません。描画 ${valid.length}/${rows.length}頭（先・脚の両方が必要）。点の数字は馬番、選択馬は橙色。</div>${graph}<div class="v6sub">点線の縁・表の※は同芝ダ全距離への拡張（参考）。指数欠損、別走3走未満、標準偏差2未満は保留。選択した集計期間によらず最新該当走を対象とします。</div><details><summary style="font-size:13px;color:#166d67">全馬の個体偏差値・基準走数を見る（${rows.length}頭）</summary><div style="overflow-x:auto"><table class="v6table"><thead><tr><th>馬番・馬名</th><th>先</th><th>脚</th><th>基準走数 先/脚</th></tr></thead><tbody>${body}</tbody></table></div></details><div class="v6warn">右上は自身の通常水準より先・脚とも高い走り、左下はともに低い走り。コース、相手、馬場、展開の差を含むため、調子や能力の上昇を断定せず、既存のメンバー比較と併用してください。</div></div>`;
+}
 function v6ClassPanel(d,co){let st=d.arr.find(q=>q.h.name===selectedHorse)||d.arr[0];if(!st)return '';let traits=v6Traits(d.r,st.h,d.br);let intro=co.valid?`収録新聞のサンプルから推定：${co.scope}／${co.records}走・${co.horses}頭。※過去のレース実績からの参考水準であり、今回の能力順位や勝率ではありません。`:`クラス比較は保留：${esc(co.reason)}。`;
  let axes=[['nige','逃（初速）'],['sen','先（二の足）'],['ashi','脚（末脚）'],['gear','ギ（加速）']];let tiles=axes.map(([k,label])=>{let sc=v6ClassScore(st,co,k),mean=co.valid?co.stats[k].mu:null,n=co.valid?co.stats[k].n:0;let labelS=sc==null?'データ不足':sc>=56?'明確に平均超え（56以上）':sc>50?'平均超え（50超）':sc<=44?'明確に平均以下（44以下）':'平均以下（50以下）';return `<div class="v6tile"><small>${label} · 直近5走加重平均</small><b>${sc==null?'—':`標本内偏差値 ${v6S(sc)}`}</b><span class="v6status">${labelS}</span><small>原指数 ${fmtVal(st.raw[k].v)}／比較平均 ${fmtVal(mean)}／標本 ${n}走</small></div>`}).join('');
  let cS=v6ClassScore(st,co,'sen'),cA=v6ClassScore(st,co,'ashi');let compare=co.valid&&cS!=null&&cA!=null?`収録同級標本の平均から見たこの馬：先行 ${v6S(cS)} ／ 脚 ${v6S(cA)}。${cS>=56&&cA<50?'前半能力は水準以上でも終盤の脚に課題が残る可能性。':cS<50&&cA>=56?'末脚の水準は高い一方、先行力は相対的に低い。前を差せるかは隊列・位置差の確認が必要。':cS>=56&&cA>=56?'先行・末脚とも収録同級標本の平均より高い指数。ただし実戦の位置と馬場は別判断。':'先行・末脚とも同級の明確な優位は断定できません。'}`:'今回クラスの水準と比較した勝ち切り判断は保留です。';
@@ -926,7 +949,7 @@ function v6GroupPanel(d,co){let entries=d.arr.filter(x=>axisScore(x,'sen')!=null
  let names=a=>a.slice().sort((x,y)=>(axisScore(y,'sen')+axisScore(y,'ashi'))-(axisScore(x,'sen')+axisScore(x,'ashi'))).slice(0,5).map(z=>esc(z.h.name)).join('、')||'該当不足';
  let groupBench=(items,k)=>{let sc=items.map(x=>v6ClassScore(x,co,k)).filter(x=>x!=null);if(!sc.length)return '同級比較不可';let above=sc.filter(x=>x>=56).length;return `${above}/${sc.length}頭が収録同級標本の偏差値56以上`};
  let count=entries.length;
- return `<div class="v6block"><h3>前半型 × 末脚型 · 能力分布マトリクス</h3><div class="v6sub">このメンバーの相対的な先・脚の位置関係。50の線は収録過去走（または画面で選んだ基準）の平均です。${count}頭を描画。前に出る馬の予測そのものではありません。</div>${v6FieldScatter(d)}<div class="v6row"><div class="v6tile"><b>前半型候補 ${ahead.length}頭</b><small>逃または先の偏差値56以上（能力特性上の仮分類）</small><small>${names(ahead)}</small><span class="v6status">先行面 ${groupBench(ahead,'sen')}</span></div><div class="v6tile"><b>末脚型候補 ${closers.length}頭</b><small>脚56以上かつ先行56未満の仮分類</small><small>${names(closers)}</small><span class="v6status">末脚面 ${groupBench(closers,'ashi')}</span></div></div><div class="v6warn">上の「候補」は馬キャラの指数配置であり、今回の実際の位置取りではありません。個別の指数水準は上の「指数原値の水準目安」と併せて確認してください。前を差し切るには両群の水準に加えて、実際の隊列・位置差・展開をsmarRcなどで確認してください。</div></div>`;
+ return `<div class="v6block"><h3>前半型 × 末脚型 · 能力分布マトリクス</h3><div class="v6sub">このメンバーの先・脚の位置関係。50の線は${baseMode==='race'?'今回の出走馬の平均':'収録過去走の比較基準の平均'}です。${count}頭を描画。前に出る馬の予測そのものではありません。</div>${v6FieldScatter(d)}<div class="v6row"><div class="v6tile"><b>前半型候補 ${ahead.length}頭</b><small>逃または先の偏差値56以上（能力特性上の仮分類）</small><small>${names(ahead)}</small><span class="v6status">先行面 ${groupBench(ahead,'sen')}</span></div><div class="v6tile"><b>末脚型候補 ${closers.length}頭</b><small>脚56以上かつ先行56未満の仮分類</small><small>${names(closers)}</small><span class="v6status">末脚面 ${groupBench(closers,'ashi')}</span></div></div><div class="v6warn">上の「候補」は馬キャラの指数配置であり、今回の実際の位置取りではありません。個別の指数水準は上の「指数原値の水準目安」と併せて確認してください。前を差し切るには両群の水準に加えて、実際の隊列・位置差・展開をsmarRcなどで確認してください。</div></div>`;
 }
 // v7: Reference bands transcribed from user-provided "指数の目安" image.
 // Values are raw CHARANIZE indices, NOT standardized deviation scores.
@@ -1106,7 +1129,7 @@ function v9ClassOverview(d,co){
 }
 
 let compactSnapshot=null;
-function v6Render(d,co){v10RawOverview(d);v9ClassOverview(d,co);window.CHARA_DB_COHORT_BRIDGE?.decorate(document.getElementById('classRaceOverview'),co,d,v6ClassScore);document.getElementById('charaOfficialGuide').innerHTML=v7Guide(d);document.getElementById('charaClassProfile').innerHTML=v6ClassPanel(d,co);document.getElementById('charaFieldMatrix').innerHTML=v6GroupPanel(d,co);}
+function v6Render(d,co){v10RawOverview(d);v9ClassOverview(d,co);window.CHARA_DB_COHORT_BRIDGE?.decorate(document.getElementById('classRaceOverview'),co,d,v6ClassScore);document.getElementById('charaOfficialGuide').innerHTML=v7Guide(d);document.getElementById('charaClassProfile').innerHTML=v6ClassPanel(d,co);document.getElementById('charaFieldMatrix').innerHTML=v6GroupPanel(d,co)+v23OwnMatrix(d);}
 
 function charRender(){if(!document.getElementById('charaDashboard'))return;let d=charData();if(!d)return;let base=d.br;let sizes=labs.map(([k,label])=>label+':'+base[k].n);let mode=baseMode==='race'?'出走馬の相対比較':'収録過去走（重複を除いた同芝ダ・距離）';
 let warn=anyRefCaution(base)?'｜※一部の軸は母数30未満、参考値に注意':'';
