@@ -495,15 +495,17 @@ function fieldDeviationFor(name){
  }),surface:c[1],distance:c[2]};
 }
 // Compare last five condition-matching runs (weights 5..1, omit missing values) with all matching stored runs, including those five.
-function ownWeightedDeviation(values){
- const xs=values.filter(Number.isFinite),n=xs.length;
- const recent=values.slice(0,5).map((v,i)=>({v,w:5-i})).filter(x=>Number.isFinite(x.v));
- const sourceN=recent.length;
- const raw=sourceN>=3?recent.reduce((a,x)=>a+x.v*x.w,0)/recent.reduce((a,x)=>a+x.w,0):null;
- const mean=n?xs.reduce((a,b)=>a+b,0)/n:null;
- const sd=n?Math.sqrt(xs.reduce((a,b)=>a+(b-mean)**2,0)/n):null;
- const score=raw!==null&&n>=3&&sd>=2?Math.round((50+10*(raw-mean)/sd)*10)/10:null;
- return {score,n,sourceN,raw,mean,sd,reason:sourceN<3?'直近5走の有効指数3走未満':sd<2?'指数の変動小':'算出可能'};
+function ownComposition(values){
+ const axes=[0,1,3,4];
+ const details=Array.from({length:5},(_,i)=>{
+  const recent=values.slice(0,5).map((v,j)=>({v:v[i],w:5-j})).filter(x=>Number.isFinite(x.v));
+  const raw=recent.length>=3?recent.reduce((a,x)=>a+x.v*x.w,0)/recent.reduce((a,x)=>a+x.w,0):null;
+  return {raw,sourceN:recent.length,score:null};
+ });
+ const valid=axes.every(i=>Number.isFinite(details[i].raw));
+ const total=valid?axes.reduce((a,i)=>a+Math.max(0,details[i].raw),0):0;
+ if(total>0)for(const i of axes)details[i].score=100*Math.max(0,details[i].raw)/total;
+ return {details,valid:total>0,total};
 }
 function personalDeviationFor(name,shown){
  const latest=shown[0],race=activeRace();
@@ -513,34 +515,33 @@ function personalDeviationFor(name,shown){
  const cutoff=member?app.raceDate:app.cutoff;
  const unique=rows=>{const seen=new Set();return rows.filter(r=>{if(!r[0]||!r[1]||!r[4])return true;const k=[r[0],r[1],r[3],r[4]].join('|');if(seen.has(k))return false;seen.add(k);return true;});};
  const all=horseRows(name),strict=unique(deviationRuns(all,sf,distance,cutoff,false)),broad=unique(deviationRuns(all,sf,distance,cutoff,true));
- return {latest:strict[0]||broad[0],scope:sf+' '+distBand(distance),axes:keys.map((k,i)=>{
-  const measure=rows=>ownWeightedDeviation(rows.map(r=>r[9]?.[i]));
-  const tight=measure(strict),fallback=tight.score===null;
-  const rows=fallback?broad:strict,stat=fallback?measure(broad):tight;
-  const basis=rows.slice(0,5).filter(r=>num(r[9]?.[i]));
-  return {...stat,label:labels[i],fallback,basis};
+ const measure=rows=>ownComposition(rows.map(r=>Array.from({length:5},(_,i)=>r[9]?.[i])));
+ const tight=measure(strict),fallback=!tight.valid,rows=fallback?broad:strict,stat=fallback?measure(broad):tight;
+ return {scope:sf+' '+distBand(distance),valid:stat.valid,axes:keys.map((k,i)=>{
+  const detail=stat.details[i],basis=rows.slice(0,5).filter(r=>num(r[9]?.[i]));
+  return {...detail,label:labels[i],fallback,basis,reason:i===2?'追走は構成比対象外':detail.sourceN<3?'有効指数3走未満':!stat.valid?'4軸不足または合計0':'算出可能'};
  })};
 }
 function dualDeviationHTML(name,shown){
  const field=fieldDeviationFor(name),own=personalDeviationFor(name,shown);
- const card=(heading,desc,axes,missing)=>{
+ const card=(heading,desc,axes,missing,composition=false)=>{
   if(!axes)return '<div class="dual-dev-card"><h4>'+safe(heading)+'</h4><p class="dual-dev-sub">'+safe(missing)+'</p></div>';
   return '<div class="dual-dev-card"><h4>'+safe(heading)+'</h4><p class="dual-dev-sub">'+safe(desc)+'</p>'+
    '<div class="dual-dev-axes">'+axes.map(a=>{
-    const v=a.score===null?'—':Math.round(a.score);
+    const v=a.score===null?'—':composition?a.score.toFixed(1)+'%':Math.round(a.score);
     const status=a.score===null?safe(a.reason):'原'+fmt(a.raw);
     const scope=a.fallback?'［芝ダ一致・距離混合の参考］':'';
-    return '<div class="dual-dev-axis"><span>'+safe(a.label)+'</span><strong class="'+(a.score>=60?'hot':'')+'">'+v+
-     '</strong><small>'+status+' / 本人'+a.sourceN+'走・基準'+a.n+' '+scope+'</small></div>';
+    return '<div class="dual-dev-axis"><span>'+safe(a.label)+'</span><strong class="'+(a.score>=(composition?25:60)?'hot':'')+'">'+v+
+     '</strong><small>'+status+' / 本人'+a.sourceN+'走'+(composition?'':'・基準'+a.n)+' '+scope+'</small></div>';
    }).join('')+'</div></div>';
  };
  const fHtml=card('出走馬内偏差値',field?('同レース'+field.total+'頭・直近5走の加重平均'):'',
   field?.axes,'選択レースの出走馬として表示した場合に計算します。');
- const oHtml=card('馬自身の偏差値',own?('直近5該当走の加重平均を自身の収録全該当走と比較（'+own.scope+'）'):'',
-  own?.axes,'比較できる過去走がありません。');
- return '<div class="dual-dev-title">2つの偏差値で「相手との能力」と「自分の変化」を分ける</div>'+
+ const oHtml=card('馬自身の指数構成比',own?('直近5該当走の加重平均・逃先脚ギの合計100%（'+own.scope+'）'):'',
+  own?.axes,'比較できる過去走がありません。',true);
+ return '<div class="dual-dev-title">出走馬内偏差値と馬自身の指数構成比</div>'+
   '<div class="dual-dev-grid">'+fHtml+oHtml+'</div>'+
-  '<p class="dual-dev-help">50は各比較集団の平均。まず同じ芝ダ・距離帯を使い、対象馬の指数履歴・比較標本が足りない場合は同じ芝ダの全距離へ広げて【参考】表示します。出走馬内は全頭で同じ範囲の過去5走加重平均を比較し、本人3走未満や基準5頭未満は保留。個体内は直近5該当走の加重平均（5〜1、欠損除外、最低3有効走）と自身の収録全該当走（直近5走を含む）を比較。標準偏差2未満は保留。近走の変化であって本来の脚質・絶対能力ではなく、凡走やペースの影響に注意。距離や競馬場・馬場の差が指数に影響するため、距離混合の参考値は能力・適性の断定に使いません。追走は負荷経験であり能力順位ではありません。</p>';
+  '<p class="dual-dev-help">50は各比較集団の平均。まず同じ芝ダ・距離帯を使い、対象馬の指数履歴・比較標本が足りない場合は同じ芝ダの全距離へ広げて【参考】表示します。出走馬内は全頭で同じ範囲の過去5走加重平均を比較し、本人3走未満や基準5頭未満は保留。出走馬内は標準偏差2未満で保留。馬自身は逃・先・脚力・ギアの直近5該当走加重平均（5〜1、各軸最低3有効走）の非負値合計を100%として配分。負の加重平均は構成比のみ0、欠損とは区別。4軸不足・合計0は保留。同距離帯で不足時は全4軸を同芝ダ全距離に広げます。尺度の異なる原指数の参考比率であり、能力配分・脚質の断定ではありません。凡走やペースの影響に注意。距離や競馬場・馬場の差が指数に影響するため、距離混合の参考値は能力・適性の断定に使いません。追走は負荷経験であり能力順位ではありません。</p>';
 }
 
 function renderHorse(){let horse=getHorse(app.current);if(!horse)return;let all=horse[2],rows=all.filter(filt);let different=surfaces(rows).length>1;
@@ -1001,7 +1002,7 @@ function consultClassProfile(db,races,lapRuns,race,day,runners){
   const best=entries.filter(e=>numeric(e.raw[i].v)).sort((a,b)=>b.raw[i].v-a.raw[i].v).slice(0,5);
   out.push(labs[i]+'指数 TOP5：'+(best.map((e,j)=>(j+1)+'. '+label(e)+' '+e.raw[i].v.toFixed(1)+'（'+e.raw[i].n+'走）').join('／')||'算出不可'));
  }
- out.push('※既存の出走馬内偏差値・馬自身の偏差値とは別基準。新聞版とDB採用値・収録時点が異なる場合があり、数値の完全一致は保証しない。指数の発行時期差・相手・馬場・距離を確認し、未経験の能力を不足と決めつけない。');
+ out.push('※既存の出走馬内偏差値・馬自身の指数構成比とは別基準。新聞版とDB採用値・収録時点が異なる場合があり、数値の完全一致は保証しない。指数の発行時期差・相手・馬場・距離を確認し、未経験の能力を不足と決めつけない。');
  return out;
 }
 function consultCreateText(scope){
@@ -1014,18 +1015,18 @@ function consultCreateText(scope){
  const lines=['【CHARANIZE DB LAB｜予備用コンパクト相談 v2.0】',
  '開催：'+app.raceDate+' '+app.raceVenue+' '+app.raceNo+'R '+race[0]+' '+race[1]+race[2]+'m',
  '対象：'+chosen.length+'/'+runners.length+'頭。通常は週次JSON＋CHARANIZE LAB三偏差値を使用。',
- '偏差値：値(本人走数:基準数)、*距離混合参考、—保留。原指数軸順＝逃/先/追/脚/ギ。馬自身＝直近5該当走の加重平均（5〜1・欠損除外、最低3有効走）対自身の収録全該当走（直近5走含む）。近走変化であり、本来の脚質・絶対能力ではない。'];
+ '偏差値：値(本人走数:基準数)、*距離混合参考、—保留。原指数軸順＝逃/先/追/脚/ギ。馬自身指数構成比＝逃先脚ギの直近5該当走加重平均（5〜1、各軸最低3有効走）の非負値合計を100%。負の加重平均のみ0、欠損・合計0は保留、追走除外。全4軸同距離帯優先、不足時は同芝ダ全距離参考。原指数の尺度差に注意し能力配分・脚質と断定しない。構成比は%(本人走数)。'];
  // Only the alternate cohort summary, never a substitute for the CHARANIZE LAB screen.
  const classLines=consultClassProfile(app.db,app.races,window.__CH_PRIVATE?.lapRuns,race,app.raceDate,runners);
  lines.push('同級標本はDB LAB独自参考（CHARANIZE LAB優先）');
  lines.push(...classLines.filter(x=>!/^(※|基準：|【追加分析)/.test(x)));
- lines.push('馬番|馬名|レース内偏差値|馬自身偏差値|個体対象期間(軸順)|同距離帯/同芝ダ|出典差大の走数');
+ lines.push('馬番|馬名|レース内偏差値|馬自身指数構成比%|個体対象期間(軸順)|同距離帯/同芝ダ|出典差大の走数');
  for(const [no,name] of chosen){
   const h=getHorse(name);
   if(!h){lines.push([no,name,'—','—','—','0/0','—'].map(clean).join('|'));continue;}
   const raw=horseRows(name),all=deviationRuns(raw,race[1],race[2],app.raceDate,true),same=deviationRuns(raw,race[1],race[2],app.raceDate,false);
   const field=fieldDeviationFor(name),self=personalDeviationFor(name,all);
-  lines.push([no,name,dev(field?.axes),dev(self?.axes),self?.axes?self.axes.map(a=>a.label+':'+(a.basis?.length?a.basis[0][0]+'〜'+a.basis[a.basis.length-1][0]+' '+a.basis.length+'走':'—')).join('／'):'—',same.length+'/'+all.length,all.filter(r=>largeSourceDifference(r).large).length].map(clean).join('|'));
+  lines.push([no,name,dev(field?.axes),self?.axes?self.axes.map(a=>a.label+':'+(a.score==null?'—':a.score.toFixed(1))+'('+a.sourceN+')'+(a.fallback?'*':'')).join('/'):'—',self?.axes?self.axes.map(a=>a.label+':'+(a.basis?.length?a.basis[0][0]+'〜'+a.basis[a.basis.length-1][0]+' '+a.basis.length+'走':'—')).join('／'):'—',same.length+'/'+all.length,all.filter(r=>largeSourceDifference(r).large).length].map(clean).join('|'));
  }
  lines.push('過去走（直近5走・同芝ダ）','馬番|馬名|日付・場・R・条件・着順|通過|上がり|原指数|実33/場照合');
  for(const [no,name] of chosen){
