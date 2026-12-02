@@ -218,7 +218,7 @@
 .charaDualDev p{color:#647d70;line-height:1.65;font-size:11px;margin:10px 0 0}
 </style>
 </head>
-<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v28</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
+<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v29</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
 <main class="wrap"><section class="panel" style="margin-top:12px;border-color:#8db8b1;background:#f2faf7"><b>CHARANIZE LAB（個人用・データ非公開）</b><p class="note">CHARANIZEの「指数新聞」PDF、または当サイトの解析済みJSONを読み込むと、公式指数水準と同クラス比較を表示します。読み込みデータはGitHub側には送信せず、お使いのブラウザ内に保存します。</p></section>
 <section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="demoBtn">サンプルを初期化</button><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn">解析データを保存</button></div><span id="status">CHARANIZE指数新聞PDF／解析済みJSONを選んでください</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。端末保存の容量制限に備えて、読込後はJSONを書き出してください。</p></section>
 <section class="panel raceSelectPanel" id="raceSelectPanel">
@@ -250,7 +250,7 @@
   <div class="heading"><div><div class="kicker">CHARACTER PROFILE · MAIN</div><h2>馬のキャラ偏差値</h2></div><span class="tag">偏差値50＝比較集団の平均</span></div>
   <div class="charaIntro"><b>目的：予想より先に馬の個性を把握。</b>「逃・先・追負荷・脚・ギア」を同じ物差しで可視化します。<b>隊列・逃げ先行の判断はsmarRcと照合</b>し、この画面だけで決めません。キャラは過去5走から合成します。<b>集団内偏差値と、指数原値の水準は別</b>です。過去の高指数が近走不振で埋もれないよう、最高値と近況を分けます。追走は負荷の大きさを表し、偏差値が高い＝強いとは限りません。</div>
   <div class="charaTools">
-    <label>偏差値の比較基準<select id="charaBase"><option value="history">収録過去走：同じ芝ダ・距離</option><option value="race">このレースの出走馬内</option></select></label>
+    <label>偏差値の比較基準<select id="charaBase"><option value="history">収録過去走：同じ芝ダ・距離</option><option value="race" selected>このレースの出走馬内</option></select></label>
     <label>カード表示順<select id="charaOrder"><option value="number">馬番順</option><option value="sen">先行偏差値</option><option value="nige">逃げ偏差値</option><option value="ashi">脚力偏差値</option><option value="gear">ギア偏差値</option><option value="balanced">先行＋脚力</option></select></label>
   </div>
   <div id="charaCohort"></div>
@@ -737,7 +737,7 @@ sync(true);
 (()=>{'use strict';
 const labs=[['nige','逃'],['sen','先'],['tsui','追負'],['ashi','脚'],['gear','ギ']];
 let selectedHorse=null;
-let baseMode='history';let order='number';let dataMarker=null;
+let baseMode='race';let order='number';let dataMarker=null;
 const fmtVal=v=>v==null?'—':Number(v).toFixed(1);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function whereSurface(z){return /^芝/.test(z.surfaceDistance||'')?'芝':/^ダ/.test(z.surfaceDistance||'')?'ダ':null}
