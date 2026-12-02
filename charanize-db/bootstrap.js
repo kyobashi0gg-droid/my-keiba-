@@ -89,7 +89,7 @@
     }
     gate.hidden = true;
     const script = document.createElement('script');
-    script.src = './app.js?v=20261203-own-weighted';
+    script.src = './app.js?v=20261203-composition';
     script.onerror = () => {
       gate.hidden = false;
       status.textContent = 'アプリ本体の読み込みに失敗しました。通信状態をご確認ください。';
