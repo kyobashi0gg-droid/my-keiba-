@@ -201,6 +201,12 @@
 .raceGrid .racePickButton[aria-pressed="true"] small{color:#e2f3f0}
 .raceSelectPanel .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:650px){.raceNavigator{padding:12px 10px}.racePills{gap:7px}.racePickButton{padding:9px 12px}.raceGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.raceSelectPanel .controls{grid-template-columns:1fr 1fr}.raceSelectPanel .controls .control:last-child{grid-column:1 / -1}}
+.rankOverview .v27-rank-name{display:flex;align-items:flex-start;gap:4px;min-width:0;flex:1}
+.rankOverview .v27-rank-order{flex:0 0 auto;font-size:11px;line-height:20px;color:var(--muted)}
+.rankOverview .v27-rank-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;height:20px;border:1px solid;border-radius:5px;font-size:11px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.rankOverview .v27-rank-horse{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.rankOverview .rankline>b{flex:0 0 auto;white-space:nowrap}
+@media(max-width:450px){.rankOverview .v27-rank-name{gap:3px}.rankOverview .v27-rank-badge{flex-basis:17px;height:18px;font-size:10px}.rankOverview .v27-rank-order{font-size:10px;line-height:18px}}
 </style><style>
 .charaDualDev{margin-top:13px;border:1px solid #cfe3da;background:#f6faf7;border-radius:13px;padding:13px}
 .charaDualDev h3{color:#23614f;font-size:15px;margin:0 0 8px}
@@ -212,7 +218,7 @@
 .charaDualDev p{color:#647d70;line-height:1.65;font-size:11px;margin:10px 0 0}
 </style>
 </head>
-<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v26</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
+<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v27</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
 <main class="wrap"><section class="panel" style="margin-top:12px;border-color:#8db8b1;background:#f2faf7"><b>CHARANIZE LAB（個人用・データ非公開）</b><p class="note">CHARANIZEの「指数新聞」PDF、または当サイトの解析済みJSONを読み込むと、公式指数水準と同クラス比較を表示します。読み込みデータはGitHub側には送信せず、お使いのブラウザ内に保存します。</p></section>
 <section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="demoBtn">サンプルを初期化</button><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn">解析データを保存</button></div><span id="status">CHARANIZE指数新聞PDF／解析済みJSONを選んでください</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。端末保存の容量制限に備えて、読込後はJSONを書き出してください。</p></section>
 <section class="panel raceSelectPanel" id="raceSelectPanel">
@@ -414,7 +420,7 @@ function render(){let r=race();if(!r){$('#tbody').innerHTML='<tr><td colspan="10
  const isMix=state.surface==='all';$('#raceMeta').textContent=`${r.horses.length}頭 / 過去走${r.horses.reduce((n,h)=>n+eligible(r,h).length,0)}件 / ${r.date} / PDF掲載時点`+(isMix?' ・注意：芝ダ混在':'');
  $('#stats').innerHTML=[['出走馬',`${r.horses.length}頭`,'指数のある馬と未出走馬を含む'],['過去走記録',r.horses.reduce((n,h)=>n+eligible(r,h).length,0),'現在の芝ダ・表示条件で絞った数'],['逃指数 ≥80',scored.filter(x=>(x.ix.nige?.index.value??-999)>=80).length,'過去に80以上を記録'],['脚指数 ≥80',scored.filter(x=>(x.ix.ashi?.index.value??-999)>=80).length,'過去に80以上を記録']].map(x=>`<div class="stat"><small>${x[0]}</small><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
  $('#rankBasis').textContent='順位の基準：'+(state.span==='profile5'?'過去5走の加重平均（新しい順に5・4・3・2・1）':state.span==='last'?'直近の該当走':state.span==='3'?'過去3走の各指数最高値':'過去5走の各指数最高値')+'／'+(state.surface==='course'?'同じ芝・ダート':'芝・ダート混合（参考）');
- $('#ranks').innerHTML=KEYS.map(([k,v])=>{let top=[...scored].filter(x=>x.ix[k]).sort((a,b)=>b.ix[k].index.value-a.ix[k].index.value).slice(0,5);return `<div class="panel rankcard"><div class="ranktitle">${v}指数 TOP 5</div>${top.length?top.map((x,i)=>`<div class="rankline"><span class="name">${i+1}. ${escapeHtml(x.h.name)}</span><b>${fmt(x.ix[k].index.value)}</b></div>`).join(''):'<p class="tiny">有効指数なし</p>'}</div>`}).join('');
+ $('#ranks').innerHTML=KEYS.map(([k,v])=>{let top=[...scored].filter(x=>x.ix[k]).sort((a,b)=>b.ix[k].index.value-a.ix[k].index.value).slice(0,5);return `<div class="panel rankcard"><div class="ranktitle">${v}指数 TOP 5</div>${top.length?top.map((x,i)=>`<div class="rankline"><span class="name v27-rank-name"><span class="v27-rank-order">${i+1}.</span>${v27RankBadge(x.h,r)}<span class="v27-rank-horse">${escapeHtml(x.h.name)}</span></span><b>${fmt(x.ix[k].index.value)}</b></div>`).join(''):'<p class="tiny">有効指数なし</p>'}</div>`}).join('');
  $('#tbody').innerHTML=sorted.length?sorted.map(({h,ix})=>`<tr><td><input type="checkbox" class="cmp" aria-label="${escapeHtml(h.name)}を比較" data-horse="${escapeHtml(h.name)}" ${state.selected.has(h.name)?'checked':''}></td><td><span class="horse" data-open="${escapeHtml(h.name)}"><span class="num">${escapeHtml(h.number)}</span>${escapeHtml(h.name)}</span><div class="tiny">${h.age}歳${h.sex}・${h.runs.length}走</div></td><td>${typePill(horseType(r,h))}</td>${KEYS.map(([k])=>`<td>${ind(ix[k]?.index)}${ix[k]?.index.adjusted?`<div class="cmpmeta">原${fmt(ix[k].index.rawValue)} → 仮補正</div>`:''}</td>`).join('')}<td>${escapeHtml(ix.ashi?.run?.where||ix.nige?.run?.where||'—')}</td><td><span class="tiny">${escapeHtml(h.rider||'')}</span>${h.flags?.length?`<div class="tiny">${h.flags.map(escapeHtml).join(' · ')}</div>`:''}</td></tr>`).join(''):'<tr><td colspan="10" id="empty">該当する馬がありません</td></tr>';
  $('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.sort===state.sort));renderDetails(r);renderCompare(r);renderTypeSummary(r);renderScatter(r);benchState();
 }
@@ -924,6 +930,11 @@ function v25FrameNumber(n,total){
  const base=Math.floor(total/8),extra=total%8;
  let end=0;for(let f=1;f<=8;f++){end+=total<=8?(f<=total?1:0):base+(f>8-extra?1:0);if(n<=end)return f;}
  return null;
+}
+function v27RankBadge(h,r){
+ const f=v25FrameStyle(h,{arr:r.horses.map(h=>({h}))});
+ const n=Number(h.number),number=Number.isInteger(n)&&n>=1&&n<=18?String(n):'—';
+ return '<span class="v27-rank-badge" title="'+(f.f?f.f+'枠（出馬表または推定）':'枠不明')+'" style="background:'+f.fill+';color:'+f.ink+';border-color:'+f.stroke+'">'+number+'</span>';
 }
 function v25FrameStyle(h,d){
  const nums=d.arr.map(q=>Number(q.h.number)).sort((a,b)=>a-b);
