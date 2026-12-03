@@ -54,14 +54,14 @@
     };
   }
 
-  function saveJson(payload) {
-    const json = JSON.stringify(payload, null, 2);
+  function saveJson(payload, prefix = 'MY_KEIBA_DB_LAB_ALL', compact = false) {
+    const json = JSON.stringify(payload, null, compact ? 0 : 2);
     const blob = new Blob([json], {type: 'application/json;charset=utf-8'});
     const timestamp = payload.exportedAt.replace(/[-:]/g, '').replace('T', '_').slice(0, 15) + 'Z';
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `MY_KEIBA_DB_LAB_ALL_${timestamp}.json`;
+    link.download = `${prefix}_${timestamp}.json`;
     link.style.display = 'none';
     document.body.appendChild(link);
     try { link.click(); }
@@ -101,7 +101,43 @@
     }
   }
 
+  function buildMatchIndex(snapshot) {
+    const byKey = new Map(snapshot.horses.map(h => [h.key, []]));
+    let orphanRuns = 0;
+    for (const r of snapshot.runs) {
+      const dates = byKey.get(r.horseKey);
+      if (!dates) { orphanRuns++; continue; }
+      const raw = String(r.date ?? '').replace(/\s/g, '');
+      const d = raw.replace(/^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})$/, (_,y,m,d) => y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !Number.isFinite(Date.parse(d)) || new Date(d).toISOString().slice(0,10)!==d) throw Error('日付不正：'+r.horseKey+' '+raw);
+      dates.push(d);
+    }
+    return {format:'MYKEIBA_DOT_MATCH_INDEX_V1', exportedAt:new Date().toISOString(),
+      counts:{horses:snapshot.horses.length,runs:snapshot.runs.length,orphanRuns},
+      horses:snapshot.horses.map(h=>{
+        const dates=byKey.get(h.key).sort();
+        return {key:h.key,name:h.name,registrationNo:String(h.registrationNo??''),runDates:[...new Set(dates)],latestRunDate:dates.at(-1)||'',runCount:dates.length,sourceFile:h.sourceFile??''};
+      })};
+  }
+  async function exportDotIndex() {
+    const button=$('exportDotIndex'), status=$('dotExportStatus');
+    if(!button||button.disabled)return;
+    button.disabled=true;status.textContent='最新の端末DBを照合用に読み込んでいます…';
+    let db;
+    try {
+      db=await openExistingDb();
+      const payload=buildMatchIndex(await readAll(db));
+      if(!payload.counts.horses)throw Error('登録馬データがありません');
+      const bytes=new Blob([JSON.stringify(payload)]).size;
+      if(bytes>5000000)throw Error('5MBを超えました。分割出力が必要です。');
+      saveJson(payload,'MYKEIBA_DOT_MATCH_INDEX',true);
+      const dup=payload.horses.reduce((n,h)=>n+h.runCount-h.runDates.length,0);
+      status.textContent='照合用JSONを作成：'+payload.counts.horses+'頭・'+payload.counts.runs+'走／'+(bytes/1000000).toFixed(2)+'MB／同日重複 '+dup+'件／孤立戦績 '+payload.counts.orphanRuns+'件。DB取り込み用ではありません。';
+    } catch(e){status.textContent='書き出し失敗：'+e.message;}
+    finally{db?.close();button.disabled=false;}
+  }
   function install() {
+    $('exportDotIndex')?.addEventListener('click', exportDotIndex);
     $('exportHorseDb')?.addEventListener('click', exportAll);
   }
   document.readyState === 'loading'
