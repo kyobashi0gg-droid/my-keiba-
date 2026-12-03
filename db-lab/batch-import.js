@@ -1,3 +1,19 @@
+// Store rollback snapshots outside localStorage; keep the main transaction alive
+// until the backup transaction has durably completed. Never write if backup fails.
+async function saveKeibaImportBackup(kind,tx,hs,horses,runs,plan,batch){
+ const horseKeys=new Set(plan.horseWrites.map(h=>h.key)),runIds=new Set(plan.writes.map(r=>r.id));
+ const snapshot={kind,at:new Date().toISOString(),batch,
+  horses:horses.filter(h=>horseKeys.has(h.key)),runs:runs.filter(r=>runIds.has(r.id)),
+  newHorseKeys:plan.horseWrites.filter(h=>!horses.some(x=>x.key===h.key)).map(h=>h.key),
+  newRunIds:plan.writes.filter(r=>!runs.some(x=>x.id===r.id)).map(r=>r.id)};
+ let active=true,db;
+ const keepAlive=()=>{if(!active)return;try{const q=hs.get('__keiba_backup_keepalive__');q.onsuccess=keepAlive;}catch(e){active=false;}};
+ keepAlive();
+ try{
+  db=await new Promise((ok,no)=>{const q=indexedDB.open('my-keiba-import-backups-v1',1);q.onupgradeneeded=()=>{q.result.createObjectStore('snapshots',{keyPath:'kind'});};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);q.onblocked=()=>no(Error('バックアップDBが使用中です'));});
+  await new Promise((ok,no)=>{const t=db.transaction('snapshots','readwrite');t.oncomplete=ok;t.onabort=()=>no(t.error||Error('バックアップ保存中止'));t.onerror=()=>no(t.error||Error('バックアップ保存失敗'));t.objectStore('snapshots').put(snapshot);});
+ }finally{active=false;db?.close();}
+}
 (()=>{
  const $=id=>document.getElementById(id),button=$('batchImport'),status=$('batchStatus');let feed;
  const reqP=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
@@ -23,11 +39,10 @@
     const [horses,runs]=await Promise.all([reqP(hs.getAll()),reqP(rs.getAll())]);
     plan=KeibaBatchCore.plan(feed,horses,runs,new Date().toISOString());total=horses.length+plan.summary.filter(h=>h.kind==='new').length;
     if(plan.horseWrites.length||plan.writes.length){
-     const keys=new Set(plan.summary.map(h=>h.key));
-     localStorage.setItem('my-keiba-batch-backup-v1',JSON.stringify({at:new Date().toISOString(),batch:feed.id,horses:horses.filter(h=>keys.has(h.key)),runs:runs.filter(r=>keys.has(r.horseKey)),newHorseKeys:plan.summary.filter(h=>h.kind==='new').map(h=>h.key)}));
+     await saveKeibaImportBackup('batch',tx,hs,horses,runs,plan,feed.id);
      for(const h of plan.horseWrites)hs.put(h);for(const r of plan.writes)rs.put(r);
     }
-   }catch(e){tx.abort();await done.catch(()=>{});throw e;}
+   }catch(e){try{tx.abort()}catch{}await done.catch(()=>{});throw e;}
    await done;
    try{const old=JSON.parse(localStorage.getItem('my-keiba-db-import-audit-v1')||'[]');localStorage.setItem('my-keiba-db-import-audit-v1',JSON.stringify([...plan.summary,...old.filter(h=>!plan.summary.some(n=>n.key===h.key))].slice(0,80)));}catch{}
    $('horseImportStatus').textContent=`MY KEIBA LABと共通DB：${total}頭登録済み`;
@@ -87,7 +102,7 @@
     const [horses,runs]=await Promise.all([req(hs.getAll()),req(rs.getAll())]);const p=safePlan(data,horses,runs);
     const sig=JSON.stringify([p.writes.map(({importedAt,...r})=>r),p.notes,p.summary.map(h=>[h.key,h.beforeRuns,h.afterRuns])]);
     if(write){if(sig!==signature)throw Error('DBが変更されました。再確認してください');
-     if(p.writes.length){const keys=new Set(p.summary.map(h=>h.key));localStorage.setItem('my-keiba-ai-backup-v1',JSON.stringify({horses:horses.filter(h=>keys.has(h.key)),runs:runs.filter(r=>keys.has(r.horseKey)),newHorseKeys:p.summary.filter(h=>h.kind==='new').map(h=>h.key)}));for(const h of p.horseWrites)hs.put(h);for(const r of p.writes)rs.put(r);}
+     if(p.writes.length){await saveKeibaImportBackup('ai',tx,hs,horses,runs,p,data.id);for(const h of p.horseWrites)hs.put(h);for(const r of p.writes)rs.put(r);}
     }else signature=sig;
     await done;return p;
    }catch(e){try{tx.abort()}catch{}await done.catch(()=>{});throw e;}
