@@ -39,3 +39,61 @@
  };
  load().then(data=>{feed=data;preview(data);button.disabled=false;status.textContent='ボタンを押すと、このブラウザの馬DBに登録します。';}).catch(e=>{status.textContent=e.message;button.disabled=false;});
 })();
+
+;(()=>{
+ const $=id=>document.getElementById(id), anchor=$('batchImport').closest('section');
+ const section=document.createElement('section');section.className='card db-import';
+ section.innerHTML='<div class="db-import-head"><div><small>AI JSON IMPORT</small><strong>AI取得JSON取り込み</strong></div></div><p class="note">ミューズ・ドッツ等のJSON。既存走は上書きせず、新しい日付のみ追加します。</p><input id="aiJsonFiles" type="file" accept=".json,application/json" multiple><textarea id="aiJsonText" rows="5" placeholder="JSONを直接貼り付け（ファイルとの併用不可）" style="width:100%;box-sizing:border-box"></textarea><button id="aiJsonPreview" type="button">登録前確認</button> <button id="aiJsonCommit" class="primary" type="button" disabled>確認済みデータを登録</button><pre id="aiJsonStatus" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
+ anchor.after(section);
+ const status=$('aiJsonStatus'), commit=$('aiJsonCommit'), preview=$('aiJsonPreview');
+ const map={'日付':'date','レース名':'raceName','着順':'finish','頭数':'fieldSize','33ラップ':'lap33','開催':'track','芝ダ':'surface','距離':'distance','状':'going','枠番':'frame','オッズ':'odds','タイム':'time','上り':'agari','通過':'positions','ペース':'pace','レース総評':'review','体重':'weight','斤':'carriedWeight','騎手名':'jockey','印':'sex','調教採点':'trainingScore','着差':'margin'};
+ const date=v=>String(v??'').replace(/\s/g,'').replace(/^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})$/,(_,y,m,d)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'));
+ const norm=v=>String(v??'').replace(/[\s　・･]/g,'');
+ function convert(inputs){
+  const horses=inputs.flatMap(x=>Array.isArray(x)?x:Array.isArray(x.horses)?x.horses:Array.isArray(x['競走馬'])?x['競走馬']:[x]).map(h=>{
+   if(!Array.isArray(h['戦績']))throw Error('戦績配列がありません');
+   const runs=h['戦績'].map(raw=>{
+    const r={};for(const [a,b] of Object.entries(map))if(raw[a]!=null&&String(raw[a]).trim()!=='')r[b]=raw[a];
+    r.date=date(r.date);if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||new Date(r.date+'T00:00:00Z').toISOString().slice(0,10)!==r.date)throw Error('日付不正');
+    if(!r.distance||Number(r.distance)<=0||!r.finish||!r.surface||!r.track)throw Error('必須戦績項目不足');
+    r.going=({'稍':'稍重','不':'不良'})[r.going]||r.going;
+    const cls=String(r.raceName||'').match(/新馬|未勝利|[123１１２３]勝|オープン|OP|[GＧ][123１２３]|[LＬ]$/);if(cls)r.raceClass=cls[0].normalize('NFKC');
+    return r;
+   });return {name:h['馬名'],registrationNo:String(h['血統登録番号']??''),sourceUrl:h['取得元URL']||'',runs};
+  });return KeibaBatchCore.validate({format:'MYKEIBA_HORSE_BATCH_V1',id:'ai-json-'+new Date().toISOString(),horses});
+ }
+ const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ let pending=null, signature='';
+ function safePlan(data,horses,runs){
+  const notes=[],fresh=[];
+  for(const h of data.horses){
+   const matches=horses.filter(x=>x.registrationNo===h.registrationNo),names=horses.filter(x=>norm(x.nameKey||x.name)===norm(h.name));
+   if(matches.length>1||names.length>1||names.some(x=>x.registrationNo&&x.registrationNo!==h.registrationNo)||matches.some(x=>norm(x.name)!==norm(h.name)))throw Error(h.name+'：馬名・登録番号の照合要確認');
+   const old=matches[0]||names[0];const existing=runs.filter(r=>r.horseKey===old?.key);const next=[];
+   for(const r of h.runs){const same=existing.filter(x=>date(x.date)===r.date);if(same.length>1)throw Error(h.name+'：既存同日重複 '+r.date);
+    if(same.length){const diff=Object.keys(r).filter(k=>k!=='date'&&String(same[0][k]??'')!==String(r[k]??''));notes.push(h.name+' '+r.date+' 既存保持'+(diff.length?'（差異・欠損: '+diff.join(', ')+'）':''));}
+    else next.push(r);
+   }if(next.length)fresh.push({...h,runs:next});
+  }
+  const p=fresh.length?KeibaBatchCore.plan({...data,horses:fresh},horses,runs,new Date().toISOString()):{writes:[],horseWrites:[],summary:[]};
+  return {...p,notes};
+ }
+ async function inspect(data,write=false){
+  const db=await req(indexedDB.open('my-keiba-horse-db-v1',1));
+  try{
+   const tx=db.transaction(['horses','runs'],write?'readwrite':'readonly'),hs=tx.objectStore('horses'),rs=tx.objectStore('runs');
+   const done=new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error||Error('登録中止'));tx.onerror=()=>no(tx.error)});done.catch(()=>{});
+   try{
+    const [horses,runs]=await Promise.all([req(hs.getAll()),req(rs.getAll())]);const p=safePlan(data,horses,runs);
+    const sig=JSON.stringify([p.writes.map(({importedAt,...r})=>r),p.notes,p.summary.map(h=>[h.key,h.beforeRuns,h.afterRuns])]);
+    if(write){if(sig!==signature)throw Error('DBが変更されました。再確認してください');
+     if(p.writes.length){const keys=new Set(p.summary.map(h=>h.key));localStorage.setItem('my-keiba-ai-backup-v1',JSON.stringify({horses:horses.filter(h=>keys.has(h.key)),runs:runs.filter(r=>keys.has(r.horseKey)),newHorseKeys:p.summary.filter(h=>h.kind==='new').map(h=>h.key)}));for(const h of p.horseWrites)hs.put(h);for(const r of p.writes)rs.put(r);}
+    }else signature=sig;
+    await done;return p;
+   }catch(e){try{tx.abort()}catch{}await done.catch(()=>{});throw e;}
+  }finally{db.close()}
+ }
+ const reset=()=>{pending=null;commit.disabled=true};$('aiJsonFiles').onchange=reset;$('aiJsonText').oninput=reset;
+ preview.onclick=async()=>{reset();preview.disabled=true;try{const files=[...$('aiJsonFiles').files],str=$('aiJsonText').value.trim();if(files.length&&str)throw Error('ファイルか貼り付けの一方を選択');const inputs=files.length?await Promise.all(files.map(async f=>JSON.parse(await f.text()))):[JSON.parse(str)];const data=convert(inputs),p=await inspect(data);pending=data;status.textContent=['確認：'+data.horses.length+'頭・'+data.horses.reduce((n,h)=>n+h.runs.length,0)+'件','新規 '+p.summary.filter(h=>h.kind==='new').length+'頭／追加 '+p.writes.length+'件／既存保持 '+p.notes.length+'件',...data.horses.map(h=>h.name+' '+h.runs.length+'件'),...p.notes].join('\n');commit.disabled=!p.writes.length;}catch(e){status.textContent='確認失敗：'+e.message;}finally{preview.disabled=false}};
+ commit.onclick=async()=>{if(!pending)return;commit.disabled=true;preview.disabled=true;try{const p=await inspect(pending,true);status.textContent='登録完了：追加 '+p.writes.length+'件／既存保持 '+p.notes.length+'件';window.dispatchEvent(new CustomEvent('mykeiba:horse-db-updated'));$('loadDb').click();}catch(e){status.textContent='登録失敗：'+e.message;}finally{reset();preview.disabled=false}};
+})();
