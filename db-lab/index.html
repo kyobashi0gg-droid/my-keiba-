@@ -13,7 +13,7 @@
 <body>
 <div class="wrap">
   <header class="brand"><small>PERSONAL RACING DATABASE</small><h1>MY KEIBA DB LAB</h1></header>
-  <nav class="quick-nav" aria-label="ページ内移動"><a class="quick-link" href="#db33InputCard">↓ 33適合評価の入力へ</a></nav>
+  <nav class="quick-nav" aria-label="ページ内移動"><a class="quick-link" href="#horseViewer">登録馬検索</a><a class="quick-link" href="#db33InputCard">↓ 33適合評価の入力へ</a></nav>
 
   <section class="card db-import">
     <div class="db-import-head"><div><small>HORSE DATABASE</small><strong>馬DB登録</strong></div><span class="pill p-perfect">共通DB</span></div>
@@ -48,6 +48,16 @@
     <button id="horseShowMore" class="secondary more-btn" type="button" hidden>さらに表示</button>
     <button id="horseCollapse" class="secondary collapse-btn" type="button" hidden>2頭表示に戻す</button>
     <div id="horseManageStatus" class="status"></div>
+  </section>
+
+  <section class="card db-import" id="horseViewer">
+    <div class="db-import-head"><div><small>HORSE HISTORY</small><strong>登録馬検索・全過去走</strong></div></div>
+    <p class="note">馬名の一部または血統登録番号で検索できます。閲覧専用です。</p>
+    <label>馬名・登録番号<input id="hvQuery" placeholder="ゴッドアイ"></label>
+    <button id="hvSearch" class="secondary" type="button">登録馬を検索</button>
+    <div id="hvStatus" class="status" role="status" aria-live="polite"></div>
+    <div id="hvMatches" style="display:grid;gap:6px"></div>
+    <div id="hvDetail"></div>
   </section>
 
   <section class="card" id="db33InputCard">
@@ -117,6 +127,52 @@
     input.dispatchEvent(new Event('change', { bubbles: true }));
     input.focus();
   });
+})();
+</script>
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), q=$('hvQuery'), status=$('hvStatus'), matches=$('hvMatches'), detail=$('hvDetail');
+ const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ const norm=v=>String(v??'').normalize('NFKC').replace(/[\s・･]/g,'').toLowerCase();
+ const el=(tag,value,cls)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n};
+ const val=v=>v==null||v===''?'—':String(v);
+ const date=v=>String(v??'').replace(/\s/g,'').replace(/^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})$/,(_,y,m,d)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'));
+ const labels={date:'日付',track:'開催',raceName:'レース名',raceClass:'クラス',finish:'着順',fieldSize:'頭数',lap33:'実33',surface:'芝ダ',distance:'距離',going:'馬場',odds:'オッズ',time:'走破時計',agari:'上がり',positions:'通過順位',pace:'ペース',review:'レース総評',weight:'馬体重',jockey:'騎手',trainingScore:'調教採点',frame:'枠番',carriedWeight:'斤量',sex:'印・性別',margin:'着差',sourceFile:'取得元',importedAt:'登録日時'};
+ let generation=0;
+ async function read(store,key){
+  const db=await req(indexedDB.open('my-keiba-horse-db-v1',1));
+  try{const s=db.transaction(store,'readonly').objectStore(store);return await req(key===undefined?s.getAll():s.index('horseKey').getAll(key));}finally{db.close()}
+ }
+ async function show(h){
+  const g=++generation;detail.replaceChildren();status.textContent='戦績を取得中…';
+  try{const runs=await read('runs',h.key);if(g!==generation)return;
+   runs.sort((a,b)=>date(b.date).localeCompare(date(a.date)));
+   detail.append(el('h2',h.name),el('p','血統登録番号：'+val(h.registrationNo)+' ／ 登録戦績：'+runs.length+'件','note'));
+   const all=el('button','全項目を展開','secondary');all.type='button';detail.append(all);
+   const cards=[];
+   for(const r of runs){
+    const d=el('details',null,'horse'),s=el('summary',date(r.date)+'　'+val(r.surface)+val(r.distance)+'　'+val(r.finish)+'着　実33 '+val(r.lap33)+'　調教 '+val(r.trainingScore));
+    s.style.cssText='cursor:pointer;font-weight:700;line-height:1.6;overflow-wrap:anywhere';d.append(s,el('p',val(r.raceName)+' ／ '+val(r.review),'note'));
+    const dl=el('dl');dl.style.cssText='display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2fr);gap:5px 10px;margin:8px 0;font-size:13px';
+    for(const [k,label] of Object.entries(labels)){const dt=el('dt',label),dd=el('dd',val(r[k]));dd.style.cssText='margin:0;overflow-wrap:anywhere;white-space:pre-wrap';dl.append(dt,dd)}
+    for(const k of Object.keys(r).filter(k=>!(k in labels)&&!['id','horseKey'].includes(k))){const dd=el('dd',typeof r[k]==='object'?JSON.stringify(r[k]):val(r[k]));dd.style.cssText='margin:0;overflow-wrap:anywhere';dl.append(el('dt',k),dd)}
+    d.append(dl);detail.append(d);cards.push(d);
+   }
+   all.onclick=()=>{const open=cards.some(d=>!d.open);cards.forEach(d=>d.open=open);all.textContent=open?'全項目を閉じる':'全項目を展開'};
+   status.textContent=h.name+'：'+runs.length+'件表示（出走除外等も原文保持）';
+  }catch(e){if(g===generation)status.textContent='閲覧できません：'+e.message}
+ }
+ async function search(){
+  const g=++generation;matches.replaceChildren();detail.replaceChildren();const term=norm(q.value);if(!term){status.textContent='馬名または登録番号を入力してください';return}
+  try{const horses=await read('horses');if(g!==generation)return;const found=horses.filter(h=>norm(h.name).includes(term)||norm(h.registrationNo).includes(term));found.sort((a,b)=>Number(norm(b.name)===term)-Number(norm(a.name)===term)||String(a.name).localeCompare(String(b.name),'ja'));
+   status.textContent=found.length+'頭一致'+(found.length>50?'（先頭50頭。検索語を絞ってください）':'');
+   for(const h of found.slice(0,50)){const b=el('button',h.name+' ／ '+val(h.registrationNo),'secondary');b.type='button';b.onclick=()=>show(h);matches.append(b)}
+   if(found.length===1)await show(found[0]);
+  }catch(e){if(g===generation)status.textContent='検索できません：'+e.message}
+ }
+ $('hvSearch').onclick=search;q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});q.addEventListener('input',()=>{generation++;matches.replaceChildren();detail.replaceChildren();status.textContent=''});
+ window.addEventListener('mykeiba:horse-db-updated',()=>{if(q.value.trim())search()});
 })();
 </script>
 </body>
