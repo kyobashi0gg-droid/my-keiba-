@@ -23,6 +23,9 @@
     <div id="horseImportStatus" class="status"></div>
     <div class="note" style="margin-top:8px">登録馬と全過去走を、加工せずJSONで保存します。DBは変更されず、外部への送信もありません。</div>
     <button id="exportHorseDb" class="secondary" type="button">馬DB全件を書き出す（JSON）</button>
+    <button id="exportDotIndex" class="secondary" type="button">Dot用軽量DB出力（JSON）</button>
+    <p class="note">最新の端末DBから馬名・登録番号・全登録日付・原本参照情報を出力します。照合専用（取り込み不可）。</p>
+    <p id="dotExportStatus" class="note" role="status" aria-live="polite"></p>
     <div id="horseExportStatus" class="status" role="status" aria-live="polite"></div>
   </section>
 
@@ -104,7 +107,7 @@
     <div id="saveStatus" class="status"></div>
   </section>
 </div>
-<script src="./db-start.js?v=20261204-idb-backup"></script>
+<script src="./db-start.js?v=20261204-dot-index"></script>
 <script>
 (() => {
   const input = document.getElementById('avg33');
