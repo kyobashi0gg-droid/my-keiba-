@@ -53,14 +53,25 @@
       }
     }
   }
+  function findMatch(races, packet, now) {
+    const atVenue = races.filter(r => norm(r.track) === packet.track && Number(r.raceNo) === packet.raceNo);
+    if (!atVenue.length) return { issue: 'race' };
+    const onDate = atVenue.filter(r => dateMatches(r, packet, now));
+    if (!onDate.length) return { issue: 'date' };
+    const roster = packet.horses.map(key).sort().join('|');
+    const matches = onDate.filter(r => Array.isArray(r.horses) && r.horses.map(key).sort().join('|') === roster);
+    if (!matches.length) return { issue: 'roster' };
+    if (matches.length !== 1) return { issue: 'duplicate' };
+    return { race: matches[0] };
+  }
   function merge(input, feed, now = Date.now()) {
     validate(feed);
     const next = JSON.parse(JSON.stringify(input));
-    const result = { state: next, changed: 0, matched: 0, skipped: 0, labels: [], patternReports: [] };
+    const result = { state: next, changed: 0, matched: 0, skipped: 0, labels: [], patternReports: [], raceReports: [] };
     for (const packet of feed.races) {
-      const roster = packet.horses.map(key).sort().join('|');
-      const matches = (next.races || []).filter(r => norm(r.track) === packet.track && Number(r.raceNo) === packet.raceNo && dateMatches(r, packet, now) && Array.isArray(r.horses) && r.horses.map(key).sort().join('|') === roster);
-      if (matches.length !== 1) { result.skipped++; continue; }
+      const { race, issue } = findMatch(next.races || [], packet, now);
+      result.raceReports.push({ date: packet.date, track: packet.track, raceNo: packet.raceNo, issue: issue || null });
+      if (!race) { result.skipped++; continue; }
       result.matched++;
       if (typeof packet.tenPatternChecked === 'boolean') {
         result.patternReports.push({
@@ -70,7 +81,7 @@
           total: packet.horses.length
         });
       }
-      const race = matches[0], id = `${packet.date}:${packet.track}:${packet.raceNo}`;
+      const id = `${packet.date}:${packet.track}:${packet.raceNo}`;
       let count = 0;
       for (const horse of race.horses) {
         const incoming = packet.horses.find(h => key(h) === key(horse));

@@ -13,7 +13,42 @@
   patternStatus.textContent = 'テンP：配信データを確認中';
   const button = document.createElement('button'); button.textContent = '最新データを確認'; button.type = 'button';
   button.style.cssText = 'padding:8px 12px;border-radius:8px;border:1px solid #648f80;background:#fff;color:#123b2b;min-height:44px';
-  box.append(title,status,patternStatus,button);
+  const details = document.createElement('details');
+  details.hidden = true;
+  const summary = document.createElement('summary'); summary.textContent = '最新開催の未一致レース';
+  const issues = document.createElement('ul');
+  details.append(summary,issues);
+  box.append(title,status,patternStatus,button,details);
+  const issueLabels = {
+    race: '端末にこの開催場・Rがありません',
+    date: '端末の開催日が未設定、または配信日と不一致',
+    roster: '馬番・馬名、または頭数が不一致',
+    duplicate: '同じ条件のレースが端末に複数あります'
+  };
+  function reportLatest(result) {
+    const date = feed.races.reduce((latest,r) => r.date > latest ? r.date : latest, '');
+    const latest = feed.races.filter(r => r.date === date);
+    const relevant = result.raceReports.filter(x => x.date === date);
+    const missed = relevant.filter(x => x.issue);
+    issues.replaceChildren(...missed.map(x => {
+      const li = document.createElement('li');
+      li.textContent = x.track + x.raceNo + 'R：' + issueLabels[x.issue];
+      return li;
+    }));
+    details.hidden = !missed.length;
+    const checked = latest.filter(r => r.tenPatternChecked === true);
+    const applied = result.patternReports.filter(x => x.date === date && x.checked);
+    const known = applied.reduce((sum,x) => sum+x.present,0);
+    const total = applied.reduce((sum,x) => sum+x.total,0);
+    if (!date) patternStatus.textContent = 'テンP：配信待ち';
+    else if (checked.length) patternStatus.textContent = 'テンP：最新配信 ' + checked.length + '/' + latest.length + 'レースでP列確認済み' +
+      (applied.length ? '／照合先で ' + known + '/' + total + '頭確認' : '／端末側の一致なし');
+    else if (latest.every(r => r.tenPatternChecked == null && !r.horses.some(h => h.tenPattern != null))) {
+      patternStatus.textContent = 'テンP：最新配信は旧形式（P列未取得）';
+    } else patternStatus.textContent = 'テンP：最新配信のP列は未確認';
+    return date ? date + '：照合済み ' + (relevant.length - missed.length) + '/' + relevant.length + 'レース' +
+      (missed.length ? '／未一致 ' + missed.length + 'レース（変更なし）' : '') : '';
+  }
   const host = document.querySelector('#v4App');
   if (host) host.insertBefore(box, host.children[1] || null); else document.body.append(box);
   function apply() {
@@ -23,18 +58,7 @@
     busy = true;
     try {
       const result = window.MyKeibaSmartrcCore.merge(state, feed);
-      const reports = result.patternReports || [];
-      if (reports.length) {
-        const confirmed = reports.filter(x => x.checked);
-        const known = confirmed.reduce((sum,x) => sum+x.present,0);
-        const total = confirmed.reduce((sum,x) => sum+x.total,0);
-        const pending = reports.filter(x=>!x.checked);
-        patternStatus.textContent = 'テンP：'+known+'/'+total+'頭確認'+
-          (total-known?'／表示未確認 '+(total-known)+'頭':'')+
-          (pending.length?'／P列を確認できなかったレース '+pending.map(x=>x.track+x.raceNo+'R').join('・'):'');
-      } else {
-        patternStatus.textContent = 'テンP：現在の配信は旧形式（P列未取得）。新規・更新配信から反映します。';
-      }
+      const latestStatus = reportLatest(result);
       if (result.changed) {
         const before = JSON.stringify(state);
         // Backup must succeed before replacing persistent data.
@@ -43,9 +67,9 @@
         state = result.state;
         if (typeof render === 'function') render();
         window.dispatchEvent(new CustomEvent('mykeiba:smartrc-synced', {detail:{changed:result.changed,patternReports:result.patternReports}}));
-        status.textContent = '反映済み：' + result.labels.join(' ／ ');
+        status.textContent = latestStatus + '。今回 ' + result.changed + '頭に反映しました（過去開催の照合分を含む）。';
       } else if (!feed.races.length) status.textContent = '配信待ちです。チャットで対象の日付・開催・Rを指定してください。';
-      else status.textContent = `照合済み ${result.matched}レース／未一致 ${result.skipped}レース。未登録・日付や出走馬が異なるレースは変更しません。`;
+      else status.textContent = latestStatus + '。' + (result.matched ? '追加の更新はありません。' : '端末の保存済みレースだけが照合対象です。');
     } catch (error) { status.textContent = '反映できませんでした：' + error.message; }
     finally { busy = false; }
   }

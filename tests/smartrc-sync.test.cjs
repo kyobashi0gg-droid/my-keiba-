@@ -13,13 +13,26 @@ assert.equal(r.state.races[0].horses[1].tenRank,4); // Missing does not erase
 assert.equal(merge(r.state,feed,now).changed,0); // Idempotence
 r.state.races[0].horses[0].tenRank=9;
 assert.equal(merge(r.state,feed,now).state.races[0].horses[0].tenRank,9); // Manual edit remains
-for (const patch of [{date:'2025-10-25'},{v3DateLabel:'10/24(土)'},{track:'東京'},{raceNo:2},{horses:[{number:1,name:'違う馬'}]}]) {
+for (const [patch,issue] of [
+  [{date:'2025-10-25'},'date'],
+  [{v3DateLabel:'10/24(土)'},'date'],
+  [{track:'東京'},'race'],
+  [{raceNo:2},'race'],
+  [{horses:[{number:1,name:'違う馬'}]},'roster'],
+  [{horses:[{number:2,name:'テスト馬'},{number:1,name:'テスト二'}]},'roster']
+]) {
   const bad=structuredClone(input); Object.assign(bad.races[0],patch);
-  assert.equal(merge(bad,feed,now).changed,0);
+  const result=merge(bad,feed,now);
+  assert.equal(result.changed,0);
+  assert.equal(result.raceReports[0].issue,issue);
+  assert.deepEqual(result.state,bad);
 }
+assert.equal(r.raceReports[0].issue,null);
 assert.equal(merge(input,feed,now+400*86400000).changed,0);
 assert.equal(merge({races:[]},feed,now).changed,0);
-assert.equal(merge({races:[...input.races,...input.races]},feed,now).changed,0);
+const duplicate=merge({races:[...input.races,...input.races]},feed,now);
+assert.equal(duplicate.changed,0);
+assert.equal(duplicate.raceReports[0].issue,'duplicate');
 for (const patch of [{tenRank:0},{agariRank:19},{tenPast1f:'124'},{tenRank:2.5}]) {
  const bad=structuredClone(feed); Object.assign(bad.races[0].horses[0],patch); assert.throws(()=>merge(input,bad,now));
 }

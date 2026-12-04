@@ -33,7 +33,6 @@
     './venue-going-v27.js',
     './db-rank-ui-v31.js',
     './rank-cell-sanitize-v32.js',
-    './nakayama11-lap-repair-v33.js',
     './stability-coordinator-v34.js',
     './avg33-sync-v35.js',
     './db-result-bridge-v44.js',
