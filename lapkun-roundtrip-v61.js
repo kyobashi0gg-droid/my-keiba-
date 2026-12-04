@@ -523,6 +523,7 @@
   .v76-factor-grid{display:grid;grid-template-columns:repeat(3,minmax(29px,1fr));gap:3px;align-items:center;text-align:center;white-space:nowrap}
   .v76-factor-head .v76-factor-grid{font-size:10px;font-weight:900}
   .v76-sign{font-size:16px;font-weight:950;line-height:1.3}.v76-strong{color:#b3262d}.v76-good{color:#176444}.v76-sub{color:#245b85}.v76-low{color:#77837a}.v76-reverse{color:#9a6818}.v76-win{color:#a96813}.v76-none{color:#9ca8a0;font-size:12px}
+  #v4DetailBody .v76-factor-grid .v76-sign.v76-good{display:inline-block;justify-self:center;box-sizing:border-box;width:.86em;height:.86em;border:2.5px solid currentColor;border-radius:50%;overflow:hidden;text-indent:-9999px;vertical-align:-.06em}
   .v76-results-wrap{overflow-x:auto;margin-top:10px}.v76-results{width:100%;border-collapse:collapse;font-size:12px}.v76-results th,.v76-results td{padding:7px 4px;border-bottom:1px solid #e3ece5;text-align:center;white-space:nowrap}.v76-results td:first-child,.v76-results th:first-child{text-align:left}
   #v4DetailBody .v73-lapkun-mark{display:inline-block;vertical-align:baseline;margin-right:4px;font-size:1.15em;font-weight:950;line-height:1.2;white-space:nowrap;color:#176444}
   #v4DetailBody .v73-lapkun-mark.v73-axis{color:#b3262d}
