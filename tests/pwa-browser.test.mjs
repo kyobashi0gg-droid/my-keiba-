@@ -195,10 +195,7 @@ test('Lapkun roundtrip: share full race request and import a validated result fr
       name:'pwa-lapkun.json',mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify({races:[race]}),'utf8')
     });
-    await tab.waitForFunction(()=>{
-      const raw=localStorage.getItem('my-keiba-lab-v2');
-      return raw&&JSON.parse(raw).races.some(r=>r.id==='roundtrip-test');
-    });
+    await tab.waitForFunction(()=>window.MyKeibaRaceStore.read().races.some(r=>r.id==='roundtrip-test'));
     await tab.evaluate(()=>{
       Object.defineProperty(navigator,'share',{configurable:true,value:async v=>{window.__pwaShared=v;}});
       Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
@@ -236,16 +233,16 @@ test('Lapkun roundtrip: share full race request and import a validated result fr
     await tab.evaluate(text=>{window.__mockPaste=text;},result);
     await tab.locator('.v65-paste').click();
     await tab.waitForFunction(()=>{
-      const o=JSON.parse(localStorage.getItem('my-keiba-lab-v2'));
+      const o=window.MyKeibaRaceStore.read();
       return o.races[0].v61Roundtrip?.scenarios?.[0]?.lo===0.7;
     });
-    const before=await tab.evaluate(()=>JSON.parse(localStorage.getItem('my-keiba-lab-v2')).races[0].v61Roundtrip);
+    const before=await tab.evaluate(()=>window.MyKeibaRaceStore.read().races[0].v61Roundtrip);
     assert.equal(before.horses[0].name,'マリアンデール');
     assert.equal(before.scenarios[0].hi,1.7);
 
     await tab.evaluate(()=>{window.__mockPaste='MYKEIBA_PAIRRESULT_V1\nRACE|京都|11|違うレース\nSCENARIO|MAIN|0|1|誤ったレース\n【結果ブロック終わり】';});
     await tab.locator('.v65-paste').click();
-    const after=await tab.evaluate(()=>JSON.parse(localStorage.getItem('my-keiba-lab-v2')).races[0].v61Roundtrip);
+    const after=await tab.evaluate(()=>window.MyKeibaRaceStore.read().races[0].v61Roundtrip);
     assert.deepEqual(after,before,'other race must never overwrite saved roundtrip');
     assert.match(await tab.locator('.v61-status').textContent(),/一致しません/);
     assert.equal(await tab.locator('.v65-manual-wrap').isVisible(),false);
