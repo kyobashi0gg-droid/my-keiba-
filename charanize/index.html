@@ -220,7 +220,7 @@
 </head>
 <body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v33</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
 <main class="wrap"><section class="panel" style="margin-top:12px;border-color:#8db8b1;background:#f2faf7"><b>CHARANIZE LAB（個人用・データ非公開）</b><p class="note">CHARANIZEの「指数新聞」PDF、または当サイトの解析済みJSONを読み込むと、公式指数水準と同クラス比較を表示します。読み込みデータはGitHub側には送信せず、お使いのブラウザ内に保存します。</p></section>
-<section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="demoBtn">サンプルを初期化</button><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn">解析データを保存</button></div><span id="status">CHARANIZE指数新聞PDF／解析済みJSONを選んでください</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。端末保存の容量制限に備えて、読込後はJSONを書き出してください。</p></section>
+<section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" disabled accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn" disabled>解析データを保存</button></div><span id="status" aria-live="polite">端末の保存データを確認中…</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。データは端末内に保存されます。別端末への移行やブラウザのデータ消去に備える場合は、解析JSONを書き出してください。</p></section>
 <section class="panel raceSelectPanel" id="raceSelectPanel">
 <div class="raceNavigator" id="raceNavigator" aria-label="レースを選択">
   <div class="raceNavigatorTop"><strong>レース選択</strong><span id="pickedRace" aria-live="polite"></span></div>
@@ -288,8 +288,8 @@
 </section>
 <section class="panel charOptExtra" id="courseArea"><details><summary class="bench-title">競馬場・コース補正の準備（基準タイムCSV） <span class="tag">初期状態は原指数・補正OFF</span></summary><div style="margin-top:11px">
 <p class="readme">基準タイムは今後提供されるデータを登録します。スタートから600mの基準秒を比較し、当面<strong>逃げ・先行指数のみ</strong>仮補正できます。異なる距離や基準値未登録の過去走は補正比較から除外します。指数と秒の換算率は未検証のため、利用者が明示設定した場合だけ試算します。</p>
-<div class="benchgrid"><div><label for="benchFile">基準タイムCSVを読み込む</label><input id="benchFile" type="file" accept=".csv,.json,text/csv,application/json"></div><div><label for="benchEnabled">指数の仮補正</label><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="benchEnabled" type="checkbox"> 検証用補正をON</label></div><div><label for="pointsPerSec">1秒差あたりの仮換算（指数pt）</label><input id="pointsPerSec" type="number" min="0" step="0.1" placeholder="未設定（補正しない）"></div></div>
-<div class="row"><button class="btn" id="benchTemplate">入力用CSVひな型を保存</button><button class="btn" id="benchExport">登録基準をCSV保存</button><button class="btn" id="benchClear">登録基準を消去</button></div><p id="benchStatus" class="inlinehint" style="margin-top:10px">基準タイム未登録。</p><p class="warnsmall">※仮補正の方向：過去走のコースのテン3F基準が今回のコースより速ければ、その過去指数を減算。算式と係数は暫定。基準タイムが確定しても、指数との換算率は別途検証が必要です。</p></div></details></section>
+<div class="benchgrid"><div><label for="benchFile">基準タイムCSVを読み込む</label><input id="benchFile" disabled type="file" accept=".csv,.json,text/csv,application/json"></div><div><label for="benchEnabled">指数の仮補正</label><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="benchEnabled" type="checkbox"> 検証用補正をON</label></div><div><label for="pointsPerSec">1秒差あたりの仮換算（指数pt）</label><input id="pointsPerSec" type="number" min="0" step="0.1" placeholder="未設定（補正しない）"></div></div>
+<div class="row"><button class="btn" id="benchTemplate">入力用CSVひな型を保存</button><button class="btn" id="benchExport">登録基準をCSV保存</button><button class="btn" id="benchClear" disabled>登録基準を消去</button></div><p id="benchStatus" class="inlinehint" style="margin-top:10px">基準タイム未登録。</p><p class="warnsmall">※仮補正の方向：過去走のコースのテン3F基準が今回のコースより速ければ、その過去指数を減算。算式と係数は暫定。基準タイムが確定しても、指数との換算率は別途検証が必要です。</p></div></details></section>
 <section class="charOptExtra"><div class="heading"><div><div class="kicker">COMPARE</div><h2>全馬比較</h2></div><span class="note">馬名を押すと全過去走を表示・選択で馬同士を比較</span></div><div class="tabs" id="tabs"><button class="tab active" data-sort="nige">逃げ指数順</button><button class="tab" data-sort="sen">先行指数順</button><button class="tab" data-sort="ashi">脚力順</button><button class="tab" data-sort="tsui">追走順</button><button class="tab" data-sort="gear">ギア順</button><button class="tab" data-sort="number">馬番順</button></div><div class="tablearea"><table><thead><tr><th>比較</th><th>馬番・馬名</th><th>馬キャラ（直近走）</th><th>逃</th><th>先</th><th>追</th><th>脚</th><th>ギ</th><th>該当走</th><th>騎手・条件</th></tr></thead><tbody id="tbody"></tbody></table></div><div class="note" style="margin:8px 4px">※高指数が今回のコースで再現するとは限りません。タイプは非公式の仮分類です。追走指数は高いほど能力上位という意味ではなく、その過去走で受けた追走負荷を表します。芝・ダ混用に注意してください。</div></section>
 <section id="compareArea" class="compare charOptExtra" style="display:none"><div class="heading"><h2>選択した馬を比較</h2><button id="clearCmp" class="btn">比較を解除</button></div><div id="compareContent" class="panel"></div></section>
 <section id="detailLayer" class="charOptExtra"></section>
@@ -323,14 +323,34 @@
 </section>
 <footer>参照元：ユーザーのCHARANIZE指数新聞。指数の定義はCHARANIZE公式の説明書に準拠し、独自キャラ分類・仮補正は非公式です。競走馬の過去走に表示された生指数を抽出した補助ツールであり、CHARANIZE公式のAI予想・印・評価を再現するものではありません。予想用の確率や勝率は計算しません。読み取りに不明点のある項目は「—」と表示します。自分で条件とレース内容を確かめながらご使用ください。</footer>
 </main>
-<script id="initialData" type="application/json">[]</script>
+<script src="./storage-v1.js?v=20261204-idb"></script>
 <script>
 'use strict';
 const $=(s)=>document.querySelector(s);const escapeHtml=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEYS=[['nige','逃'],['sen','先'],['tsui','追'],['ashi','脚'],['gear','ギ']];
-function storedRaces(){try{let saved=JSON.parse(localStorage.getItem('charanize-lab-races-v11')||'null');if(Array.isArray(saved)&&saved.length&&saved.every(x=>x&&Array.isArray(x.horses)))return saved;}catch(e){}return JSON.parse($('#initialData').textContent)}
-function saveImportedRaces(){try{localStorage.setItem('charanize-lab-races-v11',JSON.stringify(state.races));return true}catch(e){return false}}
-const state={races:storedRaces(), raceId:null, surface:'course', span:'profile5',sort:'nige',filter:'',selected:new Set(),activeHorse:null,hideMissing:false, typeBorder:70, scatterX:'sen',scatterY:'ashi',scatterScope:'race',benchEnabled:false,pointsPerSec:null,bench:[]};
+const state={races:[], raceId:null, surface:'course', span:'profile5',sort:'nige',filter:'',selected:new Set(),activeHorse:null,hideMissing:false, typeBorder:70, scatterX:'sen',scatterY:'ashi',scatterScope:'race',benchEnabled:false,pointsPerSec:null,bench:[]};
+let charanizeReady=false, charanizeBusy=false;
+function storageControls(){
+ for(const id of ['fileInput','benchFile','benchClear','jsonBtn'])$('#'+id).disabled=!charanizeReady||charanizeBusy;
+}
+function displaySaved(snapshot, focus=null){
+ state.races=snapshot.races;
+ state.bench=snapshot.bench.filter(x=>x?.venue&&Number.isFinite(Number(x.time)));
+ if(focus)state.raceId=focus.id;
+ state.selected.clear();state.activeHorse=null;setupRaces();render();
+}
+function saveError(err){setStatus('端末に保存できませんでした。保存済みのデータは変更していません。'+(err?.message||''))}
+async function restoreCharanize(){
+ try{
+  const saved=await window.CharanizeStorage.init();
+  displaySaved(saved);
+  charanizeReady=true;
+  setStatus(saved.races.length?'端末の保存データを復元しました：'+saved.races.length+'レース':'CHARANIZE指数新聞PDF／解析済みJSONを選んでください');
+ }catch(err){
+  setStatus('端末の保存データを復元できません。元のデータは変更していません。'+(err?.message||''));
+ }
+ storageControls();
+}
 const num=x=>x===null||x===undefined?null:Number(x);const fmt=x=>x===null||x===undefined||!isFinite(x)?'—':Number(x).toFixed(1);
 const ind=(x)=>x&&x.value!=null?'<span class="idx"><span class="letter '+(x.rank||'G')+'">'+escapeHtml(x.rank||'?')+'</span><b>'+fmt(x.value)+'</b></span>':'<span class="missing">—</span>';
 const sameSurface=(r,run)=>!r.condition||r.condition.startsWith('障')||(run.surfaceDistance||'').startsWith(r.condition[0]);
@@ -389,9 +409,6 @@ function csvSplit(line){let cells=[],cur='',quoted=false;for(let i=0;i<line.leng
 function benchCSV(data){let lines=data.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)throw Error('基準タイムがありません');let records=[],bad=0;for(let line of lines){let a=csvSplit(line);if(a[0]==='競馬場'||a[0]==='venue')continue;let [venue,surface,dist,time,gradient,memo]=a;if(!venue||!surface||!dist||!time)continue;let d=Number(dist),t=Number(time);if(!Number.isFinite(d)||!Number.isFinite(t)||t<20||t>70||d<800||d>4000||!['芝','ダ','障'].includes(surface)){bad++;continue}records.push({venue,surface,distance:d,time:t,gradient:gradient||'',memo:memo||''})}if(!records.length)throw Error('有効な基準秒がありません。列は 競馬場,芝ダ,距離m,テン3F基準秒,勾配区分,備考');return {records,bad}}
 function dumpBench(){return '競馬場,芝ダ,距離m,テン3F基準秒,勾配区分,備考\r\n'+state.bench.map(b=>[b.venue,b.surface,b.distance,b.time,b.gradient,b.memo].map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')}
 function benchState(){let r=race(),target=parseTargetCourse(r),x=baseline(target);$('#benchStatus').innerHTML=`登録基準：<b>${state.bench.length}コース</b>。今回 ${escapeHtml(r.venue+' '+r.condition)} の基準：<b>${x?fmt(x.time)+'秒':'未登録'}</b>。${state.benchEnabled?state.pointsPerSec>0?'仮補正 ON（逃・先のみ）':'換算係数未入力なので無効':'仮補正 OFF（原指数表示）'}。<br>※補正モードでは同一距離・同一芝ダで基準が両方登録された過去走だけ逃・先の比較に使用。`}
-function saveBench(){try{localStorage.setItem('charanize-bench-v2',JSON.stringify(state.bench))}catch(e){}}
-function loadBench(){try{let v=JSON.parse(localStorage.getItem('charanize-bench-v2')||'[]');if(Array.isArray(v))state.bench=v.filter(x=>x.venue&&Number.isFinite(Number(x.time)))}catch(e){}}
-
 function race(){return state.races.find(r=>r.id===state.raceId)||state.races[0]}
 function setStatus(s){$('#status').textContent=s}
 function raceTitle(r){return `${r.date?.slice(5)||'--'} ${r.venue}${r.raceNo}R ${r.name} ${r.condition}`}
@@ -465,7 +482,7 @@ $('#raceNavigator').onclick=e=>{
  if(!target||target.id===current.id)return;
  $('#raceSel').value=target.id;
  $('#raceSel').dispatchEvent(new Event('change',{bubbles:true}));
-};$('#surfaceSel').onchange=e=>{state.surface=e.target.value;render()};$('#spanSel').onchange=e=>{state.span=e.target.value;render()};$('#horseSearch').oninput=e=>{state.filter=e.target.value.trim();render()};$('#hideMissing').onchange=e=>{state.hideMissing=e.target.checked;render()};$('#tabs').onclick=e=>{let x=e.target.closest('button[data-sort]');if(x){state.sort=x.dataset.sort;render()}};$('#tbody').onclick=e=>{let el=e.target.closest('[data-open]');if(el){state.activeHorse=el.dataset.open;renderDetails(race());$('#detailLayer').scrollIntoView({behavior:'smooth',block:'start'})}};$('#tbody').onchange=e=>{let el=e.target.closest('input.cmp');if(el){if(el.checked)state.selected.add(el.dataset.horse);else state.selected.delete(el.dataset.horse);renderCompare(race())}};$('#clearCmp').onclick=()=>{state.selected.clear();render()};$('#csvBtn').onclick=asCSV;$('#jsonBtn').onclick=()=>download('CHARANIZE_解析データ.json','application/json;charset=utf-8',JSON.stringify({format:'charanize-viewer-v1',races:state.races},null,1));$('#demoBtn').onclick=()=>{state.races=JSON.parse($('#initialData').textContent);try{localStorage.removeItem('charanize-lab-races-v11')}catch(e){}state.selected.clear();state.activeHorse=null;setupRaces();render();setStatus('サンプルを初期化データを表示')};
+};$('#surfaceSel').onchange=e=>{state.surface=e.target.value;render()};$('#spanSel').onchange=e=>{state.span=e.target.value;render()};$('#horseSearch').oninput=e=>{state.filter=e.target.value.trim();render()};$('#hideMissing').onchange=e=>{state.hideMissing=e.target.checked;render()};$('#tabs').onclick=e=>{let x=e.target.closest('button[data-sort]');if(x){state.sort=x.dataset.sort;render()}};$('#tbody').onclick=e=>{let el=e.target.closest('[data-open]');if(el){state.activeHorse=el.dataset.open;renderDetails(race());$('#detailLayer').scrollIntoView({behavior:'smooth',block:'start'})}};$('#tbody').onchange=e=>{let el=e.target.closest('input.cmp');if(el){if(el.checked)state.selected.add(el.dataset.horse);else state.selected.delete(el.dataset.horse);renderCompare(race())}};$('#clearCmp').onclick=()=>{state.selected.clear();render()};$('#csvBtn').onclick=asCSV;$('#jsonBtn').onclick=()=>download('CHARANIZE_解析データ.json','application/json;charset=utf-8',JSON.stringify({format:'charanize-viewer-v1',races:state.races},null,1));
 // PDF file import: on-device only, pdfjs-dist loaded from CDN at first use.
 function N(s){return (s||'').normalize('NFKC').replace(/[\u2007\u00a0]/g,' ').replace(/\s+/g,' ').trim()}
 function readValues(t){let ans={};for(let [k,j] of [['逃','nige'],['先','sen'],['追','tsui'],['脚','ashi'],['ギ','gear']]){let m=t.match(new RegExp(k+'\\s*([SABCDEFGZ/])\\s*(-?[0-9]+(?:\\.[0-9]+)?|/)?'));if(m)ans[j]={rank:m[1],value:m[2]&&m[2]!=='/'?Number(m[2]):null}}return ans}
@@ -645,7 +662,46 @@ async function parsePDF(file){
 function charaDownloadDiagnostic(){const data=window.__charaImportDiagnostic;if(!data){alert('今回の解析診断データはありません。');return}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='CHARANIZE_PDF_読込診断_v15.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 const diagnosticButton=document.createElement('button');diagnosticButton.type='button';diagnosticButton.textContent='PDF読込の診断データを保存';diagnosticButton.style.cssText='display:none;margin:12px 0;padding:10px 14px;border:2px solid #b55;border-radius:9px;background:#fff;color:#7b3030;font-weight:bold;cursor:pointer';diagnosticButton.onclick=charaDownloadDiagnostic;document.querySelector('#fileInput')?.closest('.panel,section,div')?.append(diagnosticButton);
 
-$('#fileInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;window.__charaImportDiagnostic=null;diagnosticButton.style.display='none';try{if(/\.(json|txt)$/i.test(file.name)){let obj=JSON.parse(await file.text());let races=Array.isArray(obj)?obj:obj.races;if(!Array.isArray(races)||!races.length||!races.every(r=>r&&Array.isArray(r.horses)&&r.horses.every(h=>h&&Array.isArray(h.runs))))throw Error('JSONの形式が違います。CHARANIZE LABの「解析データを保存」で出力したJSONを選択してください。');state.races=races;setStatus('JSONを読み込みました：'+file.name)}else{let parsed=await parsePDF(file);state.races=parsed.races;setStatus(`PDF読込成功：${parsed.races.length}レース・${parsed.count}頭・${parsed.runs}走・指数${parsed.indexed}走（10/18の仮・未馬番対応）`)}state.selected.clear();state.activeHorse=null;setupRaces();render();if(!saveImportedRaces())setStatus('読込成功。ただし端末保存容量の制限で永続保存できませんでした。JSONを保存してください。')}catch(err){setStatus('読取エラー：'+err.message);diagnosticButton.style.display=window.__charaImportDiagnostic?'inline-block':'none';alert('読み込みできませんでした。\n\n'+err.message+'\n\n対応する「指数新聞」PDFが使えない場合は、以前の解析JSONをご利用ください。')}finally{e.target.value=''}};
+$('#fileInput').onchange=async e=>{
+ const file=e.target.files?.[0];
+ if(!file||!charanizeReady||charanizeBusy)return;
+ charanizeBusy=true;storageControls();
+ window.__charaImportDiagnostic=null;diagnosticButton.style.display='none';
+ let parsed, incoming;
+ try{
+  const json=/\.(json|txt)$/i.test(file.name);
+  if(json){
+   const obj=JSON.parse(await file.text());
+   incoming=Array.isArray(obj)?obj:obj?.races;
+  }else{
+   parsed=await parsePDF(file);
+   incoming=parsed.races;
+  }
+  let merged=window.CharanizeStorage.merge(state.races,incoming);
+  // Backups only add missing races. A replacement from a newly selected
+  // newspaper is explicit, and partial races cannot replace fuller ones.
+  if(!json&&merged.conflicts&&confirm('同じ開催日・開催場・Rに保存済みのレースが '+merged.conflicts+' 件あります。今回の指数新聞で更新しますか？ キャンセルしても未登録レースは追加します。')){
+   merged=window.CharanizeStorage.merge(state.races,incoming,true);
+  }
+  if(merged.added||merged.updated){
+   setStatus('読込成功。端末に保存中…');
+   let saved;
+   try{saved=await window.CharanizeStorage.write({races:merged.races});}
+   catch(err){saveError(err);return;}
+   const day=incoming.reduce((latest,r)=>String(r.date||'')>latest?String(r.date):latest,'');
+   displaySaved(saved, incoming.find(r=>String(r.date||'')===day));
+  }
+  const result=parsed?`PDF読込成功：${parsed.races.length}レース・${parsed.count}頭・${parsed.runs}走・指数${parsed.indexed}走`:'JSONを読み込みました：'+file.name;
+  setStatus(result+'。'+(merged.added||merged.updated?`端末に保存しました（追加 ${merged.added}・更新 ${merged.updated} レース）`:'新規の保存はありません')+(merged.conflicts>merged.updated?`。保存済みを ${merged.conflicts-merged.updated} レース保持`:''));
+ }catch(err){
+  setStatus('読取エラー：'+err.message);
+  diagnosticButton.style.display=window.__charaImportDiagnostic?'inline-block':'none';
+  alert('読み込みできませんでした。\n\n'+err.message+'\n\nPDFが使えない場合は、以前の解析JSONをご利用ください。');
+ }finally{
+  e.target.value='';charanizeBusy=false;storageControls();
+ }
+};
+
 
 $('#typeBorder').onchange=e=>{state.typeBorder=Number(e.target.value);render()};
 $('#scatterX').onchange=e=>{state.scatterX=e.target.value;renderScatter(race())};
@@ -654,12 +710,18 @@ $('#scatterScope').onchange=e=>{state.scatterScope=e.target.value;renderScatter(
 $('#scatterChart').onclick=e=>{let p=e.target.closest('[data-open]');if(!p)return;state.activeHorse=p.dataset.open;renderDetails(race());$('#detailLayer').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#benchEnabled').onchange=e=>{state.benchEnabled=e.target.checked;render()};
 $('#pointsPerSec').oninput=e=>{let v=e.target.value;state.pointsPerSec=v===''?null:Math.max(0,Number(v)||0);render()};
-$('#benchFile').onchange=async e=>{let file=e.target.files?.[0];if(!file)return;try{let t=await file.text(),parsed;if(/\.json$/i.test(file.name)){let obj=JSON.parse(t),ls=Array.isArray(obj)?obj:obj.benchmarks;if(!Array.isArray(ls))throw Error('JSONの基準タイム配列がありません');parsed={records:ls.map(b=>({venue:b.venue,surface:b.surface,distance:Number(b.distance),time:Number(b.time),gradient:b.gradient||'',memo:b.memo||''})),bad:0}}else parsed=benchCSV(t);let keys=new Map(state.bench.map(b=>[courseKey(b.venue,b.surface,b.distance),b]));for(let b of parsed.records)keys.set(courseKey(b.venue,b.surface,b.distance),b);state.bench=[...keys.values()];saveBench();render();setStatus('コース基準 '+parsed.records.length+'件読込み / 合計 '+state.bench.length+'件'+(parsed.bad?' / 無効'+parsed.bad+'件':''))}catch(err){setStatus('基準CSVエラー：'+err.message)}finally{e.target.value=''}};
+$('#benchFile').onchange=async e=>{let file=e.target.files?.[0];if(!file||!charanizeReady||charanizeBusy)return;charanizeBusy=true;storageControls();try{let t=await file.text(),parsed;if(/\.json$/i.test(file.name)){let obj=JSON.parse(t),ls=Array.isArray(obj)?obj:obj.benchmarks;if(!Array.isArray(ls))throw Error('JSONの基準タイム配列がありません');parsed={records:ls.map(b=>({venue:b.venue,surface:b.surface,distance:Number(b.distance),time:Number(b.time),gradient:b.gradient||'',memo:b.memo||''})),bad:0}}else parsed=benchCSV(t);let keys=new Map(state.bench.map(b=>[courseKey(b.venue,b.surface,b.distance),b]));for(let b of parsed.records)keys.set(courseKey(b.venue,b.surface,b.distance),b);let saved;try{saved=await window.CharanizeStorage.write({bench:[...keys.values()]});}catch(err){saveError(err);return;}state.bench=saved.bench;render();setStatus('コース基準 '+parsed.records.length+'件読込み / 合計 '+state.bench.length+'件'+(parsed.bad?' / 無効'+parsed.bad+'件':''))}catch(err){setStatus('基準CSVエラー：'+err.message)}finally{e.target.value='';charanizeBusy=false;storageControls()}};
 $('#benchTemplate').onclick=()=>download('CHARANIZE_基準タイム_入力用ひな型.csv','text/csv;charset=utf-8','\uFEFF競馬場,芝ダ,距離m,テン3F基準秒,勾配区分,備考\r\n"新潟","ダ",1200,,"下り","基準タイム入力待ち"\r\n"東京","芝",1600,,"","基準タイム入力待ち"');
 $('#benchExport').onclick=()=>download('CHARANIZE_コース基準タイム.csv','text/csv;charset=utf-8','\uFEFF'+dumpBench());
-$('#benchClear').onclick=()=>{if(!confirm('登録済みのコース基準を削除しますか？'))return;state.bench=[];saveBench();state.benchEnabled=false;$('#benchEnabled').checked=false;render()};
-loadBench();
-setupRaces();render();
+$('#benchClear').onclick=async()=>{
+ if(!charanizeReady||charanizeBusy||!confirm('登録済みのコース基準を削除しますか？'))return;
+ charanizeBusy=true;storageControls();
+ try{
+  const saved=await window.CharanizeStorage.write({bench:[]});
+  state.bench=saved.bench;state.benchEnabled=false;$('#benchEnabled').checked=false;render();
+ }catch(err){saveError(err)}
+ finally{charanizeBusy=false;storageControls()}
+};
 </script><script>
 // V3 course benchmark. Source: images provided by user on 2026-10-22.
 // Purpose: race-front-600m pace benchmark; not an individual horse's first 600m split.
@@ -1321,8 +1383,8 @@ document.getElementById('charaCards').addEventListener('keydown',e=>{if(e.key!==
 document.getElementById('charaFocus').addEventListener('click',e=>{if(e.target.id!=='charaSeeHistory')return;document.body.classList.add('charExtrasShown');document.getElementById('charaExtrasToggle').textContent='詳細を閉じる ▴';document.getElementById('charaExtrasToggle').setAttribute('aria-expanded','true');state.activeHorse=selectedHorse;renderDetails(race());document.getElementById('detailLayer').scrollIntoView({block:'start',behavior:'smooth'});});
 // Re-focus on first horse when race changes, avoiding a previously selected horse persisting across different races.
 document.getElementById('raceSel').addEventListener('change',()=>{selectedHorse=null;v10LevelChoice='auto';charRender()});
-const p=pool();console.info('CHARANIZE v5',state.races.length,'races',p.length,'deduplicated historical records');
 charRender();
+void restoreCharanize();
 window.CHARA_DB_COHORT_BRIDGE?.load(()=>charRender());
 })();
 
