@@ -1,7 +1,7 @@
 (function roundtripV61(){
   if(window.__MYKEIBA_ROUNDTRIP_V61__)return;
   window.__MYKEIBA_ROUNDTRIP_V61__=true;
-  const BACKUP='my-keiba-lapkun-results-v61',FACTOR_BACKUP='my-keiba-lapkun-factors-v2',APP='my-keiba-lab-v2';
+  const BACKUP='my-keiba-lapkun-results-v61',FACTOR_BACKUP='my-keiba-lapkun-factors-v2';
   const norm=v=>String(v||'').normalize('NFKC').replace(/[\s　・･]/g,'').trim();
   const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const num=v=>{if(v==null||String(v).trim()==='')return null;const n=Number(String(v).normalize('NFKC').replace(/[−–]/g,'-'));return Number.isFinite(n)?n:null;};
@@ -25,14 +25,14 @@
       old[key(r)]=value;
       localStorage.setItem(FACTOR_BACKUP,JSON.stringify(old));
       r.v76Factors=value;
-      try{if(typeof state!=='undefined')localStorage.setItem(APP,JSON.stringify(state));}catch(e){console.warn('Main state save failed; dedicated factor backup saved',e);}
+      try{if(typeof state!=='undefined')persistRaceState(state);}catch(e){console.warn('Main state save failed; dedicated factor backup saved',e);}
       return;
     }
     r.v61Roundtrip=value;
     try{
       const all=JSON.parse(localStorage.getItem(BACKUP)||'{}')||{};
       all[key(r)]=value;localStorage.setItem(BACKUP,JSON.stringify(all));
-      if(typeof state!=='undefined')localStorage.setItem(APP,JSON.stringify(state));
+      if(typeof state!=='undefined')persistRaceState(state);
     }catch(e){console.warn('Roundtrip save failed',e);}
   }
   function dataText(r){

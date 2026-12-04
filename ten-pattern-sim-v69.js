@@ -5,7 +5,6 @@
   window.__MYKEIBA_TEN_PATTERN_V69__ = true;
   const core=window.MyKeibaTenPatternCoreV69;
   if(!core) return;
-  const APP='my-keiba-lab-v2';
   const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const signed=v=>v==null?'—':(v>=0?'+':'')+v;
   const range=v=>v?signed(v.min)+'〜'+signed(v.max):'算出保留';
@@ -22,7 +21,7 @@
     if(persistence){
       try{
         const live=typeof state!=='undefined'?state:window.state;
-        persistence.restore(localStorage,r,live);
+        persistence.restore(localStorage,r,live,true,persistRaceState);
       }catch(error){console.warn('ten-P restore',error);}
     }
     const old=window.MyKeibaPaceSimV42?.paceProfile?.(r);
@@ -142,7 +141,7 @@
   }
   let timer=0;
   function schedule(ms=200){clearTimeout(timer);timer=setTimeout(()=>{try{decorate();}catch(e){console.warn('ten pattern simulation',e);}},ms);}
-  document.addEventListener('change',e=>{
+  document.addEventListener('change',async e=>{
     const sel=e.target?.closest?.('select[data-v69-horse]');
     if(!sel)return;
     const r=currentRace();
@@ -159,8 +158,8 @@
       if(target===null)delete h.tenPattern;
       else h.tenPattern=target;
       const live=typeof state!=='undefined'?state:window.state;
-      localStorage.setItem(APP,JSON.stringify(live));
-      const parsed=JSON.parse(localStorage.getItem(APP)||'null');
+      await persistRaceState(live);
+      const parsed=window.MyKeibaRaceStore.read();
       const savedRace=parsed?.races?.find(x=>x.id===r.id);
       const savedHorse=savedRace?.horses?.find(x=>x.id===h.id);
       if(target===null? savedHorse?.tenPattern!=null : savedHorse?.tenPattern!==target){
@@ -181,7 +180,7 @@
       schedule(40);
     }
   });
-  document.addEventListener('click',e=>{
+  document.addEventListener('click',async e=>{
     const recover=e.target?.closest?.('[data-v70-recover]');
     if(recover){
       const r=currentRace(),api=window.MyKeibaTenPatternPersistV70;
@@ -191,7 +190,9 @@
       if(!confirm('以前の同期バックアップから、同じレース・同じ馬のテンP '+preview.length+'頭分を復元しますか？'))return;
       try{
         const live=typeof state!=='undefined'?state:window.state;
-        const n=api.restoreBackup(localStorage,r,live,syncBackups());
+        let pending;
+        const n=api.restoreBackup(localStorage,r,live,syncBackups(),snapshot=>{pending=persistRaceState(snapshot);});
+        await pending;
         decorate();
         alert('以前のバックアップからテンPを'+n+'頭分復元しました。');
       }catch(error){alert('復元できませんでした：'+error.message);}

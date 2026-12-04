@@ -27,14 +27,14 @@
   window.__MYKEIBA_POST_STABILITY_LOADER__ = true;
 
   const coreSources = [
-    './race-number-repair-v28.js',
+    './race-number-repair-v28.js?store=20261204',
     './race-ui-v17.js',
     './horse-tab-db-lab-v40.js',
-    './venue-going-v27.js',
+    './venue-going-v27.js?store=20261204',
     './db-rank-ui-v31.js',
     './rank-cell-sanitize-v32.js',
     './stability-coordinator-v34.js',
-    './avg33-sync-v35.js',
+    './avg33-sync-v35.js?store=20261204',
     './db-result-bridge-v44.js',
     './db-result-compat-v45.js'
   ];
@@ -43,7 +43,7 @@
     './pace-sim-v42.js',
     './pace-unknown-consult-v43.js',
     './lap-direction-v48.js',
-    './odds-live-v49.js'
+    './odds-live-v49.js?store=20261204'
   ];
 
   const loaded = new Set();

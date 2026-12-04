@@ -67,7 +67,7 @@
   function saveQuietly() {
     try {
       if (typeof state !== 'undefined' && typeof STORAGE_KEY !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        persistRaceState(state);
       }
     } catch {}
   }

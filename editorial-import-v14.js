@@ -11,7 +11,7 @@
   const normTrack = (v = '') => String(v).replace(/競馬場/g, '').trim();
 
   function persist() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    try { persistRaceState(state); } catch {}
     if (typeof render === 'function') render();
   }
 

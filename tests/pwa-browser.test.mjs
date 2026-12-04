@@ -67,12 +67,10 @@ test('Site opens, installs service worker, restores a race backup, and exports b
     name:'pwa-smoke.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(sample),'utf8')
   });
-  await page.waitForFunction(() => {
-    const raw = localStorage.getItem('my-keiba-lab-v2');
-    return raw && JSON.parse(raw).races.some(r => r.raceName==='PWA動作確認');
-  });
+  await page.waitForFunction(() => window.MyKeibaRaceStore.read().races.some(r => r.raceName==='PWA動作確認'));
   await page.reload({waitUntil:'domcontentloaded'});
-  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('my-keiba-lab-v2')));
+  await page.locator('#v4App').waitFor();
+  const state = await page.evaluate(() => window.MyKeibaRaceStore.read());
   assert.ok(state.races.some(r => r.raceName === 'PWA動作確認'));
 
   const downloadPromise = page.waitForEvent('download');
@@ -103,10 +101,8 @@ test('Application shell opens offline after a successful online visit', {timeout
   try {
     await page.goto(url,{waitUntil:'domcontentloaded'});
     assert.match(await page.title(), /MY KEIBA LAB/);
-    const hasRace = await page.evaluate(() => {
-      const value = localStorage.getItem('my-keiba-lab-v2');
-      return !!value && JSON.parse(value).races.some(r => r.raceName === 'PWA動作確認');
-    });
+    await page.locator('#v4App').waitFor();
+    const hasRace = await page.evaluate(() => window.MyKeibaRaceStore.read().races.some(r => r.raceName === 'PWA動作確認'));
     assert.equal(hasRace,true);
   } finally {
     await context.setOffline(false);

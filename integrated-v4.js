@@ -280,7 +280,7 @@
       const h = r?.horses?.find(x => x.id === sel.dataset.v4MarkHorse);
       if (!h) return;
       h.userMark = sel.value;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try { persistRaceState(state); } catch {}
     });
 
     body.querySelector('#v4EditRace').onclick = () => { closeDetail(); openRaceEditor(race.id); };

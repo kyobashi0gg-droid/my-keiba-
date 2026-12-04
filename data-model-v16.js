@@ -107,7 +107,7 @@
 
   function persistFoundation() {
     try {
-      if (typeof STORAGE_KEY !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (typeof STORAGE_KEY !== 'undefined') persistRaceState(state);
     } catch {}
   }
 

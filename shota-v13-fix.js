@@ -71,7 +71,7 @@
   }
 
   if (changed) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    try { persistRaceState(state); } catch {}
     if (typeof render === 'function') setTimeout(() => render(), 0);
   }
 

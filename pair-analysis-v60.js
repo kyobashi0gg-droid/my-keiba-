@@ -1,7 +1,6 @@
 (function pairAnalysisV60(){
   if(window.__MYKEIBA_PAIR_ANALYSIS_V60__) return;
   window.__MYKEIBA_PAIR_ANALYSIS_V60__=true;
-  const APP_KEY='my-keiba-lab-v2';
   const BACKUP_KEY='my-keiba-pair-analysis-v60';
   const MARKER='■同時好走2頭分析（33共通帯・仮説比較）';
   const esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -26,7 +25,7 @@
       const all=JSON.parse(localStorage.getItem(BACKUP_KEY)||'{}')||{};
       all[key(r)]=d;
       localStorage.setItem(BACKUP_KEY,JSON.stringify(all));
-      if(typeof state!=='undefined')localStorage.setItem(APP_KEY,JSON.stringify(state));
+      if(typeof state!=='undefined')persistRaceState(state);
     }catch(e){console.warn('pair analysis save',e);}
   }
   function avg33(r){

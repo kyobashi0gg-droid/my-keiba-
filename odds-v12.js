@@ -12,7 +12,7 @@
   const clean = (v = '') => String(v ?? '').trim();
 
   function persist() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    try { persistRaceState(state); } catch {}
     if (typeof render === 'function') render();
   }
 

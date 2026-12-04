@@ -225,7 +225,8 @@ function v3MergeRace(existing, incoming) {
   if (!existing) return incoming;
 
   const oldByName = new Map((existing.horses || []).map(h => [h.name || '', h]));
-
+  const roster = list => JSON.stringify(list.map(h=>[String(h.number),h.name]).sort());
+  const sameRoster = roster(existing.horses||[])===roster(incoming.horses||[]);
   return {
     ...existing,
     ...incoming,
@@ -235,7 +236,11 @@ function v3MergeRace(existing, incoming) {
     paceMemo: existing.paceMemo && !/平均33ラップ|天気・馬場は要確認/.test(existing.paceMemo)
       ? `${incoming.paceMemo} / ${existing.paceMemo}`
       : incoming.paceMemo,
-    horses: incoming.horses.map(h => v3MergeHorse(oldByName.get(h.name), h)),
+    horses: incoming.horses.map(h => {
+      const old=oldByName.get(h.name);
+      const next=v3MergeHorse(old,h);
+      return sameRoster&&old ? {...old,...next} : next;
+    }),
   };
 }
 
@@ -248,37 +253,10 @@ function v3DateSerial(label = '') {
   return Math.floor(Date.UTC(2000, month - 1, day) / 86400000);
 }
 
-function v3DateDistance(a, b) {
-  const sa = v3DateSerial(a);
-  const sb = v3DateSerial(b);
-  if (sa == null || sb == null) return null;
-  const diff = Math.abs(sa - sb);
-  // 年末年始の3日開催にも対応。
-  return Math.min(diff, 366 - diff);
-}
-
-function v3IsPremiumImportedRace(race) {
-  return Boolean(race?.v3DateLabel || race?.v3SourcePage);
-}
-
 function v3RaceKey(race) {
   const base = `${race?.track || ''}-${race?.raceNo || ''}`;
   const date = String(race?.v3DateLabel || '').trim();
   return date ? `${date}|${base}` : base;
-}
-
-function v3IsSameImportWindow(race, importedDates) {
-  if (!v3IsPremiumImportedRace(race)) return true;
-  if (!importedDates.length) return true;
-
-  const label = String(race.v3DateLabel || '').trim();
-  if (!label) return false;
-
-  return importedDates.some(date => {
-    const distance = v3DateDistance(label, date);
-    // 土日＋3日開催を同じ開催週として保持。
-    return distance != null && distance <= 2;
-  });
 }
 
 function v3SortRaces(races) {
@@ -299,63 +277,13 @@ function v3SortRaces(races) {
   });
 }
 
-function v3ApplyRaces(imported) {
+async function v3ApplyRaces(imported) {
   const incomingKeys = new Set(imported.map(v3RaceKey));
   const existingMap = new Map(state.races.map(r => [v3RaceKey(r), r]));
-  const importedDates = [...new Set(
-    imported.map(r => String(r.v3DateLabel || '').trim()).filter(Boolean)
-  )];
-
-  let removedStale = 0;
-  const untouched = state.races.filter(race => {
-    if (incomingKeys.has(v3RaceKey(race))) return false;
-
-    // 新聞PDFは「現在読み込んだ開催日」を1セットとして扱う。
-    // 別日のプレミアム新聞取込レースを残すと、土日分が24R+24Rで48Rに重なるため、
-    // 新しい日付入りPDFを読み込んだ時は過去のプレミアム取込分を整理する。
-    // 手入力レースは残す。
-    if (importedDates.length && v3IsPremiumImportedRace(race)) {
-      removedStale += 1;
-      return false;
-    }
-    return true;
-  });
-
-  const merged = imported.map(race => {
-    const key = v3RaceKey(race);
-    return v3MergeRace(existingMap.get(key), race);
-  });
-
-  state.races = v3SortRaces([...untouched, ...merged]);
-  saveState();
-  return { removedStale };
+  const untouched = state.races.filter(race => !incomingKeys.has(v3RaceKey(race)));
+  const merged = imported.map(race => v3MergeRace(existingMap.get(v3RaceKey(race)),race));
+  await commitRaceState({...state,races:v3SortRaces([...untouched,...merged])});
 }
-
-
-// 旧版で土日分が同時保持されて48Rになった状態を、ページ読込時に自動修復する。
-// 最新のプレミアム新聞日だけ残し、手入力レースは保持する。
-function v3CleanupAccumulatedPremiumDays() {
-  if (typeof state === 'undefined' || !Array.isArray(state.races)) return 0;
-  const premium = state.races.filter(v3IsPremiumImportedRace);
-  const labels = [...new Set(premium.map(r => String(r.v3DateLabel || '').trim()).filter(Boolean))];
-  if (labels.length <= 1) return 0;
-
-  const latest = labels
-    .map(label => ({ label, serial: v3DateSerial(label) }))
-    .filter(x => x.serial != null)
-    .sort((a, b) => b.serial - a.serial)[0]?.label;
-  if (!latest) return 0;
-
-  const before = state.races.length;
-  state.races = state.races.filter(r => !v3IsPremiumImportedRace(r) || String(r.v3DateLabel || '').trim() === latest);
-  const removed = before - state.races.length;
-  if (removed > 0) {
-    saveState();
-    setTimeout(() => setImportStatus(`重複していた過去日の新聞取込 ${removed}レースを自動整理しました。`, 'ok'), 0);
-  }
-  return removed;
-}
-v3CleanupAccumulatedPremiumDays();
 
 async function v3ImportPremiumPdf(file) {
   setImportStatus(`${file.name} をプレミアム版専用ロジックで解析しています…`, 'working');
@@ -378,7 +306,7 @@ async function v3ImportPremiumPdf(file) {
       `読み取る項目：馬名・予想オッズ・人気順・調教印・調教採点・前走比。\n` +
       `B表記は「着用」として記録し、初ブリンカーとは自動判定しません。\n` +
       `同じ日付・開催場・RはPDFデータで更新します。\n` +
-      `前週以前の新聞取込レースは自動整理します（手入力レース、同じ週の土日・3日開催は残します）。\n\n` +
+      `別の日・開催場・Rの保存済みレースは保持します。\n\n` +
       `取り込みますか？`
     );
 
@@ -387,11 +315,15 @@ async function v3ImportPremiumPdf(file) {
       return;
     }
 
-    const applyResult = v3ApplyRaces(races);
-    const cleanupText = applyResult.removedStale
-      ? ` 前週以前の新聞取込 ${applyResult.removedStale}レースを整理しました。`
-      : '';
-    setImportStatus(`${races.length}レース・${horseCount}頭を取り込みました。KTM ${ktmCount}頭。${cleanupText}`);
+    setImportStatus('読み取った新聞データを端末に保存しています…','working');
+    try {
+      await v3ApplyRaces(races);
+    } catch(error) {
+      console.error(error);
+      setImportStatus('新聞を保存できませんでした：'+error.message, 'warn');
+      return;
+    }
+    setImportStatus(`${races.length}レース・${horseCount}頭を取り込み、保存しました。KTM ${ktmCount}頭。`);
   } catch (error) {
     console.error(error);
     setImportStatus('プレミアム版PDFの解析に失敗しました。ページを再読み込みして再度お試しください。', 'warn');

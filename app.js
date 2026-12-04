@@ -30,17 +30,33 @@ let state = loadState();
 let activeFilter = 'all';
 
 function loadState() {
-  for (const key of [STORAGE_KEY, LEGACY_KEY]) {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(key));
-      if (parsed && Array.isArray(parsed.races)) return parsed;
-    } catch {}
-  }
-  return { races: [] };
+  return window.MyKeibaRaceStore.read();
 }
 
+function reportRaceSaveError(error) {
+  const box=document.querySelector('#raceSaveWarning');
+  if(box){
+    box.hidden=false;
+    box.textContent='レースデータを保存できませんでした。'+error.message+'。未保存の編集がある場合は、再読み込み前に保存ボタンから書き出してください。';
+  }
+}
+function persistRaceState(snapshot=state) {
+  const workspace=state;
+  // A delayed add-on save must never replay a pre-import/pre-sync snapshot.
+  const pending=window.MyKeibaRaceStore.write(snapshot,{obsolete:()=>state!==workspace});
+  pending.catch(reportRaceSaveError);
+  return pending;
+}
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const pending=persistRaceState();
+  render();
+  return pending;
+}
+async function commitRaceState(next,expected=JSON.stringify(state),extraGuard) {
+  const guard=()=>JSON.stringify(state)===expected&&(!extraGuard||extraGuard());
+  await window.MyKeibaRaceStore.write(next,{guard});
+  if(!guard())throw Error('保存中に別の編集が発生しました。再読み込み前に必要な編集を書き出してください');
+  state=next;
   render();
 }
 
@@ -492,7 +508,7 @@ document.querySelector('[data-action="new-race"]').addEventListener('click', () 
 document.querySelector('#addHorseBtn').addEventListener('click', () => addHorseEditor());
 document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeDialog));
 
-els.raceForm.addEventListener('submit', event => {
+els.raceForm.addEventListener('submit', async event => {
   event.preventDefault();
   const race = {
     id: els.raceId.value || uid(),
@@ -506,10 +522,11 @@ els.raceForm.addEventListener('submit', event => {
   };
 
   const index = state.races.findIndex(r => r.id === race.id);
-  if (index >= 0) state.races[index] = race;
-  else state.races.unshift(race);
-  saveState();
-  closeDialog();
+  const races=state.races.slice();
+  if(index>=0)races[index]={...races[index],...race};
+  else races.unshift(race);
+  try{await commitRaceState({...state,races});closeDialog();}
+  catch(error){reportRaceSaveError(error);alert('レースの編集を保存できませんでした：'+error.message);}
 });
 
 els.deleteRaceBtn.addEventListener('click', () => {
@@ -565,11 +582,10 @@ els.importInput.addEventListener('change', async () => {
     const parsed = JSON.parse(await file.text());
     if (!parsed || !Array.isArray(parsed.races)) throw new Error('format');
     if (!confirm('現在のデータを読み込んだデータで置き換えますか？')) return;
-    state = parsed;
-    saveState();
-    setImportStatus('バックアップを読み込みました。');
-  } catch {
-    setImportStatus('このJSONファイルは読み込めませんでした。', 'warn');
+    await commitRaceState(parsed);
+    setImportStatus('バックアップを保存しました。');
+  } catch (error) {
+    setImportStatus('JSONを読み込めませんでした：'+error.message, 'warn');
   } finally {
     els.importInput.value = '';
   }
@@ -587,7 +603,9 @@ els.raceDialog.addEventListener('click', event => {
 });
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  const registerSW=()=>navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if(document.readyState==='complete')registerSW();
+  else window.addEventListener('load',registerSW,{once:true});
 }
 
 render();

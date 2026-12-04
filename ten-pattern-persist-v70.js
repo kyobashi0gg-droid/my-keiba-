@@ -47,7 +47,7 @@
     const sourceAt=Date.parse(sync.observedAt||'');
     return Number.isFinite(sourceAt) && sourceAt>Number(entry.at||0);
   }
-  function restore(storage,race,state,commit=true){
+  function restore(storage,race,state,commit=true,writeMain){
     if(!race || !Array.isArray(race.horses))return {restored:0,saved:0};
     const entries=take(storage,race);
     let restored=0;
@@ -60,7 +60,7 @@
       }else if(before!==item.value){horse.tenPattern=item.value;restored++;}
     }
     if(restored && commit && state && Array.isArray(state.races)){
-      storage.setItem(MAIN,JSON.stringify(state));
+      if(writeMain)writeMain(state);else storage.setItem(MAIN,JSON.stringify(state));
     }
     return {restored,saved:Object.keys(entries).length};
   }
@@ -83,7 +83,7 @@
       return [...result.values()];
     }catch{return [];}
   }
-  function restoreBackup(storage,race,state,snapshots){
+  function restoreBackup(storage,race,state,snapshots,writeMain){
     const found=backupPreview(storage,race,snapshots);
     if(!found.length)return 0;
     let count=0;
@@ -94,7 +94,7 @@
       h.tenPattern=x.tenPattern;
       count++;
     }
-    if(count && state) storage.setItem(MAIN,JSON.stringify(state));
+    if(count && state){if(writeMain)writeMain(state);else storage.setItem(MAIN,JSON.stringify(state));}
     return count;
   }
   const api={KEY,raceKey,horseKey,record,restore,take,backupPreview,restoreBackup};

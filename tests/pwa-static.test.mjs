@@ -45,9 +45,10 @@ test('PWA root wiring exists and DB Lab data storage is untouched', () => {
   const sw = read('sw.js').toString('utf8');
   assert.match(html, /rel="manifest"\s+href="manifest.webmanifest"/);
   assert.match(html, /rel="icon"/);
-  assert.match(app, /my-keiba-lab-v2/);
+  assert.match(html, /race-storage-v1\.js/);
+  assert.match(app, /MyKeibaRaceStore\.read/);
   assert.match(app, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
-  assert.match(sw, /my-keiba-lab-v60-pwa/);
+  assert.match(sw, /my-keiba-lab-v\d+-race-workspace/);
   assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/);
   assert.match(sw, /url\.pathname\.startsWith\(DB_LAB_PATH\)/);
   assert.match(sw, /url\.origin !== self\.location\.origin/);

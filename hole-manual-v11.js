@@ -35,7 +35,7 @@
     }
   }
   if (migrated) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    try { persistRaceState(state); } catch {}
   }
 
   // Re-import insurance: keep manual correction while refreshing the automatic PDF judgment behind it.
@@ -139,7 +139,7 @@
     dialog.close();
     if (typeof saveState === 'function') saveState();
     else {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try { persistRaceState(state); } catch {}
       if (typeof render === 'function') render();
     }
   });

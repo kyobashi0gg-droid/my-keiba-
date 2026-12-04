@@ -9,6 +9,7 @@
  const FMT='MYKEIBA_DEVICE_TRANSFER_V1',DB_NAME='my-keiba-horse-db-v1',
        STORES=['horses','runs'],EXCLUDED=new Set(['my-keiba-live-odds-private-access-v1']),
        MAX_SIZE=150*1024*1024;
+ const MAIN='my-keiba-lab-v2';
  const $=id=>document.getElementById(id);
  const status=(message,kind='info')=>{
    for(const id of ['transfer-status','v4-transfer-status']){const el=$(id);if(el){el.textContent=message;el.dataset.kind=kind;}}
@@ -37,8 +38,10 @@
  function localSnapshot(){
    const obj={};for(let i=0;i<localStorage.length;i++){
      const k=localStorage.key(i);
-     if(allowed(k))obj[k]=localStorage.getItem(k);
-   }return obj;
+     if(allowed(k)&&k!==MAIN)obj[k]=localStorage.getItem(k);
+   }
+   obj[MAIN]=window.MyKeibaRaceStore.raw();
+   return obj;
  }
  function download(payload){
    const blob=new Blob([JSON.stringify(payload)],{type:'application/json;charset=utf-8'});
@@ -52,6 +55,7 @@
    const btn=$('transfer-export');btn.disabled=true;
    try{
      status('馬DB・分析履歴を読み取っています…');
+     await window.MyKeibaRaceStore.settle();
      const data=await snapshot(),locals=localSnapshot(),keys=new Set(data.horses.map(h=>h.key));
      const orphan=data.runs.filter(r=>!keys.has(r.horseKey)).length;
      const main=locals['my-keiba-lab-v2'];
@@ -93,13 +97,14 @@
  async function targetIsEmpty(db){
    const tx=db.transaction(STORES,'readonly');
    const [horses,runs]=await Promise.all([request(tx.objectStore('horses').count()),request(tx.objectStore('runs').count())]);
-   const existing=Object.keys(localStorage).filter(allowed);
+   await window.MyKeibaRaceStore.settle();
+   const existing=Object.keys(localSnapshot());
    // A freshly opened installation may auto-create an empty main state.
    // Permit replacing ONLY that known, verifiably empty initialization key.
    const safeEmpty=existing.filter(k=>{
      if(k!=='my-keiba-lab-v2')return false;
      try{
-       const v=JSON.parse(localStorage.getItem(k));
+       const v=window.MyKeibaRaceStore.read();
        return v&&typeof v==='object'&&!Array.isArray(v)
          && Array.isArray(v.races)&&v.races.length===0
          && Object.keys(v).every(field=>['races','meta','version','updatedAt'].includes(field))
@@ -153,7 +158,7 @@
        const details=check.existing.map(k=>{
          let shape='未解析';
          try{
-           const raw=localStorage.getItem(k)||'';
+           const raw=localSnapshot()[k]||'';
            const obj=JSON.parse(raw);
            shape=Array.isArray(obj)?'配列'+obj.length+'件':
              obj&&typeof obj==='object'?'項目：'+Object.keys(obj).slice(0,12).join(', '):
@@ -166,16 +171,27 @@
      }
      if(!confirm('タブレットの0レース初期状態（metaを含む）はバックアップで置き換えます。既存の馬DBは0頭・過去走0走です。\nMY KEIBA LABのバックアップを復元します。\n馬'+counts.horses+'頭・過去走'+counts.runs+'走・分析保存'+counts.localKeys+'件。\n復元を開始しますか？'))return false;
      // Preserve the verified empty initialization state for rollback.
-     const written=[],prior=new Map(check.safeEmpty.map(k=>[k,localStorage.getItem(k)]));
+     const written=[],priorMain=window.MyKeibaRaceStore.read();
+     let mainWritten=false;
      try{
        for(const [k,v] of Object.entries(data.local)){
+         if(k===MAIN)continue;
          localStorage.setItem(k,v);
          written.push(k);
        }
+       if(data.local[MAIN]){
+         const guard=()=>!state.races.length&&window.MyKeibaRaceStore.raw()===JSON.stringify(priorMain);
+         await window.MyKeibaRaceStore.write(JSON.parse(data.local[MAIN]),{guard});
+         mainWritten=true;
+       }
        await writeDb(db,data.horseDb);
      }catch(e){
-       for(const k of written){
-         try{if(prior.has(k))localStorage.setItem(k,prior.get(k));else localStorage.removeItem(k);}catch(_){}
+       for(const k of written){try{localStorage.removeItem(k);}catch(_){}}
+       if(mainWritten){
+         try{
+           const restoredRaw=JSON.stringify(JSON.parse(data.local[MAIN]));
+           await window.MyKeibaRaceStore.write(priorMain,{guard:()=>window.MyKeibaRaceStore.raw()===restoredRaw});
+         }catch(cause){throw Error('端末復元を完了できず、レースの自動取り消しも停止しました。データを消さず状況をご確認ください：'+String(cause?.message||cause));}
        }
        throw Error('復元を完了できませんでした。復元途中の分析データは取り消しました。原因：'+String(e?.message||e));
      }

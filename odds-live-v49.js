@@ -189,7 +189,7 @@
       race.oddsSourceUpdatedAt = data.updatedAt || '';
       race.oddsFetchedAt = data.fetchedAt || new Date().toISOString();
       race.oddsFetchMode = 'auto';
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try { persistRaceState(state); } catch {}
       if (typeof render === 'function') render();
       window.dispatchEvent(new CustomEvent('mykeiba:odds-updated', { detail:{ raceId:race.id } }));
     }

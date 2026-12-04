@@ -25,7 +25,7 @@
 
   function saveState(s) {
     try {
-      if (typeof STORAGE_KEY !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      if (typeof STORAGE_KEY !== 'undefined') persistRaceState(s);
     } catch {}
   }
 

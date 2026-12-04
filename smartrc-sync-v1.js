@@ -61,8 +61,6 @@
       const latestStatus = reportLatest(result);
       if (result.changed) {
         const before = JSON.stringify(state);
-        const savedBefore = localStorage.getItem(STORAGE_KEY);
-        const after = JSON.stringify(result.state);
         button.disabled = true;
         status.textContent = latestStatus + '。反映前のバックアップを保存しています…';
         try {
@@ -71,21 +69,19 @@
           console.warn('SmartRc backup write',error);
           throw Error('反映前バックアップを保存できませんでした。レースデータは変更していません。');
         }
-        // The user or another tab may have saved while IndexedDB was committing.
-        if (document.querySelector('dialog[open]') || JSON.stringify(state) !== before ||
-            localStorage.getItem(STORAGE_KEY) !== savedBefore) {
+        // The same durable workspace is used for newspaper import, rendering, and sync.
+        // Do not replace a newer edit that arrived while the rollback snapshot was saved.
+        if (document.querySelector('dialog[open]') || JSON.stringify(state) !== before) {
           throw Error('バックアップ中にレースデータが変更されたため停止しました。編集を保存してから再確認してください。');
         }
         try {
-          localStorage.setItem(STORAGE_KEY, after);
+          await commitRaceState(result.state,before,()=>!document.querySelector('dialog[open]'));
         } catch (error) {
           if (error.name === 'QuotaExceededError') {
             throw Error('レース本体の保存領域が不足しています。反映前バックアップと既存データは保持しています。');
           }
           throw error;
         }
-        state = result.state;
-        if (typeof render === 'function') render();
         window.dispatchEvent(new CustomEvent('mykeiba:smartrc-synced', {detail:{changed:result.changed,patternReports:result.patternReports}}));
         status.textContent = latestStatus + '。今回 ' + result.changed + '頭に反映しました（過去開催の照合分を含む）。';
       } else if (!feed.races.length) status.textContent = '配信待ちです。チャットで対象の日付・開催・Rを指定してください。';

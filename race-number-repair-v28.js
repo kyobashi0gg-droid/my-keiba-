@@ -67,7 +67,7 @@
     let changed = 0;
     for (const race of races) changed += repairRace(race);
     if (changed) {
-      try { localStorage.setItem(typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'my-keiba-lab-v2', JSON.stringify(st)); } catch {}
+      try { persistRaceState(st); } catch {}
       try { if (typeof render === 'function') render(); } catch {}
       window.dispatchEvent(new CustomEvent('mykeiba:race-number-repaired', { detail: { changed } }));
     }

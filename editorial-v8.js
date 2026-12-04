@@ -170,7 +170,7 @@
     }
   }
   if (migrated) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    try { persistRaceState(state); } catch {}
   }
 
   function raceFromDetail() {

@@ -65,7 +65,7 @@
     }
     if (typeof saveState === 'function') saveState();
     else {
-      try { localStorage.setItem('my-keiba-lab-v2', JSON.stringify(typeof state !== 'undefined' ? state : window.state)); } catch {}
+      try { persistRaceState(typeof state !== 'undefined' ? state : window.state); } catch {}
     }
     window.dispatchEvent(new CustomEvent('mykeiba:race-going-updated', { detail: { changed } }));
     const btn = modal.querySelector('#v27Apply');
