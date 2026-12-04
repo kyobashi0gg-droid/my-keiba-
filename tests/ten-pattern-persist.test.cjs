@@ -49,6 +49,15 @@ assert.equal(persist.restoreBackup(s2,one,{races:[one]}),2);
 assert.equal(one.horses[1].tenPattern,15);
 assert.equal(persist.backupPreview(s2,different).length,0);
 assert.equal(persist.backupPreview(s2,one).length,0);
+// IndexedDB snapshots preserve the same exact roster checks and explicit zero.
+const fromIdb=JSON.parse(s2.getItem('my-keiba-smartrc-before-sync-v1'));
+const empty=storage();
+const direct=structuredClone(one);
+for(const h of direct.horses)delete h.tenPattern;
+assert.equal(persist.backupPreview(empty,different,[fromIdb]).length,0);
+assert.equal(persist.restoreBackup(empty,direct,{races:[direct]},[fromIdb]),2);
+assert.equal(direct.horses[0].tenPattern,0);
+assert.equal(direct.horses[1].tenPattern,15);
 // Reject unsafe values rather than interpreting them as P15/P30/P50.
 assert.throws(()=>persist.record(s,one,one.horses[0],51));
 assert.throws(()=>persist.record(s,one,one.horses[0],'15'));

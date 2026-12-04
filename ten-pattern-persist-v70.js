@@ -64,24 +64,27 @@
     }
     return {restored,saved:Object.keys(entries).length};
   }
-  function backupPreview(storage,race){
+  function backupPreview(storage,race,snapshots=[]){
     try{
-      const raw=JSON.parse(storage.getItem(SYNC_BACKUP)||'null');
-      const match=(raw?.races||[]).find(r=>raceKey(r)===raceKey(race));
-      if(!match)return [];
+      const rk=raceKey(race), manual=take(storage,race), result=new Map();
       const current=new Map((race?.horses||[]).map(h=>[horseKey(h),h]));
-      return (match.horses||[]).filter(h=>allowed.has(h.tenPattern))
-        .filter(h=>{
-          const now=current.get(horseKey(h));
-          if(!now)return false;
-          if(allowed.has(now.tenPattern))return false;
-          return !own(take(storage,race),horseKey(h));
-        })
-        .map(h=>({number:h.number,name:h.name,tenPattern:h.tenPattern}));
+      const legacy=storage.getItem(SYNC_BACKUP);
+      let legacySnapshot=null;
+      try{legacySnapshot=JSON.parse(legacy||'null');}catch{}
+      for(const snapshot of [...snapshots,legacySnapshot]){
+        const match=(snapshot?.races||[]).find(r=>raceKey(r)===rk);
+        if(!match)continue;
+        for(const h of match.horses||[]){
+          const key=horseKey(h), now=current.get(key);
+          if(!now||!allowed.has(h.tenPattern)||allowed.has(now.tenPattern)||own(manual,key)||result.has(key))continue;
+          result.set(key,{number:h.number,name:h.name,tenPattern:h.tenPattern});
+        }
+      }
+      return [...result.values()];
     }catch{return [];}
   }
-  function restoreBackup(storage,race,state){
-    const found=backupPreview(storage,race);
+  function restoreBackup(storage,race,state,snapshots){
+    const found=backupPreview(storage,race,snapshots);
     if(!found.length)return 0;
     let count=0;
     for(const x of found){

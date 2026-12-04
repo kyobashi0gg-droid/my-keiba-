@@ -45,11 +45,12 @@
         : 'テンP専用バックアップ：手入力なし（新規の選択から保存）';
     }catch{return 'テンP専用バックアップを確認できません';}
   }
+  const syncBackups=()=>window.MyKeibaSmartrcBackup?.getSnapshots()||[];
   function recoveryButton(){
     const api=window.MyKeibaTenPatternPersistV70,r=currentRace();
     if(!api||!r)return '';
     try{
-      const count=api.backupPreview(localStorage,r).length;
+      const count=api.backupPreview(localStorage,r,syncBackups()).length;
       if(!count)return '';
       return '<button type="button" class="v70-recover" data-v70-recover="1">以前の同期バックアップからテンPを復元（'+count+'頭）</button>';
     }catch{return '';}
@@ -185,12 +186,12 @@
     if(recover){
       const r=currentRace(),api=window.MyKeibaTenPatternPersistV70;
       if(!api||!r)return;
-      const preview=api.backupPreview(localStorage,r);
+      const preview=api.backupPreview(localStorage,r,syncBackups());
       if(!preview.length)return;
       if(!confirm('以前の同期バックアップから、同じレース・同じ馬のテンP '+preview.length+'頭分を復元しますか？'))return;
       try{
         const live=typeof state!=='undefined'?state:window.state;
-        const n=api.restoreBackup(localStorage,r,live);
+        const n=api.restoreBackup(localStorage,r,live,syncBackups());
         decorate();
         alert('以前のバックアップからテンPを'+n+'頭分復元しました。');
       }catch(error){alert('復元できませんでした：'+error.message);}
@@ -198,7 +199,7 @@
     }
     if(e.target?.closest?.('.v4-race-card,[data-v4-race],[data-v4-expand]')){schedule(180);setTimeout(()=>schedule(100),450);}
   },true);
-  ['pageshow','mykeiba:resume','mykeiba:modules-ready','mykeiba:smartrc-synced'].forEach(name=>window.addEventListener(name,()=>schedule(200)));
+  ['pageshow','mykeiba:resume','mykeiba:modules-ready','mykeiba:smartrc-synced','mykeiba:smartrc-backup-ready'].forEach(name=>window.addEventListener(name,()=>schedule(200)));
   const css=document.createElement('style');
   css.textContent='.v69-card{margin:10px 0 15px;padding:13px;border:1px solid #bcd7c7;border-radius:16px;background:#fff}.v69-title small{display:block;font-size:9px;color:#367253;letter-spacing:.1em}.v69-title strong{display:block;font-size:14px;color:#174e33}.v69-title em{font-size:9px;font-style:normal;color:#607b6b}.v69-cols{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.v69-cols>div{background:#edf6f0;padding:8px;border-radius:10px}.v69-cols small{display:block;font-size:10px;color:#6a8272}.v69-cols b{display:block;font-size:16px;color:#235d3b}.v69-count,.v69-note,.v69-lines,.v69-alert{font-size:11px;line-height:1.55;margin:8px 0}.v69-note{color:#65796a}.v69-alert{color:#94533e}.v69-range{padding:8px 9px;background:#f8f6f1;border-radius:10px;font-size:11px;line-height:1.65}.v69-range b{color:#244e35}.v69-input>summary{font-size:12px;font-weight:900;color:#235940;cursor:pointer;padding:9px 0}.v69-input>p{font-size:10px;color:#697b70}.v69-list{display:grid;gap:5px;margin-top:7px}.v69-item{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:7px;border-bottom:1px solid #e7efea}.v69-item span{min-width:0}.v69-item strong{display:block;font-size:11px}.v69-item small{font-size:10px;color:#728577}.v69-item select{width:138px;max-width:45%;min-height:40px;font-size:12px;background:#fff;color:#234a36;border:1px solid #cadbd0;border-radius:7px;padding:3px}';
   css.textContent += '.v70-saved{color:#286646!important;font-size:11px!important;margin:10px 0!important}.v70-recover{border:1px solid #4b9473;border-radius:9px;color:#195a3a;background:#eaf7ef;padding:10px 12px;font-size:12px;font-weight:800;min-height:44px}';

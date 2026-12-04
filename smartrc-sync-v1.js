@@ -2,7 +2,6 @@
 (() => {
   'use strict';
   if (typeof state === 'undefined' || !window.MyKeibaSmartrcCore) return;
-  const backupKey = 'my-keiba-smartrc-before-sync-v1';
   let busy = false, feed = null, timer;
   const box = document.createElement('section');
   box.style.cssText = 'margin:12px;padding:12px;border:1px solid #48796a;border-radius:12px;background:#10261f;color:#fff;font:14px/1.6 sans-serif';
@@ -51,8 +50,9 @@
   }
   const host = document.querySelector('#v4App');
   if (host) host.insertBefore(box, host.children[1] || null); else document.body.append(box);
-  function apply() {
+  async function apply() {
     if (!feed || busy) return;
+    clearTimeout(timer);
     // Do not re-render over an open race editor or an import dialog.
     if (document.querySelector('dialog[open]')) return;
     busy = true;
@@ -61,9 +61,29 @@
       const latestStatus = reportLatest(result);
       if (result.changed) {
         const before = JSON.stringify(state);
-        // Backup must succeed before replacing persistent data.
-        localStorage.setItem(backupKey, before);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(result.state));
+        const savedBefore = localStorage.getItem(STORAGE_KEY);
+        const after = JSON.stringify(result.state);
+        button.disabled = true;
+        status.textContent = latestStatus + '。反映前のバックアップを保存しています…';
+        try {
+          await window.MyKeibaSmartrcBackup.save(before);
+        } catch (error) {
+          console.warn('SmartRc backup write',error);
+          throw Error('反映前バックアップを保存できませんでした。レースデータは変更していません。');
+        }
+        // The user or another tab may have saved while IndexedDB was committing.
+        if (document.querySelector('dialog[open]') || JSON.stringify(state) !== before ||
+            localStorage.getItem(STORAGE_KEY) !== savedBefore) {
+          throw Error('バックアップ中にレースデータが変更されたため停止しました。編集を保存してから再確認してください。');
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, after);
+        } catch (error) {
+          if (error.name === 'QuotaExceededError') {
+            throw Error('レース本体の保存領域が不足しています。反映前バックアップと既存データは保持しています。');
+          }
+          throw error;
+        }
         state = result.state;
         if (typeof render === 'function') render();
         window.dispatchEvent(new CustomEvent('mykeiba:smartrc-synced', {detail:{changed:result.changed,patternReports:result.patternReports}}));
@@ -71,10 +91,11 @@
       } else if (!feed.races.length) status.textContent = '配信待ちです。チャットで対象の日付・開催・Rを指定してください。';
       else status.textContent = latestStatus + '。' + (result.matched ? '追加の更新はありません。' : '端末の保存済みレースだけが照合対象です。');
     } catch (error) { status.textContent = '反映できませんでした：' + error.message; }
-    finally { busy = false; }
+    finally { busy = false; button.disabled = false; }
   }
   async function refresh() {
     if (busy) return;
+    clearTimeout(timer);
     busy = true; button.disabled = true;
     status.textContent = '最新の配信を確認しています…';
     const controller = new AbortController();
@@ -85,7 +106,7 @@
       const candidate = await response.json();
       window.MyKeibaSmartrcCore.validate(candidate);
       feed = candidate;
-      busy = false; apply();
+      busy = false; await apply();
     } catch (_) { status.textContent = '配信を取得できませんでした。通信を確認して再試行してください。既存データは保持しています。'; }
     finally { clearTimeout(timeout); busy = false; button.disabled = false; }
   }
