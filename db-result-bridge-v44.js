@@ -76,7 +76,22 @@
     } catch { return null; }
   }
 
+  let cachedArchiveRaw, cachedLegacyRaw, cachedLegacyAt;
+  const savedCache = new Map();
   function savedFor(race) {
+    const archiveRaw = localStorage.getItem(ARCHIVE_KEY);
+    const legacyRaw = localStorage.getItem(LEGACY_KEY);
+    const legacyAt = localStorage.getItem(LEGACY_AT_KEY);
+    if (archiveRaw !== cachedArchiveRaw || legacyRaw !== cachedLegacyRaw || legacyAt !== cachedLegacyAt) {
+      savedCache.clear(); cachedArchiveRaw = archiveRaw; cachedLegacyRaw = legacyRaw; cachedLegacyAt = legacyAt;
+    }
+    const key = raceKey(race);
+    if (savedCache.has(key)) return savedCache.get(key);
+    const result = savedForUncached(race);
+    savedCache.set(key, result);
+    return result;
+  }
+  function savedForUncached(race) {
     const archived = archivedFor(race);
     const legacy = legacyFor(race);
     if (!archived) return legacy;
