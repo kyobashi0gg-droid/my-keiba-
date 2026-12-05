@@ -161,7 +161,8 @@
     }
     const active = currentMode(race) !== '__auto__';
     btn.classList.toggle('v11-active', active);
-    btn.textContent = active ? '穴資格 手動補正中' : '穴資格 手動補正';
+    const label = active ? '穴資格 手動補正中' : '穴資格 手動補正';
+    if (btn.textContent !== label) btn.textContent = label;
     btn.onclick = () => openEditor(race);
   }
 
