@@ -199,6 +199,7 @@
 .raceGrid .racePickButton b{font-size:15px;line-height:1.4}
 .raceGrid .racePickButton small{display:block;font-size:11px;line-height:1.45;font-weight:550;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 .raceGrid .racePickButton[aria-pressed="true"] small{color:#e2f3f0}
+.raceGrid .racePickButton .raceCourseLabel{font-weight:750;margin-top:3px;white-space:nowrap}
 .raceSelectPanel .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:650px){.raceNavigator{padding:12px 10px}.racePills{gap:7px}.racePickButton{padding:9px 12px}.raceGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.raceSelectPanel .controls{grid-template-columns:1fr 1fr}.raceSelectPanel .controls .control:last-child{grid-column:1 / -1}}
 .rankOverview .v27-rank-name{display:flex;align-items:flex-start;gap:4px;min-width:0;flex:1}
@@ -415,6 +416,7 @@ function raceTitle(r){return `${r.date?.slice(5)||'--'} ${r.venue}${r.raceNo}R $
 function charaDateLabel(date){const m=String(date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return date||'日付なし';const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));return `${Number(m[2])}/${Number(m[3])}(${['日','月','火','水','木','金','土'][d.getDay()]})`}
 const charaVenueOrder=['東京','中山','京都','阪神','中京','新潟','小倉','福島','札幌','函館'];
 function charaOrderedVenues(races){return [...new Set(races.map(r=>r.venue).filter(Boolean))].sort((a,b)=>{let i=charaVenueOrder.indexOf(a),j=charaVenueOrder.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,'ja')})}
+function charaRaceCourseLabel(r){const c=parseTargetCourse(r);return c?`${c.surface==='ダ'?'ダート':c.surface==='障'?'障害':'芝'}${c.distance}m`:'条件未確認'}
 function updateRacePicker(){
  const current=race(),days=[...new Set(state.races.map(r=>r.date).filter(Boolean))].sort().reverse();
  const d=current?.date,v=current?.venue;
@@ -422,7 +424,7 @@ function updateRacePicker(){
  const venues=charaOrderedVenues(state.races.filter(r=>r.date===d));
  $('#venueButtons').innerHTML=venues.map(x=>`<button type="button" class="racePickButton" data-pick-venue="${escapeHtml(x)}" aria-pressed="${x===v}">${escapeHtml(x)}</button>`).join('');
  const races=state.races.filter(r=>r.date===d&&r.venue===v).sort((a,b)=>Number(a.raceNo)-Number(b.raceNo));
- $('#raceButtons').innerHTML=races.map(x=>`<button type="button" class="racePickButton" data-pick-race="${escapeHtml(x.id)}" aria-pressed="${x.id===current?.id}" aria-label="${escapeHtml(x.raceNo+'R '+(x.name||'')+' '+(x.condition||''))}"><b>${escapeHtml(x.raceNo)}R</b><small>${escapeHtml(x.name||x.condition||'')}</small></button>`).join('');
+ $('#raceButtons').innerHTML=races.map(x=>`<button type="button" class="racePickButton" data-pick-race="${escapeHtml(x.id)}" aria-pressed="${x.id===current?.id}" aria-label="${escapeHtml(x.raceNo+'R '+(x.name||'')+' '+(x.condition||''))}"><b>${escapeHtml(x.raceNo)}R</b><small>${escapeHtml(x.name||'')}</small><small class="raceCourseLabel">${escapeHtml(charaRaceCourseLabel(x))}</small></button>`).join('');
  $('#pickedRace').textContent=current?`${charaDateLabel(current.date)} ${current.venue}${current.raceNo}R｜${current.name||current.condition||''}`:'レース未選択';
 }
 function setupRaces(){
