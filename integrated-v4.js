@@ -214,11 +214,11 @@
     const horses = document.querySelector('[data-view="horses"]');
     const results = document.querySelector('[data-view="results"]');
 
-    if (home) home.innerHTML = homeHtml();
-    if (races) races.innerHTML = racesHtml();
-    if (ktm) ktm.innerHTML = ktmHtml();
-    if (horses && !horses.querySelector('#v4HorseSearch:focus')) horses.innerHTML = horsesHtml('');
-    if (results) results.innerHTML = resultsHtml();
+    if (home && (v4Tab==='home'||!home.hasChildNodes())) home.innerHTML = homeHtml();
+    if (races && v4Tab==='races') races.innerHTML = racesHtml();
+    if (ktm && v4Tab==='ktm') ktm.innerHTML = ktmHtml();
+    if (horses && v4Tab==='horses' && !horses.querySelector('#v4HorseSearch:focus')) horses.innerHTML = horsesHtml('');
+    if (results && v4Tab==='results') results.innerHTML = resultsHtml();
 
     document.querySelectorAll('[data-v4-tab]').forEach(b => b.onclick = () => setTab(b.dataset.v4Tab));
     document.querySelectorAll('[data-v4-action="pdf"]').forEach(b => b.onclick = () => document.querySelector('#sourceInput')?.click());
@@ -296,6 +296,7 @@
   function closeDetail() {
     const d = document.querySelector('#v4Detail');
     if (d) d.hidden = true;
+    document.querySelector('#v4DetailBody')?.replaceChildren();
     detailRaceId = null;
     document.body.style.overflow = '';
   }
