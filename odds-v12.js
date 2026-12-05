@@ -286,7 +286,8 @@
     }
     const stamp = fmtStamp(race.oddsUpdatedAt);
     btn.classList.toggle('v12-active', Boolean(stamp));
-    btn.innerHTML = stamp ? `最新オッズ取込 <span class="v12-stamp">更新 ${esc(stamp)}</span>` : '最新オッズ取込';
+    const label = stamp ? `最新オッズ取込 <span class="v12-stamp">更新 ${esc(stamp)}</span>` : '最新オッズ取込';
+    if (btn.innerHTML !== label) btn.innerHTML = label;
     btn.onclick = () => openDialog(race);
   }
 
