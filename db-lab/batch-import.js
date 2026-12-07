@@ -19,7 +19,41 @@ async function saveKeibaImportBackup(kind,tx,hs,horses,runs,plan,batch,apply){
 (()=>{
  const $=id=>document.getElementById(id),button=$('batchImport'),status=$('batchStatus');let feed;
  const reqP=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
- async function load(){const res=await fetch('./horse-batch-v1.json',{cache:'no-store'});if(!res.ok)throw Error('追加データを取得できません');return KeibaBatchCore.validate(await res.json());}
+
+ const PRIVATE_ORIGIN='https://my-keiba-private-batch.kyobashi0-gg.chatgpt.site';
+ function load(){
+  const nonce=crypto.randomUUID();
+  const popup=window.open(PRIVATE_ORIGIN+'/bridge','_blank');
+  if(!popup)throw Error('本人用の受け取り画面を開けません。ブラウザでこのサイトのポップアップを許可してください。');
+  return new Promise((resolve,reject)=>{
+   let timer, poll, requested=false;
+   function done(error,data){
+    clearTimeout(timer);clearInterval(poll);window.removeEventListener('message',receive);
+    try{if(!popup.closed)popup.close();}catch{}
+    if(error)reject(error);else resolve(data);
+   }
+   function receive(e){
+    if(e.origin!==PRIVATE_ORIGIN||e.source!==popup)return;
+    if(e.data?.type==='keiba-private-ready'&&!requested){
+     requested=true;popup.postMessage({type:'keiba-private-request',nonce},PRIVATE_ORIGIN);return;
+    }
+    if(e.data?.type!=='keiba-private-response'||e.data.nonce!==nonce||!requested)return;
+    if(e.data.error){done(Error(String(e.data.error)));return;}
+    try{done(null,KeibaBatchCore.validate(e.data.payload));}catch(err){done(err);}
+   }
+   window.addEventListener('message',receive);
+   poll=setInterval(()=>{if(popup.closed)done(Error('本人用の受け取り画面が閉じられました。DBは変更していません。'));},800);
+   timer=setTimeout(()=>done(Error('本人用の応答がありません。ChatGPTで本人確認後、もう一度お試しください。')),240000);
+  });
+ }
+ function planWithoutOverwrite(data,horses,runs,at){
+  const original=KeibaBatchCore.plan(data,horses,runs,at);
+  const existing=new Set(runs.map(r=>r.id));
+  const writes=original.writes.filter(r=>!existing.has(r.id));
+  const additions=new Set(writes.map(r=>r.horseKey));
+  const summary=original.summary.map(h=>({...h,kind:h.addedRuns?h.kind:'same',existingUpdatedRuns:0}));
+  return {writes,horseWrites:original.horseWrites.filter(h=>additions.has(h.key)),summary};
+ }
  function preview(data){
  const n=data.horses.reduce((sum,h)=>sum+h.runs.length,0);
  $('batchPreview').textContent=`${data.label}：取り込み可能 ${data.horses.length}頭・${n}走`+(data.unavailable?.length?` / 原本未取得 ${data.unavailable.length}頭`:'')+(data.note?`。${data.note}`:'');
@@ -29,7 +63,7 @@ async function saveKeibaImportBackup(kind,tx,hs,horses,runs,plan,batch,apply){
  list.textContent=[...(data.races||[]).map(r=>`${r.track}${r.raceNo}R：${r.horses.length}頭`),'',...data.horses.map(h=>`${h.name}：${h.runs.length}走`),...(data.unavailable||[]).map(h=>`${(h.races||[]).join('/')} ${h.name}：${h.reason}`)].join('\n');details.append(list);
  }
  button.onclick=async()=>{
-  button.disabled=true;status.textContent='データを確認しています…';let db;
+  button.disabled=true;status.textContent='本人用データを確認しています。ログイン画面が出た場合は、ChatGPTで本人確認してください。';let db;
   try{
    feed=await load();preview(feed);
    db=await reqP(indexedDB.open('my-keiba-horse-db-v1',1));
@@ -39,7 +73,7 @@ async function saveKeibaImportBackup(kind,tx,hs,horses,runs,plan,batch,apply){
    try{
     const hs=tx.objectStore('horses'),rs=tx.objectStore('runs');
     const [horses,runs]=await Promise.all([reqP(hs.getAll()),reqP(rs.getAll())]);
-    plan=KeibaBatchCore.plan(feed,horses,runs,new Date().toISOString());total=horses.length+plan.summary.filter(h=>h.kind==='new').length;
+    plan=planWithoutOverwrite(feed,horses,runs,new Date().toISOString());total=horses.length+plan.summary.filter(h=>h.kind==='new').length;
     if(plan.horseWrites.length||plan.writes.length){
      await saveKeibaImportBackup('batch',tx,hs,horses,runs,plan,feed.id,()=>{for(const h of plan.horseWrites)hs.put(h);for(const r of plan.writes)rs.put(r);});
     }
@@ -47,13 +81,15 @@ async function saveKeibaImportBackup(kind,tx,hs,horses,runs,plan,batch,apply){
    await done;
    try{const old=JSON.parse(localStorage.getItem('my-keiba-db-import-audit-v1')||'[]');localStorage.setItem('my-keiba-db-import-audit-v1',JSON.stringify([...plan.summary,...old.filter(h=>!plan.summary.some(n=>n.key===h.key))].slice(0,80)));}catch{}
    $('horseImportStatus').textContent=`MY KEIBA LABと共通DB：${total}頭登録済み`;
-   const s=plan.summary;status.textContent=`登録完了：新規 ${s.filter(h=>h.kind==='new').length}頭 / 更新 ${s.filter(h=>h.kind==='update').length}頭 / 変更なし ${s.filter(h=>h.kind==='same').length}頭。${s.length===1?s.map(h=>`${h.name} ${h.afterRuns}走（追加${h.addedRuns}走）`).join('、'):`過去走追加 ${s.reduce((n,h)=>n+h.addedRuns,0)}走・既存走更新 ${s.reduce((n,h)=>n+h.existingUpdatedRuns,0)}走`}`;
+   const s=plan.summary;status.textContent=`登録完了：新規 ${s.filter(h=>h.kind==='new').length}頭 / 更新 ${s.filter(h=>h.kind==='update').length}頭 / 変更なし ${feed.horses.length-s.filter(h=>h.kind!=='same').length}頭。${s.length===1?s.map(h=>`${h.name} ${h.afterRuns}走（追加${h.addedRuns}走）`).join('、'):`過去走追加 ${s.reduce((n,h)=>n+h.addedRuns,0)}走・既存走更新 ${s.reduce((n,h)=>n+h.existingUpdatedRuns,0)}走`}`;
    window.dispatchEvent(new CustomEvent('mykeiba:horse-db-updated'));
    $('loadDb').click();
   }catch(e){status.textContent='取り込みできませんでした：'+e.message;}
   finally{db?.close();button.disabled=false;}
  };
- load().then(data=>{feed=data;preview(data);button.disabled=false;status.textContent='ボタンを押すと、このブラウザの馬DBに登録します。';}).catch(e=>{status.textContent=e.message;button.disabled=false;});
+ $('batchPreview').textContent='本人用の追加データを取り込みます。ファイルの選択は不要です。';
+ button.disabled=false;
+ status.textContent='ボタンを押すと、既存の戦績を上書きせずにこのブラウザの馬DBに登録します。';
 })();
 
 ;(()=>{
