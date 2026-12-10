@@ -277,12 +277,33 @@ function v3SortRaces(races) {
   });
 }
 
+// Active workspace is the last successfully imported newspaper, not a growing history.
+function v3HasProtectedRaceData(race) {
+  const automaticMemo=[race.v3Course,race.v3Avg33!==''&&race.v3Avg33!=null?'平均33ラップ '+(Number(race.v3Avg33)>=0?'+':'')+race.v3Avg33:'',race.v3RaceLevel,'天気・馬場は要確認'].filter(Boolean).join(' / ');
+  return Boolean(race.v76Factors||race.v61Roundtrip||race.lapkunImportedAt||
+    (race.paceMemo&&race.paceMemo!==automaticMemo)||
+    (race.weather&&race.weather!=='未設定')||(race.going&&race.going!=='未設定')||
+    Object.keys(race).some(k=>/^(user|manual|prediction|forecast|result|db33|lapkun)/i.test(k)&&race[k]!=null&&race[k]!=='')||
+    (race.horses||[]).some(h=>{
+      const automaticNote=[h.v3Character?'馬キャラ:'+h.v3Character:'',h.v3Blinker?'B着用（初Bかは未確認）':''].filter(Boolean).join(' / ');
+      return Boolean(h.userMark||h.lapkunImportedAt||h.holeQualificationOverride||h.holeQualificationManualReason||
+        h.firstBlinker||h.trouble||h.style||(h.note&&h.note!==automaticNote)||
+        Object.keys(h).some(k=>/^(user|manual|prediction|forecast|result|db33|lapkun)/i.test(k)&&h[k]!=null&&h[k]!==''));
+    }));
+}
 async function v3ApplyRaces(imported) {
+  if(!Array.isArray(imported)||!imported.length)throw Error('取込対象レースがありません');
+  if(imported.some(r=>!r?.v3DateLabel||!r.track||!r.raceNo||!Array.isArray(r.horses)||!r.horses.length))
+    throw Error('開催日・レース・出走馬を確認できません');
   const incomingKeys = new Set(imported.map(v3RaceKey));
+  if(incomingKeys.size!==imported.length)throw Error('新聞内に同一開催日・開催場・Rの重複があります');
+  const expected=JSON.stringify(state);
   const existingMap = new Map(state.races.map(r => [v3RaceKey(r), r]));
-  const untouched = state.races.filter(race => !incomingKeys.has(v3RaceKey(race)));
+  const removed=state.races.filter(r=>!incomingKeys.has(v3RaceKey(r)));
+  const archive=removed.filter(v3HasProtectedRaceData);
   const merged = imported.map(race => v3MergeRace(existingMap.get(v3RaceKey(race)),race));
-  await commitRaceState({...state,races:v3SortRaces([...untouched,...merged])});
+  await commitRaceState({...state,races:v3SortRaces(merged)},expected,undefined,archive);
+  return {removed:removed.length,archived:archive.length};
 }
 
 async function v3ImportPremiumPdf(file) {
@@ -306,7 +327,7 @@ async function v3ImportPremiumPdf(file) {
       `読み取る項目：馬名・予想オッズ・人気順・調教印・調教採点・前走比。\n` +
       `B表記は「着用」として記録し、初ブリンカーとは自動判定しません。\n` +
       `同じ日付・開催場・RはPDFデータで更新します。\n` +
-      `別の日・開催場・Rの保存済みレースは保持します。\n\n` +
+      `今回の新聞にないレースは一覧・通常保存領域から整理します。保存済み分析・手動メモ等がある旧レースは別領域に退避します。\n\n` +
       `取り込みますか？`
     );
 
@@ -316,14 +337,15 @@ async function v3ImportPremiumPdf(file) {
     }
 
     setImportStatus('読み取った新聞データを端末に保存しています…','working');
+    let changed;
     try {
-      await v3ApplyRaces(races);
+      changed=await v3ApplyRaces(races);
     } catch(error) {
       console.error(error);
       setImportStatus('新聞を保存できませんでした：'+error.message, 'warn');
       return;
     }
-    setImportStatus(`${races.length}レース・${horseCount}頭を取り込み、保存しました。KTM ${ktmCount}頭。`);
+    setImportStatus(`${races.length}レース・${horseCount}頭を取り込み、保存しました。KTM ${ktmCount}頭。旧レース${changed.removed}件を整理（分析・手動記録の退避${changed.archived}件）。`);
   } catch (error) {
     console.error(error);
     setImportStatus('プレミアム版PDFの解析に失敗しました。ページを再読み込みして再度お試しください。', 'warn');
