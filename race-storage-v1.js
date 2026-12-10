@@ -43,7 +43,7 @@
       get.onsuccess=()=>{
         try{
           const persisted=get.result;
-          result=change(persisted);
+          result=change(persisted,store);
           if(result!==persisted)store.put(result,KEY);
         }catch(error){failure=error;tx.abort();}
       };
@@ -65,18 +65,24 @@
     })();
     return ready;
   }
-  function write(next,{guard,obsolete}={}){
+  function write(next,{guard,obsolete,archive=[]}={}){
     const raw=JSON.stringify(next);
     read(raw);
     // Snapshots are queued in order, but a stale tab cannot replace a newer committed version.
     const pending=tail.then(async()=>{
-      const saved=await transaction(existing=>{
+      const saved=await transaction((existing,store)=>{
         if(!existing||existing.revision!==current.revision) {
           throw Error('別の画面でレースデータが更新されました。この画面を再読み込みしてください');
         }
         if(obsolete&&obsolete())return existing;
         if(guard&&!guard())throw Error('保存中にレースデータが変更されました。もう一度お試しください');
         if(raw===existing.raw)return existing;
+        // Only races containing saved analysis/manual annotations are retained outside the active workspace.
+        // Their records are not read during normal startup/rendering; save them atomically with the replacement.
+        for(const race of archive){
+          if(!race?.id)throw Error('退避するレースのIDがありません');
+          store.put(race,'archive:'+race.id);
+        }
         return {raw,revision:existing.revision+1};
       });
       current=saved;
@@ -84,5 +90,15 @@
     tail=pending.catch(()=>{});
     return pending;
   }
-  window.MyKeibaRaceStore={init,write,read:()=>read(current.raw),raw:()=>current.raw,settle:()=>tail};
+  async function readArchive(){
+    await init();
+    await tail;
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readonly'), store=tx.objectStore(STORE);
+      const req=store.getAll(IDBKeyRange.bound('archive:','archive:\uffff'));
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  window.MyKeibaRaceStore={init,write,readArchive,read:()=>read(current.raw),raw:()=>current.raw,settle:()=>tail};
 })();
