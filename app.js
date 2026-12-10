@@ -52,9 +52,9 @@ function saveState() {
   render();
   return pending;
 }
-async function commitRaceState(next,expected=JSON.stringify(state),extraGuard) {
+async function commitRaceState(next,expected=JSON.stringify(state),extraGuard,archive=[]) {
   const guard=()=>JSON.stringify(state)===expected&&(!extraGuard||extraGuard());
-  await window.MyKeibaRaceStore.write(next,{guard});
+  await window.MyKeibaRaceStore.write(next,{guard,archive});
   if(!guard())throw Error('保存中に別の編集が発生しました。再読み込み前に必要な編集を書き出してください');
   state=next;
   render();
