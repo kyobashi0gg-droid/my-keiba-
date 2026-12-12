@@ -1,11 +1,12 @@
 // Keep PWA caches separate from DB Lab and other apps on the same origin.
-const CACHE = 'my-keiba-lab-v79-latest-paper';
+const CACHE = 'my-keiba-lab-v80-factor-idb';
 const CACHE_PREFIX = 'my-keiba-lab-';
 const CORE_ASSETS = [
   './', './index.html', './styles.css', './integrated-v4.css',
   './lapkun-v5.css', './lapkun-v6.css', './editorial-v8.css',
   './race-storage-v1.js?v=20261211-latest-paper',
-  './race-bootstrap-v1.js?v=20261204',
+  './factor-storage-v1.js?v=20261212',
+  './race-bootstrap-v1.js?v=20261212-factor-idb',
   './app.js?store=20261211-latest-paper',
   './data-model-v16.js?store=20261204',
   './premium-v3.js?v=20261211-latest-paper&store=20261211',
@@ -25,7 +26,7 @@ const CORE_ASSETS = [
   './editorial-import-v14.js?store=20261204',
   './editorial-ui-v14-fix.js?v=20261204-match-report&store=20261204',
   './lapkun-consult-v46.js?v=20261004-1841&store=20261204',
-  './lapkun-roundtrip-v61.js?v=20261202-v76&store=20261204',
+  './lapkun-roundtrip-v61.js?v=20261212-factor-idb&store=20261204',
   './smartrc-sync-core-v1.js?v=20261204-match-report&store=20261204',
   './smartrc-backup-v1.js?v=20261204-idb&store=20261204',
   './smartrc-sync-v1.js?v=20261204-idb&store=20261204',

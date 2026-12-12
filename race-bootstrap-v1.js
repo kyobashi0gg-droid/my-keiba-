@@ -4,6 +4,8 @@
   const status=document.querySelector('#raceBootStatus');
   try{
     await window.MyKeibaRaceStore.init();
+    // A factor migration error must not prevent reading the rest of the workspace.
+    try{await window.MyKeibaFactorStore.preload(window.MyKeibaRaceStore.read().races);}catch(error){console.warn("Factor storage init failed; existing data retained",error); }
     const tags=document.querySelector('#raceAppScripts').content.querySelectorAll('[data-src]');
     const loads=[...tags].map(tag=>new Promise((resolve,reject)=>{
       const script=document.createElement('script');

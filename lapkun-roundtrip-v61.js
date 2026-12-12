@@ -11,21 +11,26 @@
   function currentRace(){const h=document.querySelector('#v4DetailBody [data-v4-expand]')?.dataset.v4Expand;return h?races().find(r=>(r.horses||[]).some(x=>x.id===h)):null;}
   function key(r){return [r.v3DateLabel||r.date||'',r.track,r.raceNo,r.raceName].map(norm).join('|');}
   function load(r){
-    if(r.v76Factors?.version===2)return r.v76Factors;
-    try{const saved=JSON.parse(localStorage.getItem(FACTOR_BACKUP)||'{}');if(saved[key(r)]?.version===2)return saved[key(r)];}catch{}
+    const store=window.MyKeibaFactorStore;
+    const value=store?.peek(r)||r.v76Factors;
+    if(value?.version===2)return value;
+    // Read-only emergency fallback, never write the legacy aggregate.
+    if(!store?.has(r))try{const saved=JSON.parse(localStorage.getItem(FACTOR_BACKUP)||'{}');if(saved[key(r)]?.version===2)return saved[key(r)];}catch{}
     return loadLegacy(r);
   }
   function loadLegacy(r){
     if(r.v61Roundtrip?.version===1)return r.v61Roundtrip;
     try{const saved=JSON.parse(localStorage.getItem(BACKUP)||'{}');const x=saved[key(r)];return x?.version===1?x:null;}catch{return null;}
   }
-  function store(r,value){
+  async function store(r,value){
     if(value.version===2){
-      const old=JSON.parse(localStorage.getItem(FACTOR_BACKUP)||'{}')||{};
-      old[key(r)]=value;
-      localStorage.setItem(FACTOR_BACKUP,JSON.stringify(old));
+      if(!window.MyKeibaFactorStore)throw Error('分析保存機能の更新が必要です。画面を再読み込みしてください');
+      await window.MyKeibaFactorStore.save(r,value);
       r.v76Factors=value;
-      try{if(typeof state!=='undefined')persistRaceState(state);}catch(e){console.warn('Main state save failed; dedicated factor backup saved',e);}
+      // Dedicated storage is authoritative. Mirror in the race workspace
+      // for existing export/archive features, but do not replay stale state.
+      try{if(typeof state!=='undefined'&&state.races.includes(r))await persistRaceState(state);}
+      catch(e){console.warn('Main state mirror failed; factor result saved in IndexedDB',e);}
       return;
     }
     r.v61Roundtrip=value;
@@ -370,7 +375,7 @@
       manual.setAttribute('aria-expanded',String(!manualWrap.hidden));
       if(!manualWrap.hidden)input.focus();
     });
-    function confirmAndSave(text,source){
+    async function confirmAndSave(text,source){
       const value=parse(text,r);
       const main=value.scenarios.find(x=>x.kind==='MAIN');
       const message='次の内容を現在のレースへ保存します。'+
@@ -380,23 +385,30 @@
         (load(r)?'\n同形式の既存結果は更新されます。旧形式と新形式は別保存です。':'')+
         '\n保存してよいですか？';
       if(!window.confirm(message)){status.textContent='保存をキャンセルしました。既存データは変更していません。';return;}
-      store(r,value);
-      draw(panel,r);
-      syncRaceMarks(r);
-      panel.querySelector('.v61-status').textContent='保存完了：'+source+'から本線33・馬別評価'+value.horses.length+'頭'+(value.version===2?'・独立4評価／WIN5最大3頭':'・旧2頭セット'+value.pairs.length+'組')+'を保存しました。';
+      const buttons=[...body.querySelectorAll('.v65-paste,.v61-import')];
+      buttons.forEach(b=>b.disabled=true);
+      status.textContent='保存しています…';
+      try{
+        await store(r,value);
+        if(currentRace()===r&&panel.isConnected){
+          draw(panel,r);
+          syncRaceMarks(r);
+          panel.querySelector('.v61-status').textContent='保存完了：'+source+'から本線33・馬別評価'+value.horses.length+'頭'+(value.version===2?'・独立4評価／WIN5最大3頭':'・旧2頭セット'+value.pairs.length+'組')+'を保存しました。';
+        }
+      }finally{buttons.forEach(b=>b.disabled=false);}
     }
     body.querySelector('.v65-paste').addEventListener('click',async()=>{
       try{
         if(!navigator.clipboard?.readText)throw Error('この端末ではクリップボードの自動読み取りが利用できません。');
         const text=await navigator.clipboard.readText();
         if(!text.trim())throw Error('クリップボードが空です。');
-        confirmAndSave(text,'クリップボード');
+        await confirmAndSave(text,'クリップボード');
       }catch(e){
         status.textContent='取り込めません：'+String(e?.message||e)+'「手動で貼り付け」からも読み込めます。';
       }
     });
-    body.querySelector('.v61-import').addEventListener('click',()=>{
-      try{confirmAndSave(input.value,'貼り付け');}
+    body.querySelector('.v61-import').addEventListener('click',async()=>{
+      try{await confirmAndSave(input.value,'貼り付け');}
       catch(e){status.textContent='取り込めません：'+e.message;}
     });
 
@@ -471,6 +483,16 @@
   function decorate(){
     const r=currentRace(),body=document.querySelector('#v4DetailBody');
     if(!r||!body)return;
+    const fs=window.MyKeibaFactorStore;
+    if(fs&&!fs.has(r)){
+      fs.ensure(r).then(()=>{
+        if(currentRace()!==r)return;
+        syncRaceMarks(r);
+        const panel=body.querySelector('#v61RoundtripPanel');
+        // Do not erase a draft pasted while the record was being read.
+        if(panel?.querySelector('.v61-root')?.open&&!panel.querySelector('.v61-input')?.value)draw(panel,r);
+      }).catch(e=>console.warn('Factor read failed; existing data retained',e));
+    }
     syncRaceMarks(r);
     let panel=body.querySelector('#v61RoundtripPanel');
     if(panel)return;
