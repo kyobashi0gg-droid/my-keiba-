@@ -378,33 +378,36 @@
     return{code:'middle',label:'中間',cls:'group-middle',detail:judge?.detail||''};
   }
 
-  function revivalSignal(avg,analysis,targetLevel,group){
+  function revivalSignal(avg,analysis,targetLevel,group,allRuns){
     if(group?.code!=='direct'||avg==null||!analysis?.core)return null;
     const gap=gapToBand(avg,analysis.core);
     if(gap==null||gap>.3)return null;
 
-    const recent=(analysis?.scope?.runs||[])
-      .map((run,index)=>({run,index,lap:num(run.lap33),finish:finishNo(run.finish),level:raceLevel(run)}))
-      .filter(x=>x.lap!=null&&x.finish!=null)
-      .slice(0,2);
-    if(recent.length<2)return null;
+    // コア算出用の絞り込みと、実際の出走順を分離する。
+    // 取消・除外は出走していないため除く。中止・欠損は実出走として残す。
+    const actual=(allRuns||[]).filter(run=>!/(取消|取り消し|除外|取止|取り止め)/.test(`${run.finish??''} ${run.status??''}`));
+    if(actual.some(run=>!dateTs(run.date)))return null;
+    const recent=[...actual].sort((a,b)=>dateTs(b.date)-dateTs(a.date)).slice(0,2)
+      .map(run=>({run,lap:num(run.lap33),finish:finishNo(run.finish)}));
+    if(recent.length<2||recent.some(x=>x.lap==null||x.finish==null))return null;
+    if(dateTs(recent[0].run.date)<=dateTs(recent[1].run.date))return null;
 
     const outside=recent.every(x=>x.lap<analysis.core.min-.35||x.lap>analysis.core.max+.35);
     const poor=recent.every(x=>x.finish>=4);
     if(!outside||!poor)return null;
 
     const directOlder=evidenceRows(analysis,avg,targetLevel)
-      .some(x=>x.tier===3&&x.finish!=null&&x.finish<=3&&x.delta<=.9&&x.index>=2);
+      .some(x=>x.tier===3&&x.finish!=null&&x.finish<=3&&x.delta<=.9&&dateTs(x.run.date)>0&&dateTs(x.run.date)<dateTs(recent[1].run.date));
     if(!directOlder)return null;
 
-    const recentText=recent.map(x=>`${x.lap>=0?'+':''}${x.lap}(${x.finish}着)`).join(' → ');
+    const recentText=recent.map((x,i)=>`${i===0?'前走':'2走前'} ${x.run.date} ${x.lap>=0?'+':''}${x.lap}(${x.finish}着)`).join(' / ');
     return{
       code:'revival',
       mark:'↺',
       label:'復活適合',
-      detail:`同級直接実績あり / 直近2走はコア外かつ4着以下（${recentText}）/ 今回はコアへ復帰（差${gap}）`
+      detail:`同級直接実績あり / 実際の直近2走はコア外かつ4着以下（${recentText}）/ 今回はコアへ復帰（差${gap}）`
     };
-  }
+}
 
   function abilitySignal(analysis,targetLevel){
     const strong=(analysis?.strong||[]).filter(p=>classTier(p.run,targetLevel)>=2);
@@ -450,7 +453,7 @@
         }
         let group=null,revival=null,ability=null;
         try{group=fitGroupSignal(avg,analysis,targetLevel,judge)}catch(err){console.warn('fitGroupSignal skipped',h.name,err)}
-        try{revival=revivalSignal(avg,analysis,targetLevel,group)}catch(err){console.warn('revivalSignal skipped',h.name,err)}
+        try{revival=revivalSignal(avg,analysis,targetLevel,group,runs)}catch(err){console.warn('revivalSignal skipped',h.name,err)}
         try{ability=abilitySignal(analysis,targetLevel)}catch(err){console.warn('abilitySignal skipped',h.name,err)}
         out.push({no:i+1,name:h.name,missing:false,basis:sel.basis,judge,group,revival,ability,analysis,targetLevel,excluded:excuseExcluded,classExcluded:classScope.excluded.length,classRule:classScope.rule});
       }catch(err){
@@ -491,7 +494,7 @@
   document.head.appendChild(style);
   const legend=document.querySelector('.legend');
   if(legend&&!document.querySelector('#db33AdvancedLegend')){
-    const box=document.createElement('div');box.id='db33AdvancedLegend';box.className='db33-advanced-note';box.innerHTML='<b>5分類：</b> 同級直接 / 下級参考 / 隠れ / 中間 / 逆・ズレ　<br><b>補助タグ：</b> ↺ 復活適合＝同級直接実績があり、直近2走がコア外かつ4着以下、今回平均33がコアへ戻る馬　/　◇ 能力型＝広い33で好走';legend.insertAdjacentElement('afterend',box);
+    const box=document.createElement('div');box.id='db33AdvancedLegend';box.className='db33-advanced-note';box.innerHTML='<b>5分類：</b> 同級直接 / 下級参考 / 隠れ / 中間 / 逆・ズレ　<br><b>補助タグ：</b> ↺ 復活適合＝同級直接実績があり、実際の直近2走がコア外かつ4着以下（欠損時は判定保留）、今回平均33がコアへ戻る馬　/　◇ 能力型＝広い33で好走';legend.insertAdjacentElement('afterend',box);
   }
 
   $('loadDb').onclick=async()=>{try{const hs=await listHorses();$('dbStatus').textContent=`登録DB ${hs.length}頭。出走馬欄に馬名を1行ずつ入力してください。`}catch(e){$('dbStatus').textContent='DBを開けませんでした。MY KEIBA LABと同じブラウザで開いてください。'}};
