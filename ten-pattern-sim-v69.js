@@ -25,8 +25,48 @@
       }catch(error){console.warn('ten-P restore',error);}
     }
     const old=window.MyKeibaPaceSimV42?.paceProfile?.(r);
-    return old?core.analyze(r,old):null;
+    const p=old?core.analyze(r,old):null;if(p)p.ch=chBenchmark(r,p);return p;
   }
+
+  // v76: same-class, exact-distance second-speed benchmark; read-only local DB.
+  let chPack=null,chStatus='読込中',chLoading=false;
+  const chNorm=v=>String(v??'').normalize('NFKC').replace(/[\s　]/g,'');
+  const chClass=v=>{const s=chNorm(v);if(/障|ジャンプ/i.test(s))return null;
+    if(/G3|GIII/i.test(s))return 'G3';if(/G2|GII/i.test(s))return 'G2';if(/G1|GI/i.test(s))return 'G1';
+    if(/OP|オープン|\(L\)/i.test(s))return 'OP/L';return ['3勝','2勝','1勝','未勝利','新馬'].find(c=>s.includes(c))||null;};
+  const chVenue=v=>({東:'東京',新:'新潟',京:'京都',阪:'阪神',中:'中山',小:'小倉',札:'札幌',函:'函館',名:'中京',福:'福島'})[v]||v;
+  function chDay(v){const s=String(v??'').normalize('NFKC');const m=s.match(/(20\d\d)[年/.-](\d{1,2})[月/.-](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');const d=s.match(/^(20\d{6}|\d{6})$/);if(d){const a=d[0].length===6?'20'+d[0]:d[0];return a.slice(0,4)+'-'+a.slice(4,6)+'-'+a.slice(6);}return null;}
+  function chLoad(){if(chLoading)return;chLoading=true;try{
+    const q=indexedDB.open('CHARANIZE_DB_LAB_PRIVATE_V1',1);
+    q.onupgradeneeded=()=>{try{q.transaction.abort();}catch(_){}};
+    q.onerror=()=>{chLoading=false;chStatus='端末DB未取得';schedule(100);};
+    q.onsuccess=()=>{const db=q.result;try{const g=db.transaction('settings','readonly').objectStore('settings').get('private-pack');
+      g.onsuccess=()=>{chPack=g.result?.horses?g.result:null;chStatus=chPack?'取得済':'端末DB未登録';chLoading=false;db.close();schedule(100);};
+      g.onerror=()=>{chLoading=false;chStatus='読込失敗';db.close();schedule(100);};
+    }catch(_){chLoading=false;chStatus='端末DB未登録';db.close();schedule(100);}};
+  }catch(_){chLoading=false;chStatus='DB読込不可';}}
+  const chCache=new Map();
+  function chBenchmark(r,p){
+    const day=chDay(r.date)||chDay(r.raceDate)||chDay(r.v3DateLabel), sf=String(r.v3Course||'')[0], dist=core.distanceOf(r), cls=chClass(r.raceName);
+    if(!chPack||!day||!cls||!['芝','ダ'].includes(sf)||!dist)return {reason:!chPack?chStatus:'開催日・クラス・距離未確定'};
+    const key=[day,sf,dist,cls].join('|');let b=chCache.get(key);
+    if(!b){const vals=[],seen=new Set();for(const [name,h] of Object.entries(chPack.horses)){
+      for(const z of h?.[2]||[]){if(!z[0]||z[0]>=day||z[3]!==sf||Number(z[4])!==dist||!Number.isFinite(z[9]?.[1]))continue;
+        let c=chClass(z[10]);if(!c){const ls=chPack.lapRuns?.byHorse?.[name]||[];const m=ls.filter(x=>x[0]===z[0]&&chVenue(x[1])===chVenue(z[1])&&x[2]===sf&&Number(x[3])===dist);if(m.length===1)c=chClass(m[0][10])||chClass(m[0][7]);}
+        if(!c){const x=chPack.races?.[[z[0],chVenue(z[1]),z[2]].join('|')];c=chClass(Array.isArray(x)?x[0]:x?.name||x?.race_name||x?.class_name);}
+        if(c!==cls)continue;const id=[name,z[0],chVenue(z[1]),z[2],sf,dist].join('|');if(seen.has(id))continue;seen.add(id);vals.push(z[9][1]);
+      }}const n=vals.length,mu=n?vals.reduce((a,x)=>a+x,0)/n:0,sd=n?Math.sqrt(vals.reduce((a,x)=>a+(x-mu)**2,0)/n):0;b={n,mu,sd};chCache.set(key,b);}
+    if(b.n<20||b.sd<.001)return {reason:'同距離先指数標本不足 '+b.n+'走',n:b.n};
+    const candidates=p.horses.filter(x=>x.p===15||x.p===30);
+    const rows=candidates.map(x=>{const h=chPack.horses[x.h.name]||chPack.horses[chNorm(x.h.name)];const rr=(h?.[2]||[]).filter(z=>z[0]&&z[0]<day).slice().sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
+      const v=rr.map((z,i)=>({v:z[9]?.[1],w:5-i,sf:z[3]})).filter(z=>z.sf===sf&&Number.isFinite(z.v));const raw=v.length?v.reduce((a,z)=>a+z.v*z.w,0)/v.reduce((a,z)=>a+z.w,0):null;
+      return {name:x.h.number+' '+x.h.name,score:raw===null?null:50+10*(raw-b.mu)/b.sd,n:v.length};});
+    const ok=rows.filter(x=>Number.isFinite(x.score));if(!p.ready||!rows.length||ok.length/rows.length<.8)return {reason:'テンPまたは候補指数不足 '+ok.length+'/'+rows.length,n:b.n};
+    const mean=ok.reduce((a,x)=>a+x.score,0)/ok.length;
+    return {mean,n:b.n,rows,known:ok.length,total:rows.length,level:mean>=56?'高':mean>50?'やや高':mean>=44?'中':'低'};
+  }
+  function chText(c){return c.mean==null?'算出保留：'+c.reason:'先偏差値平均 '+c.mean.toFixed(1)+'／'+c.known+'/'+c.total+'頭／同距離標本 '+c.n+'走／性能水準 '+c.level+'（暫定境界）';}
+
   function desc(p){
     if(!p.ready) return 'テンP取得率60%未満。初動・33区間とも保留。旧方式は比較用。';
     return '初速・二の足は順位差による仮分類。芝ダ別の枠競合を反映し距離別に33への影響を減衰。砂被り適性・実通過順・中盤の緩みは別途確認。';
@@ -62,8 +102,9 @@
   function card(p){
     const rivals=p.strong.map(x=>(x.h.number||'—')+' '+x.h.name).join(' / ')||'該当なし';
     const alerts=p.horses.filter(x=>x.needsReview).map(x=>(x.h.number||'—')+' '+x.h.name).join(' / ')||'なし';
-    return '<div class="v69-title"><div><small>PACE SIM / TEN PATTERN</small><strong>テンP連動・展開シミュレーション <em>v75 検証版</em></strong></div></div>'+
-      '<div class="v69-cols"><div><small>旧方式の先行圧</small><b>'+esc(p.legacyPressure)+'</b></div><div><small>初動先行圧（枠補正後）</small><b>'+esc(p.adjustedPressure??p.pressure)+'</b></div></div>'+
+    return '<div class="v69-title"><div><small>PACE SIM / TEN PATTERN</small><strong>テンP連動・展開シミュレーション <em>v76 CHARANIZE試験版</em></strong></div></div>'+
+      '<div class="v69-cols"><div><small>旧方式の先行圧</small><b>'+esc(p.legacyPressure)+'</b></div><div><small>旧v75初動先行圧（比較）</small><b>'+esc(p.adjustedPressure??p.pressure)+'</b></div></div>'+
+      '<div class="v69-range"><b>v76 先行性能水準（P15/P30・同級同距離）</b><div>'+esc(chText(p.ch))+'</div><div>競合の強さとは別。固定33補正なし。</div></div>'+
       '<div class="v69-count">テンP確認 '+p.knownCount+'/'+p.total+'頭（'+count(p.coverage)+'） ／ P15：'+p.p15+'頭・P30：'+p.p30+'頭・P50：'+p.p50+'頭・非該当：'+p.none+'頭</div>'+
       '<div class="v69-cols"><div><small>33区間先行圧（独立仮説）</small><b>'+esc(p.intervalPressure)+'</b></div><div><small>33区間開始</small><b>'+esc(p.intervalStartLabel||'未確認')+'</b></div></div>'+
       '<div class="v69-range"><div>旧方式の本線33（比較）：<b>'+esc(range(p.legacyMain))+'</b></div><div>従来テンP参考33（比較）：<b>'+esc(range(p.initialReference33))+'</b></div><div>距離・枠補正33参考帯：<b>'+esc(range(p.reference33))+'</b></div><div>'+esc(p.intervalReason)+'</div></div>'+
@@ -115,7 +156,9 @@
     const changed=p.horses.filter(x=>x.p!==null&&['逃げ候補','先行'].includes(x.legacyPosition)&&x.score<.48)
       .map(x=>(x.h.number||'—')+' '+x.h.name+'（'+(x.p===0?'非該当':'P'+x.p)+'、旧位置'+x.legacyPosition+'）');
     return [
-      '■テンP連動・展開シミュレーション v75（試験版）',
+      '■テンP連動・展開シミュレーション v76（試験版）',
+      '同級同距離・P15/P30先行性能：'+chText(p.ch),
+      '候補別：'+(p.ch.rows||[]).map(x=>x.name+' '+(x.score==null?'—':x.score.toFixed(1))+'（'+x.n+'走）').join('／'),
       'テンP確認：'+p.knownCount+'/'+p.total+'頭、P15 '+p.p15+'頭 / P30 '+p.p30+'頭 / P50 '+p.p50+'頭 / 非該当 '+p.none+'頭 / 未確認 '+(p.total-p.knownCount)+'頭',
       '先行圧比較：旧 '+p.legacyPressure+'／テンP '+p.pressure+'／枠補正 '+p.adjustedPressure+'／競合 '+p.competition.level+' '+p.competition.points+'点／距離反映 '+(p.intervalWeight==null?'保留':count(p.intervalWeight)),
       '33比較：旧本線 '+range(p.legacyMain)+'／従来テンP参考 '+range(p.initialReference33)+'／独立33参考 '+range(p.reference33),
@@ -206,5 +249,6 @@
   css.textContent += '.v70-saved{color:#286646!important;font-size:11px!important;margin:10px 0!important}.v70-recover{border:1px solid #4b9473;border-radius:9px;color:#195a3a;background:#eaf7ef;padding:10px 12px;font-size:12px;font-weight:800;min-height:44px}';
   document.head.appendChild(css);
   window.MyKeibaTenPatternV69={profile,consultSection,decorate};
-  schedule(700);
+  window.addEventListener('focus',()=>{chCache.clear();chLoad();});
+  chLoad();schedule(700);
 })();
