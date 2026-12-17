@@ -4,7 +4,7 @@
   const DB_NAME = 'CHARANIZE_DB_LAB_PRIVATE_V1';
   const STORE = 'settings';
   const KEY = 'private-pack';
-  const MAX_BYTES = 35 * 1024 * 1024;
+  const MAX_BYTES = 100 * 1024 * 1024;
   const gate = document.getElementById('private-gate');
   const status = document.getElementById('gate-status');
   const input = document.getElementById('initial-file-input');
@@ -36,6 +36,7 @@
       tx.objectStore(STORE).put(pack, KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error || new Error('保存容量を確認してください。'));
+      tx.onabort = () => reject(tx.error || new Error('保存が中断されました。既存データは保持されます。'));
     });
   }
   const metrics = ['escape', 'front', 'pursuit', 'leg', 'gear'];
@@ -73,7 +74,7 @@
     return pack;
   }
   async function readFile(file) {
-    if (!file || file.size > MAX_BYTES) throw Error('35MB以下のJSONファイルを選んでください。');
+    if (!file || file.size > MAX_BYTES) throw Error('100MB以下のJSONファイルを選んでください。');
     let data;
     try { data = JSON.parse(await file.text()); }
     catch (_) { throw Error('JSONファイルを読み取れませんでした。'); }
@@ -110,7 +111,7 @@
         ...(activePack.lapRuns?{lapRuns:activePack.lapRuns}:{}),
       });
       const size=new Blob([data],{type:'application/json;charset=utf-8'});
-      if(size.size>MAX_BYTES)throw Error('バックアップが35MBを超えます。転送形式の調整が必要なため出力を中止しました。');
+      if(size.size>MAX_BYTES)throw Error('バックアップが100MBを超えます。転送形式の調整が必要なため出力を中止しました。');
       const link=document.createElement('a');
       const url=URL.createObjectURL(size);
       const stamp=new Date().toISOString().slice(0,10).replace(/-/g,'');
@@ -149,8 +150,12 @@
     try {
       if(el.id==='lap-file-input'){
         if(!window.CHARA_LAP_SYNC)throw Error('実33取り込みモジュールが読み込めませんでした。');
-        const raw=await readFile(file);
+        if(statusEl)statusEl.textContent='馬DB JSON読み込み中（'+(file.size/1048576).toFixed(1)+'MB）…';
+        let raw=await readFile(file);
+        if(statusEl)statusEl.textContent='実33照合データを作成中…';
+        await new Promise(resolve=>setTimeout(resolve,0));
         const imported=window.CHARA_LAP_SYNC.parse(raw,activePack.lapRuns);
+        raw=null;
         const st=imported.stats;
         const approval='MY KEIBA DB LABの実33を取り込みます。\n'+
          '読み取り'+st.imported+'走／保存対象'+st.total+'走・'+st.horseCount+'頭。\n'+
