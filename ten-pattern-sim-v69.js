@@ -88,8 +88,8 @@
     const c=p.ch, raw=r.v3Avg33;
     const base=raw===null||raw===undefined||String(raw).trim()===''?null:Number(raw);
     if(!Number.isFinite(base))return {reason:'新聞平均33未確認'};
-    if(!Number.isFinite(c?.mean))return {reason:'同級先偏差値算出保留'};
-    if(!Number.isFinite(p.intervalWeight))return {reason:'距離・芝ダ未確認'};
+    if(!Number.isFinite(c?.mean))return {base,reason:'同級先偏差値算出保留：'+(c?.reason||'資料不足')};
+    if(!Number.isFinite(p.intervalWeight))return {base,reason:'距離・芝ダ未確認'};
     const coverage=c.known/c.total;
     const reliability=coverage*(c.n<30?.5:c.n<50?.75:1);
     const weight=p.intervalWeight;
@@ -104,7 +104,7 @@
       min:Math.floor((center-half)*10+1e-9)/10,max:Math.ceil((center+half)*10-1e-9)/10,
       reason:'新聞平均33を基準／先偏差値50との差×0.06秒（±0.8秒上限）×距離反映率×指数取得率・標本補正。仮係数・未検証。枠競合・逃げ意思・中盤は別判定。'};
   }
-  function ch33text(v){return Number.isFinite(v?.center)?range(v)+'（中心 '+signed(v.center)+'／新聞平均 '+signed(v.base)+'／補正 '+signed(v.shift)+'秒）':'算出保留：'+(v?.reason||'資料不足');}
+  function ch33text(v){return Number.isFinite(v?.center)?range(v)+'（中心 '+signed(v.center)+'／新聞平均 '+signed(v.base)+'／補正 '+signed(v.shift)+'秒）':'算出保留：'+(v?.reason||'資料不足')+(Number.isFinite(v?.base)?'／新聞平均 '+signed(v.base):'');}
 
   function chText(c){const missing=(c.rows||[]).filter(x=>!Number.isFinite(x.score)).map(x=>x.name);return (c.mean==null?'算出保留：'+c.reason:'先偏差値平均 '+c.mean.toFixed(1)+'／'+c.known+'/'+c.total+'頭／同距離標本 '+c.n+'走／性能水準 '+c.level+'（暫定境界）'+(c.partial?'／参考値（取得率75%以上・3頭以上）':''))+(missing.length?'／指数未取得：'+missing.join('、'):'');}
 
