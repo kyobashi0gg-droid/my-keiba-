@@ -25,7 +25,7 @@
       }catch(error){console.warn('ten-P restore',error);}
     }
     const old=window.MyKeibaPaceSimV42?.paceProfile?.(r);
-    const p=old?core.analyze(r,old):null;if(p)p.ch=chBenchmark(r,p);return p;
+    const p=old?core.analyze(r,old):null;if(p){p.ch=chBenchmark(r,p);p.ch33=ch33(r,p);}return p;
   }
 
   // v76: same-class, exact-distance second-speed benchmark; read-only local DB.
@@ -81,6 +81,31 @@
     const mean=ok.reduce((a,x)=>a+x.score,0)/ok.length;
     return {mean,n:b.n,rows,partial,known:ok.length,total:rows.length,level:mean>=56?'高':mean>50?'やや高':mean>=44?'中':'低'};
   }
+
+  // v77 exploratory reference, not a fitted or validated regression.
+  // Base = newspaper average only; avoid double-counting v75 density/competition.
+  function ch33(r,p){
+    const c=p.ch, raw=r.v3Avg33;
+    const base=raw===null||raw===undefined||String(raw).trim()===''?null:Number(raw);
+    if(!Number.isFinite(base))return {reason:'新聞平均33未確認'};
+    if(!Number.isFinite(c?.mean))return {reason:'同級先偏差値算出保留'};
+    if(!Number.isFinite(p.intervalWeight))return {reason:'距離・芝ダ未確認'};
+    const coverage=c.known/c.total;
+    const reliability=coverage*(c.n<30?.5:c.n<50?.75:1);
+    const weight=p.intervalWeight;
+    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+    // Same-class mean 50 is the neutral reference. 0.06 sec/point, cap +/-0.8 sec.
+    // Distance attenuation is inherited as an unvalidated v75 hypothesis.
+    const shift=clamp((50-c.mean)*.06,-.8,.8)*weight*reliability;
+    const center=base+shift;
+    const half=.5+(1-weight)*.35+(1-reliability)*.4;
+    const round=x=>Math.round(x*10)/10;
+    return {base,center:round(center),shift:round(shift),weight,reliability,
+      min:Math.floor((center-half)*10+1e-9)/10,max:Math.ceil((center+half)*10-1e-9)/10,
+      reason:'新聞平均33を基準／先偏差値50との差×0.06秒（±0.8秒上限）×距離反映率×指数取得率・標本補正。仮係数・未検証。枠競合・逃げ意思・中盤は別判定。'};
+  }
+  function ch33text(v){return Number.isFinite(v?.center)?range(v)+'（中心 '+signed(v.center)+'／新聞平均 '+signed(v.base)+'／補正 '+signed(v.shift)+'秒）':'算出保留：'+(v?.reason||'資料不足');}
+
   function chText(c){const missing=(c.rows||[]).filter(x=>!Number.isFinite(x.score)).map(x=>x.name);return (c.mean==null?'算出保留：'+c.reason:'先偏差値平均 '+c.mean.toFixed(1)+'／'+c.known+'/'+c.total+'頭／同距離標本 '+c.n+'走／性能水準 '+c.level+'（暫定境界）'+(c.partial?'／参考値（取得率75%以上・3頭以上）':''))+(missing.length?'／指数未取得：'+missing.join('、'):'');}
 
   function desc(p){
@@ -118,13 +143,18 @@
   function card(p){
     const rivals=p.strong.map(x=>(x.h.number||'—')+' '+x.h.name).join(' / ')||'該当なし';
     const alerts=p.horses.filter(x=>x.needsReview).map(x=>(x.h.number||'—')+' '+x.h.name).join(' / ')||'なし';
-    return '<div class="v69-title"><div><small>PACE SIM / TEN PATTERN</small><strong>テンP連動・展開シミュレーション <em>v76 CHARANIZE試験版</em></strong></div></div>'+
+    return '<div class="v69-title"><div><small>PACE SIM / TEN PATTERN</small><strong>テンP連動・展開シミュレーション <em>v77 CHARANIZE連動試験版</em></strong></div></div>'+
       '<div class="v69-cols"><div><small>旧方式の先行圧</small><b>'+esc(p.legacyPressure)+'</b></div><div><small>旧v75初動先行圧（比較）</small><b>'+esc(p.adjustedPressure??p.pressure)+'</b></div></div>'+
       '<div class="v76-benchmark"><div class="v76-heading">v76 先行性能水準（P15/P30・同級同距離）</div>'+
       '<div class="v76-metrics"><div><small>性能水準'+(p.ch.partial?'（参考）':'')+'</small><strong>'+esc(p.ch.mean==null?'保留':p.ch.level)+'</strong></div><div><small>先偏差値平均</small><strong>'+esc(p.ch.mean==null?'—':p.ch.mean.toFixed(1))+'</strong></div></div>'+
       '<div class="v76-detail">'+esc(p.ch.mean==null?p.ch.reason:p.ch.known+'/'+p.ch.total+'頭 ／ 同距離標本 '+p.ch.n+'走'+(p.ch.partial?' ／ 取得率75%以上・3頭以上の参考値':''))+'</div>'+
       ((p.ch.rows||[]).some(x=>!Number.isFinite(x.score))?'<div class="v76-detail">指数未取得：'+esc(p.ch.rows.filter(x=>!Number.isFinite(x.score)).map(x=>x.name).join('、'))+'</div>':'')+
-      '<div class="v76-detail">暫定境界。競合の強さとは別。固定33補正なし。</div></div>'+
+      '<div class="v76-detail">暫定境界。競合の強さとは別。</div></div>'+
+      '<div class="v76-benchmark"><div class="v76-heading">v77 CHARANIZE連動・参考33（試験）</div>'+
+      '<div class="v76-metrics"><div><small>新聞平均33</small><strong>'+esc(Number.isFinite(p.ch33.base)?signed(p.ch33.base):'—')+'</strong></div><div><small>補正量（秒）</small><strong>'+esc(Number.isFinite(p.ch33.shift)?signed(p.ch33.shift):'—')+'</strong></div></div>'+
+      '<div class="v76-metrics" style="grid-template-columns:1fr"><div><small>v77参考33レンジ</small><strong>'+esc(Number.isFinite(p.ch33.center)?range(p.ch33):'算出保留')+'</strong></div></div>'+
+      '<div class="v76-detail">'+esc(Number.isFinite(p.ch33.center)?'中心 '+signed(p.ch33.center)+' ／ 距離反映 '+count(p.ch33.weight)+' ／ 資料補正 '+count(p.ch33.reliability):p.ch33.reason)+'</div>'+
+      '<div class="v76-detail">'+esc(Number.isFinite(p.ch33.center)?p.ch33.reason:'v75は比較用として維持。')+'</div></div>'+
       '<div class="v69-count">テンP確認 '+p.knownCount+'/'+p.total+'頭（'+count(p.coverage)+'） ／ P15：'+p.p15+'頭・P30：'+p.p30+'頭・P50：'+p.p50+'頭・非該当：'+p.none+'頭</div>'+
       '<div class="v69-cols"><div><small>33区間先行圧（独立仮説）</small><b>'+esc(p.intervalPressure)+'</b></div><div><small>33区間開始</small><b>'+esc(p.intervalStartLabel||'未確認')+'</b></div></div>'+
       '<div class="v69-range"><div>旧方式の本線33（比較）：<b>'+esc(range(p.legacyMain))+'</b></div><div>従来テンP参考33（比較）：<b>'+esc(range(p.initialReference33))+'</b></div><div>距離・枠補正33参考帯：<b>'+esc(range(p.reference33))+'</b></div><div>'+esc(p.intervalReason)+'</div></div>'+
@@ -176,8 +206,10 @@
     const changed=p.horses.filter(x=>x.p!==null&&['逃げ候補','先行'].includes(x.legacyPosition)&&x.score<.48)
       .map(x=>(x.h.number||'—')+' '+x.h.name+'（'+(x.p===0?'非該当':'P'+x.p)+'、旧位置'+x.legacyPosition+'）');
     return [
-      '■テンP連動・展開シミュレーション v76（試験版）',
+      '■テンP連動・展開シミュレーション v77（試験版）',
       '同級同距離・P15/P30先行性能：'+chText(p.ch),
+      'v77 CHARANIZE参考33：'+ch33text(p.ch33),
+      'v77根拠：'+p.ch33.reason,
       '候補別：'+(p.ch.rows||[]).map(x=>x.name+' '+(x.score==null?'—':x.score.toFixed(1))+'（'+x.n+'走）').join('／'),
       'テンP確認：'+p.knownCount+'/'+p.total+'頭、P15 '+p.p15+'頭 / P30 '+p.p30+'頭 / P50 '+p.p50+'頭 / 非該当 '+p.none+'頭 / 未確認 '+(p.total-p.knownCount)+'頭',
       '先行圧比較：旧 '+p.legacyPressure+'／テンP '+p.pressure+'／枠補正 '+p.adjustedPressure+'／競合 '+p.competition.level+' '+p.competition.points+'点／距離反映 '+(p.intervalWeight==null?'保留':count(p.intervalWeight)),
