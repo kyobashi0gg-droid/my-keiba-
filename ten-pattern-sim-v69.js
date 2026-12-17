@@ -77,11 +77,11 @@
     const rows=candidates.map(x=>{const h=chPack.horses[x.h.name]||chPack.horses[chNorm(x.h.name)];const rr=(h?.[2]||[]).filter(z=>z[0]&&z[0]<day).slice().sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
       const v=rr.map((z,i)=>({v:z[9]?.[1],w:5-i,sf:z[3]})).filter(z=>z.sf===sf&&Number.isFinite(z.v));const raw=v.length?v.reduce((a,z)=>a+z.v*z.w,0)/v.reduce((a,z)=>a+z.w,0):null;
       return {name:x.h.number+' '+x.h.name,score:raw===null?null:50+10*(raw-b.mu)/b.sd,n:v.length};});
-    const ok=rows.filter(x=>Number.isFinite(x.score));if(!p.ready||!rows.length||ok.length/rows.length<.8)return {reason:'テンPまたは候補指数不足 '+ok.length+'/'+rows.length,n:b.n};
+    const ok=rows.filter(x=>Number.isFinite(x.score));const coverage=rows.length?ok.length/rows.length:0;const partial=coverage<.8&&coverage>=.75&&ok.length>=3;if(!p.ready||!rows.length||(coverage<.8&&!partial))return {reason:'テンPまたは候補指数不足 '+ok.length+'/'+rows.length,n:b.n,rows};
     const mean=ok.reduce((a,x)=>a+x.score,0)/ok.length;
-    return {mean,n:b.n,rows,known:ok.length,total:rows.length,level:mean>=56?'高':mean>50?'やや高':mean>=44?'中':'低'};
+    return {mean,n:b.n,rows,partial,known:ok.length,total:rows.length,level:mean>=56?'高':mean>50?'やや高':mean>=44?'中':'低'};
   }
-  function chText(c){return c.mean==null?'算出保留：'+c.reason:'先偏差値平均 '+c.mean.toFixed(1)+'／'+c.known+'/'+c.total+'頭／同距離標本 '+c.n+'走／性能水準 '+c.level+'（暫定境界）';}
+  function chText(c){const missing=(c.rows||[]).filter(x=>!Number.isFinite(x.score)).map(x=>x.name);return (c.mean==null?'算出保留：'+c.reason:'先偏差値平均 '+c.mean.toFixed(1)+'／'+c.known+'/'+c.total+'頭／同距離標本 '+c.n+'走／性能水準 '+c.level+'（暫定境界）'+(c.partial?'／参考値（取得率75%以上・3頭以上）':''))+(missing.length?'／指数未取得：'+missing.join('、'):'');}
 
   function desc(p){
     if(!p.ready) return 'テンP取得率60%未満。初動・33区間とも保留。旧方式は比較用。';
