@@ -47,8 +47,24 @@
   }catch(_){chLoading=false;chStatus='DB読込不可';}}
   const chCache=new Map();
   function chBenchmark(r,p){
-    const day=chDay(r.date)||chDay(r.raceDate)||chDay(r.v3DateLabel), sf=String(r.v3Course||'')[0], dist=core.distanceOf(r), cls=chClass(r.raceName);
-    if(!chPack||!day||!cls||!['芝','ダ'].includes(sf)||!dist)return {reason:!chPack?chStatus:'開催日・クラス・距離未確定'};
+    const sf=String(r.v3Course||'').normalize('NFKC').trim()[0], dist=core.distanceOf(r);
+    let day=chDay(r.date)||chDay(r.raceDate)||chDay(r.v3DateLabel), cls=chClass(r.raceName);
+    const md=String(r.v3DateLabel||'').normalize('NFKC').match(/^(\d{1,2})\/(\d{1,2})/);
+    const no=v=>Number(String(v??'').normalize('NFKC').replace(/R$/i,''));
+    const cards=Object.entries(chPack?.races||{}).filter(([k,c])=>{
+      const [d,t,n]=k.split('|');
+      if(chVenue(t)!==chVenue(r.track)||no(n)!==no(r.raceNo))return false;
+      if(day?d!==day:!md||d.slice(5)!==md[1].padStart(2,'0')+'-'+md[2].padStart(2,'0'))return false;
+      if(!Array.isArray(c)||c[1]!==sf||Number(c[2])!==dist)return false;
+      const names=new Set((r.horses||[]).map(h=>chNorm(h.name)));
+      const runners=Array.isArray(c[3])?c[3]:[];
+      const matched=runners.filter(x=>Array.isArray(x)&&names.has(chNorm(x[1]))).length;
+      return day||matched>=Math.max(2,Math.ceil(names.size*.8));
+    });
+    if(cards.length===1){day=day||cards[0][0].split('|')[0];cls=cls||chClass(cards[0][1][0]);}
+    // A named stakes race may omit class in the main newspaper title.
+    if(day&&!cls&&cards.length===1)cls=chClass(cards[0][1][0]);
+    if(!chPack||!day||!cls||!['芝','ダ'].includes(sf)||!dist)return {reason:!chPack?chStatus:[!day?'開催日':null,!cls?'クラス':null,!['芝','ダ'].includes(sf)||!dist?'距離・芝ダ':null].filter(Boolean).join('・')+'未確定（照合カード '+cards.length+'件）'};
     const key=[day,sf,dist,cls].join('|');let b=chCache.get(key);
     if(!b){const vals=[],seen=new Set();for(const [name,h] of Object.entries(chPack.horses)){
       for(const z of h?.[2]||[]){if(!z[0]||z[0]>=day||z[3]!==sf||Number(z[4])!==dist||!Number.isFinite(z[9]?.[1]))continue;
