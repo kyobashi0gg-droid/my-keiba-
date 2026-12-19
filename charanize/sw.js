@@ -1,4 +1,4 @@
-const CACHE='charanize-lab-v36-tanzana-class';
+const CACHE='charanize-lab-v37-mixed-reference';
 const ASSETS=['./index.html','./storage-v1.js?v=20261204-idb','./db-cohort-bridge-v1.js?v=20261219-tanzana','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
