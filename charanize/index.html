@@ -244,7 +244,7 @@
  <div class="heading"><div><div class="kicker">LAP-KUN · v2.0</div><h2>ラップ君に相談（コンパクト）</h2></div></div>
  <p class="note">全馬の同級標本・出走馬内・馬自身の指数構成比と原指数を1回でコピー。過去走の詳細は週次DB LAB JSONを参照します。</p>
  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="smallbtn" id="compactCharaCopy" style="flex:1;min-height:44px">今のChatで続ける（コピー）</button><button type="button" class="smallbtn" id="compactCharaShare" style="flex:1;min-height:44px">新しいChatに共有</button></div>
- <p id="compactCharaStatus" class="note" role="status" aria-live="polite">過去5走加重平均・同じ芝ダで出力します。</p>
+ <p id="compactCharaStatus" class="note" role="status" aria-live="polite">過去5走加重平均・同じ芝ダで出力します。芝ダ混合参考TOP5も自動追加。</p>
  <details id="compactCharaPreview" hidden><summary>相談文の全文を確認する</summary><textarea id="compactCharaText" readonly rows="8" style="width:100%;box-sizing:border-box;font:inherit"></textarea></details>
 </section>
 <section class="panel" id="charaDashboard" aria-label="CHARANIZEキャラ偏差値メイン画面">
@@ -1350,6 +1350,27 @@ function compactCharaText(){
   const own=pack(dual.map(x=>f(x.ownSc.score)+'('+x.ownSc.sourceN+')'+(x.ownBroad?'*':'')));
   out.push([st.h.number,st.h.name,raw,cls,field,own,(()=>{const groups=new Map();dual.forEach((x,i)=>{const b=basis(x);if(!groups.has(b))groups.set(b,[]);groups.get(b).push(['逃','先','追','脚','ギ'][i]);});return groups.size===1?basis(dual[0]):[...groups].map(([b,ks])=>ks.join('')+':'+b).join('／');})(),all.filter(z=>charDualBand(getDist(z))===charDualBand(dist)).length+'/'+all.length].map(clean).join('|'));
  }
+ out.push('■芝ダ混合参考TOP5（潜在能力チェック）','全出走馬・新聞過去5走・新しい順5〜1の加重平均。原指数のみ、コース換算なし。主評価・偏差値・構成比・v76/v77に反映しない。追は負荷。');
+ const mixed=r.horses.map(h=>{
+  const runs=h.runs.filter(z=>['芝','ダ'].includes(whereSurface(z))&&z.seq>=1&&z.seq<=5);
+  const same=runs.filter(z=>sameSurface(r,z)),other=runs.filter(z=>!sameSurface(r,z));
+  const vals={};
+  for(const [k] of labs){
+   const valid=runs.filter(z=>Number.isFinite(z.indices?.[k]?.value));
+   const den=valid.reduce((a,z)=>a+6-z.seq,0);
+   vals[k]={v:den?valid.reduce((a,z)=>a+(6-z.seq)*z.indices[k].value,0)/den:null,n:valid.length};
+  }
+  return {h,same,other,vals,top:[]};
+ });
+ for(const [k,label] of labs){
+  const ranked=mixed.filter(q=>Number.isFinite(q.vals[k].v)).sort((a,b)=>b.vals[k].v-a.vals[k].v).slice(0,5);
+  out.push(label+'TOP5：'+(ranked.map((q,i)=>{q.top.push(label+(i+1)+'位');return clean(q.h.number+' '+q.h.name)+' '+f(q.vals[k].v)+'('+q.vals[k].n+'走)';}).join('／')||'なし'));
+ }
+ out.push('■異条件注目馬（直近5走内に異馬場あり、同馬場2走以下または混合TOP5入り）');
+ const alerts=mixed.filter(q=>q.other.length&&(q.same.length<=2||q.top.length));
+ for(const q of alerts)out.push([q.h.number,q.h.name,'同馬場'+q.same.length+'走・異馬場'+q.other.length+'走',q.same.length===0?'同馬場履歴なし（初出走とは断定しない）':q.same.length<=2?'同馬場標本不足':'異馬場参考',q.top.join('/')||'TOP5外',labs.map(([k])=>f(q.vals[k].v)+'('+q.vals[k].n+')').join('/')].map(clean).join('|'));
+ if(!alerts.length)out.push('該当なし');
+ out.push('異条件指数は適性の証明ではない。コース特性・血統・実通過順・クラス・調教と照合。');
  out.push('v2.0の独立4評価でMY KEIBA LABと統合。対象レース結果は参照しない。');
  return out.join('\n');
 }
