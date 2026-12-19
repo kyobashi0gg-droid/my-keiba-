@@ -1,5 +1,5 @@
 // Keep PWA caches separate from DB Lab and other apps on the same origin.
-const CACHE = 'my-keiba-lab-v84-chara33-center';
+const CACHE = 'my-keiba-lab-v85-tanzana-class';
 const CACHE_PREFIX = 'my-keiba-lab-';
 const CORE_ASSETS = [
   './', './index.html', './styles.css', './integrated-v4.css',
@@ -32,7 +32,7 @@ const CORE_ASSETS = [
   './smartrc-sync-v1.js?v=20261204-idb&store=20261204',
   './ten-pattern-core-v69.js?v=20261201-v75&store=20261204',
   './ten-pattern-persist-v70.js?v=20261204-idb&store=20261204',
-  './ten-pattern-sim-v69.js?v=20261217-v77-center&store=20261204',
+  './ten-pattern-sim-v69.js?v=20261219-v77-tanzana&store=20261204',
   './race-review-v71.js?v=20261121-prefinal&store=20261204',
   './device-transfer-v1.js?v=20261118-metaempty6&store=20261204',
   './race-reviews/2026-11-21.json',
