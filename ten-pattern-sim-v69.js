@@ -33,8 +33,8 @@
   const chNorm=v=>String(v??'').normalize('NFKC').replace(/[\s　]/g,'');
   const chClass=v=>{const s=chNorm(v);if(/障|ジャンプ/i.test(s))return null;
     if(/G3|GIII/i.test(s))return 'G3';if(/G2|GII/i.test(s))return 'G2';if(/G1|GI/i.test(s))return 'G1';
-    if(/^コールドム(?:ーン)?(?:S|ステークス)?H?$/.test(s))return 'OP/L';
-    if(/^タンザナ(?:イト)?(?:S|ステークス)?H?$/.test(s))return 'OP/L';
+    if(/^コールド(?:ム(?:ーン)?)?(?:S|ステークス)?H?$/.test(s))return 'OP/L';
+    if(/^(?:タンザナ(?:イト)?|コールド(?:ム(?:ーン)?)?)(?:S|ステークス)?H?$/.test(s))return 'OP/L';
     if(/OP|オープン|\(L\)/i.test(s))return 'OP/L';return ['3勝','2勝','1勝','未勝利','新馬'].find(c=>s.includes(c))||null;};
   const chVenue=v=>({東:'東京',新:'新潟',京:'京都',阪:'阪神',中:'中山',小:'小倉',札:'札幌',函:'函館',名:'中京',福:'福島'})[v]||v;
   function chDay(v){const s=String(v??'').normalize('NFKC');const m=s.match(/(20\d\d)[年/.-](\d{1,2})[月/.-](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');const d=s.match(/^(20\d{6}|\d{6})$/);if(d){const a=d[0].length===6?'20'+d[0]:d[0];return a.slice(0,4)+'-'+a.slice(4,6)+'-'+a.slice(6);}return null;}
