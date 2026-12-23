@@ -219,10 +219,16 @@
 .charaDualDev p{color:#647d70;line-height:1.65;font-size:11px;margin:10px 0 0}
 </style>
 </head>
-<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v33</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
+<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v39</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
 <main class="wrap"><section class="panel" style="margin-top:12px;border-color:#8db8b1;background:#f2faf7"><b>CHARANIZE LAB（個人用・データ非公開）</b><p class="note">CHARANIZEの「指数新聞」PDF、または当サイトの解析済みJSONを読み込むと、公式指数水準と同クラス比較を表示します。読み込みデータはGitHub側には送信せず、お使いのブラウザ内に保存します。</p></section>
-<section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" disabled accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn" disabled>解析データを保存</button></div><span id="status" aria-live="polite">端末の保存データを確認中…</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。データは端末内に保存されます。別端末への移行やブラウザのデータ消去に備える場合は、解析JSONを書き出してください。</p></section>
-<section class="panel raceSelectPanel" id="raceSelectPanel">
+<section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" disabled accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn" disabled>解析データを保存（正式分）</button></div><span id="status" aria-live="polite">端末の保存データを確認中…</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。データは端末内に保存されます。別端末への移行やブラウザのデータ消去に備える場合は、解析JSONを書き出してください。</p></section>
+<section class="panel" style="border-color:#d5b66f;background:#fffbf1">
+ <b>指数新聞が届く前のDB予習</b>
+ <p class="note">先にMY KEIBA LABで対象日の出馬表を取り込み、同じ端末・ブラウザのCHARANIZE DB LABに登録済みの指数を参照します。最新新聞とは別の予習版です。</p>
+ <div class="row" style="margin-top:9px"><label>開催日 <input type="date" id="dbPreviewDate" style="padding:8px;border:1px solid #c4c9c9;border-radius:6px"></label><button type="button" class="btn" id="dbPreviewBtn" disabled>DBから予習データを作成</button></div>
+ <p id="dbPreviewStatus" class="note" aria-live="polite"></p>
+ </section>
+ <section class="panel raceSelectPanel" id="raceSelectPanel">
 <div class="raceNavigator" id="raceNavigator" aria-label="レースを選択">
   <div class="raceNavigatorTop"><strong>レース選択</strong><span id="pickedRace" aria-live="polite"></span></div>
   <div class="raceStep"><div class="raceStepTitle"><span class="raceStepNumber">1</span><strong>日付</strong></div><div class="racePills" id="dayButtons" role="group" aria-label="開催日"></div></div>
@@ -230,7 +236,7 @@
   <div class="raceStep"><div class="raceStepTitle"><span class="raceStepNumber">3</span><strong>レース</strong></div><div class="raceGrid" id="raceButtons" role="group" aria-label="レース番号"></div></div>
 </div>
 <select id="raceSel" hidden aria-hidden="true" tabindex="-1"></select>
-<div class="controls"><div class="control"><label for="surfaceSel">参照する過去走</label><select id="surfaceSel"><option value="course">今回と同じ芝・ダ</option><option value="all">芝・ダ両方（参考）</option></select></div><div class="control"><label for="spanSel">指数の集計方法</label><select id="spanSel"><option value="profile5" selected>過去5走の加重平均（基本）</option><option value="last">直近の該当走</option><option value="max">過去5走の各指数最高</option><option value="3">過去3走の最高</option></select></div><div class="control"><label for="horseSearch">馬名で絞る</label><input type="search" id="horseSearch" placeholder="馬名を入力"/></div></div><div class="row" style="margin-top:11px"><label class="switch"><input id="hideMissing" type="checkbox"/> 記録なしの馬を非表示</label><span class="note" id="raceMeta"></span></div></section>
+<div class="controls"><div class="control"><label for="surfaceSel">参照する過去走</label><select id="surfaceSel"><option value="course">今回と同じ芝・ダ</option><option value="all">芝・ダ両方（参考）</option></select></div><div class="control"><label for="spanSel">指数の集計方法</label><select id="spanSel"><option value="profile5" selected>過去5走の加重平均（基本）</option><option value="last">直近の該当走</option><option value="max">過去5走の各指数最高</option><option value="3">過去3走の最高</option></select></div><div class="control"><label for="horseSearch">馬名で絞る</label><input type="search" id="horseSearch" placeholder="馬名を入力"/></div></div><div class="row" style="margin-top:11px"><label class="switch"><input id="hideMissing" type="checkbox"/> 記録なしの馬を非表示</label><span class="note" id="raceMeta"></span></div><div id="dbPreviewInfo" class="note" hidden style="margin:10px 0;color:#8a5a17;white-space:pre-wrap"></div></section>
 <section><div class="stats" id="stats"></div></section>
 <section id="rankOverview" class="rankOverview" aria-label="各指数TOP5"><div class="heading"><div><div class="kicker">RACE INDEX</div><h2>各指数の上位馬</h2></div><div class="note" id="rankBasis">過去5走の加重平均で順位付け（各指数を別々に集計）</div></div><div id="ranks" class="rankgrid"></div></section>
 
@@ -324,18 +330,21 @@
 </section>
 <footer>参照元：ユーザーのCHARANIZE指数新聞。指数の定義はCHARANIZE公式の説明書に準拠し、独自キャラ分類・仮補正は非公式です。競走馬の過去走に表示された生指数を抽出した補助ツールであり、CHARANIZE公式のAI予想・印・評価を再現するものではありません。予想用の確率や勝率は計算しません。読み取りに不明点のある項目は「—」と表示します。自分で条件とレース内容を確かめながらご使用ください。</footer>
 </main>
-<script src="./storage-v1.js?v=20261204-idb"></script>
+<script src="./storage-v1.js?v=20261224-preview"></script>
+<script src="./db-preview-v1.js?v=1"></script>
 <script>
 'use strict';
 const $=(s)=>document.querySelector(s);const escapeHtml=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEYS=[['nige','逃'],['sen','先'],['tsui','追'],['ashi','脚'],['gear','ギ']];
-const state={races:[], raceId:null, surface:'course', span:'profile5',sort:'nige',filter:'',selected:new Set(),activeHorse:null,hideMissing:false, typeBorder:70, scatterX:'sen',scatterY:'ashi',scatterScope:'race',benchEnabled:false,pointsPerSec:null,bench:[]};
+const state={races:[], formalRaces:[], previews:[], raceId:null, surface:'course', span:'profile5',sort:'nige',filter:'',selected:new Set(),activeHorse:null,hideMissing:false, typeBorder:70, scatterX:'sen',scatterY:'ashi',scatterScope:'race',benchEnabled:false,pointsPerSec:null,bench:[]};
 let charanizeReady=false, charanizeBusy=false;
 function storageControls(){
- for(const id of ['fileInput','benchFile','benchClear','jsonBtn'])$('#'+id).disabled=!charanizeReady||charanizeBusy;
+ for(const id of ['fileInput','benchFile','benchClear','jsonBtn','dbPreviewBtn','dbPreviewDate'])$('#'+id).disabled=!charanizeReady||charanizeBusy;
 }
 function displaySaved(snapshot, focus=null){
- state.races=snapshot.races;
+ state.formalRaces=snapshot.races.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||(charaVenueOrder.indexOf(a.venue)-charaVenueOrder.indexOf(b.venue))||Number(a.raceNo)-Number(b.raceNo));
+ state.previews=snapshot.previews||[];
+ state.races=CharaDBPreview.visible(state.formalRaces,state.previews);
  state.bench=snapshot.bench.filter(x=>x?.venue&&Number.isFinite(Number(x.time)));
  if(focus)state.raceId=focus.id;
  state.selected.clear();state.activeHorse=null;setupRaces();render();
@@ -346,19 +355,43 @@ async function restoreCharanize(){
   const saved=await window.CharanizeStorage.init();
   displaySaved(saved);
   charanizeReady=true;
-  setStatus(saved.races.length?'端末の保存データを復元しました：'+saved.races.length+'レース':'CHARANIZE指数新聞PDF／解析済みJSONを選んでください');
+  setStatus(saved.races.length||state.previews.length?'端末の保存データを復元しました：正式 '+saved.races.length+'レース・表示中の予習 '+state.races.filter(r=>r.source==='db-preview').length+'レース':'CHARANIZE指数新聞PDF／解析済みJSONを選んでください');
  }catch(err){
   setStatus('端末の保存データを復元できません。元のデータは変更していません。'+(err?.message||''));
  }
  storageControls();
 }
+// Preview snapshots are separated from the formal newspaper backup.
+const todayJST=new Date(Date.now()+9*3600000);
+if(todayJST.getUTCDay()!==0&&todayJST.getUTCDay()!==6)todayJST.setUTCDate(todayJST.getUTCDate()+6-todayJST.getUTCDay());
+$('#dbPreviewDate').value=todayJST.toISOString().slice(0,10);
+$('#dbPreviewBtn').onclick=async()=>{
+ if(!charanizeReady||charanizeBusy)return;
+ charanizeBusy=true;storageControls();
+ const status=$('#dbPreviewStatus'),target=$('#dbPreviewDate').value;
+ status.textContent='端末内の出馬表・指数DBを照合中…';
+ try{
+  const result=await CharaDBPreview.load(target);
+  if(!result.races.length)throw Error('対象日の平地出馬表がありません。MY KEIBA LABの対象日を確認してください。'+(result.skipped.length?' '+result.skipped.join('／'):''));
+  const formal=new Set(state.formalRaces.map(CharaDBPreview.dateKey));
+  const next=result.races.filter(r=>!formal.has(CharaDBPreview.dateKey(r)));
+  const previews=state.previews.filter(r=>r.date!==target).concat(next);
+  if(JSON.stringify(previews)!==JSON.stringify(state.previews)){
+   const saved=await CharanizeStorage.write({previews});
+   displaySaved(saved,next[0]||state.formalRaces.find(r=>r.date===target));
+  }else{const existing=next[0]||state.formalRaces.find(r=>r.date===target);if(existing){state.raceId=existing.id;state.selected.clear();state.activeHorse=null;render();}}
+  const hs=next.flatMap(r=>r.horses),withIndex=hs.filter(h=>h.previewInfo.latestIndex).length;
+  status.textContent='予習 '+next.length+'レース・'+hs.length+'頭（指数あり '+withIndex+'頭／未確認 '+(hs.length-withIndex)+'頭）。正式版 '+(result.races.length-next.length)+'レース保持。'+(result.skipped.length?' 除外：'+result.skipped.join('／'):'');
+ }catch(err){status.textContent='予習データを作成できません：'+err.message;}
+ finally{charanizeBusy=false;storageControls();}
+};
 const num=x=>x===null||x===undefined?null:Number(x);const fmt=x=>x===null||x===undefined||!isFinite(x)?'—':Number(x).toFixed(1);
-const ind=(x)=>x&&x.value!=null?'<span class="idx"><span class="letter '+(x.rank||'G')+'">'+escapeHtml(x.rank||'?')+'</span><b>'+fmt(x.value)+'</b></span>':'<span class="missing">—</span>';
+const ind=(x)=>x&&x.value!=null?'<span class="idx"><span class="letter '+(x.rank||'')+'">'+escapeHtml(x.rank||'?')+'</span><b>'+fmt(x.value)+'</b></span>':'<span class="missing">—</span>';
 const sameSurface=(r,run)=>!r.condition||r.condition.startsWith('障')||(run.surfaceDistance||'').startsWith(r.condition[0]);
 const eligible=(r,h)=>h.runs.filter(run=>state.surface==='all'||sameSurface(r,run)).filter(run=>state.span!=='3'||run.seq<=3);
 const venueFull={東:'東京',中:'中山',京:'京都',阪:'阪神',名:'中京',新:'新潟',小:'小倉',福:'福島',札:'札幌',函:'函館'};
 function courseKey(venue,surface,distance){return [venue,surface,String(distance)].join('|')}
-function parseRunCourse(z){let short=(z.where||'').charAt(0);let vd=venueFull[short];let m=(z.surfaceDistance||'').match(/^(芝|ダ|障)(\d+)$/);if(!m||!vd)return null;return {venue:vd,surface:m[1],distance:Number(m[2])*100}}
+function parseRunCourse(z){let short=(z.where||'').charAt(0);let vd=venueFull[short];let m=(z.surfaceDistance||'').match(/^(芝|ダ|障)(\d+(?:\.\d+)?)$/);if(!m||!vd)return null;return {venue:vd,surface:m[1],distance:z.distance||Number(m[2])*100}}
 function parseTargetCourse(r){let m=(r.condition||'').match(/^(芝|ダ|障)(\d+)/);return m?{venue:r.venue,surface:m[1],distance:Number(m[2])}:null}
 function baseline(course){return course&&state.bench.find(b=>b.venue===course.venue&&b.surface===course.surface&&b.distance===course.distance)}
 function calculateAdjustment(r,z,k){if(!['nige','sen'].includes(k)||!state.benchEnabled||state.pointsPerSec===null||!Number.isFinite(state.pointsPerSec)||state.pointsPerSec<=0)return {value:z.indices[k].value,adjusted:false};let src=parseRunCourse(z),target=parseTargetCourse(r);if(!src||!target||src.surface!==target.surface||src.distance!==target.distance)return null;let bs=baseline(src),bt=baseline(target);if(!bs||!bt)return null;return {value:z.indices[k].value+(bs.time-bt.time)*state.pointsPerSec,adjusted:true,seconds:bs.time-bt.time,source:src}}
@@ -424,8 +457,8 @@ function updateRacePicker(){
  const venues=charaOrderedVenues(state.races.filter(r=>r.date===d));
  $('#venueButtons').innerHTML=venues.map(x=>`<button type="button" class="racePickButton" data-pick-venue="${escapeHtml(x)}" aria-pressed="${x===v}">${escapeHtml(x)}</button>`).join('');
  const races=state.races.filter(r=>r.date===d&&r.venue===v).sort((a,b)=>Number(a.raceNo)-Number(b.raceNo));
- $('#raceButtons').innerHTML=races.map(x=>`<button type="button" class="racePickButton" data-pick-race="${escapeHtml(x.id)}" aria-pressed="${x.id===current?.id}" aria-label="${escapeHtml(x.raceNo+'R '+(x.name||'')+' '+(x.condition||''))}"><b>${escapeHtml(x.raceNo)}R</b><small>${escapeHtml(x.name||'')}</small><small class="raceCourseLabel">${escapeHtml(charaRaceCourseLabel(x))}</small></button>`).join('');
- $('#pickedRace').textContent=current?`${charaDateLabel(current.date)} ${current.venue}${current.raceNo}R｜${current.name||current.condition||''}`:'レース未選択';
+ $('#raceButtons').innerHTML=races.map(x=>`<button type="button" class="racePickButton" data-pick-race="${escapeHtml(x.id)}" aria-pressed="${x.id===current?.id}" aria-label="${escapeHtml(x.raceNo+'R '+(x.name||'')+' '+(x.condition||''))}"><b>${escapeHtml(x.raceNo)}R</b><small>${escapeHtml((x.source==='db-preview'?'【DB予習】':'')+(x.name||''))}</small><small class="raceCourseLabel">${escapeHtml(charaRaceCourseLabel(x))}</small></button>`).join('');
+ $('#pickedRace').textContent=current?`${charaDateLabel(current.date)} ${current.venue}${current.raceNo}R｜${(current.source==='db-preview'?'【DB予習】':'')+(current.name||current.condition||'')}`:'レース未選択';
 }
 function setupRaces(){
  state.races.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||(charaVenueOrder.indexOf(a.venue)-charaVenueOrder.indexOf(b.venue))||Number(a.raceNo)-Number(b.raceNo));
@@ -449,7 +482,7 @@ function v25FrameStyle(h,d){
  const nums=d.arr.map(q=>Number(q.h.number)).sort((a,b)=>a-b);
  const complete=nums.length<=18&&nums.every((v,i)=>v===i+1);
  const explicit=Number(h.waku??h.frame??h.frameNumber);
- const f=Number.isInteger(explicit)&&explicit>=1&&explicit<=8?explicit:complete?v25FrameNumber(Number(h.number),nums.length):null;
+ const f=race()?.source==='db-preview'?null:Number.isInteger(explicit)&&explicit>=1&&explicit<=8?explicit:complete?v25FrameNumber(Number(h.number),nums.length):null;
  const fills=['#ffffff','#222222','#d63840','#2876c3','#f3d13b','#258a49','#ef8b2c','#ec93b5'];
  const ink=['#252525','#ffffff','#ffffff','#ffffff','#292400','#ffffff','#222222','#29202a'];
  return {f,fill:f?fills[f-1]:'#d7dce0',ink:f?ink[f-1]:'#35424b',stroke:f===1?'#777':f===5?'#a68a1d':f===null?'#89949a':fills[f-1]};
@@ -461,8 +494,14 @@ function v28SafeRankBadge(h,r){
 }
 function render(){let r=race();if(!r){$('#tbody').innerHTML='<tr><td colspan="10">データなし</td></tr>';return;}state.raceId=r.id;$('#raceSel').value=r.id;updateRacePicker();let horses=r.horses.filter(h=>h.name.includes(state.filter));let scored=horses.map(h=>({h,ix:ranks(r,h)}));if(state.hideMissing)scored=scored.filter(x=>KEYS.some(([k])=>x.ix[k]));
  let sorted=[...scored].sort((a,b)=>state.sort==='number'?(Number(a.h.number)||100)-(Number(b.h.number)||100):((b.ix[state.sort]?.index.value??-9999)-(a.ix[state.sort]?.index.value??-9999))|| (Number(a.h.number)||100)-(Number(b.h.number)||100));
- const isMix=state.surface==='all';$('#raceMeta').textContent=`${r.horses.length}頭 / 過去走${r.horses.reduce((n,h)=>n+eligible(r,h).length,0)}件 / ${r.date} / PDF掲載時点`+(isMix?' ・注意：芝ダ混在':'');
+ const isMix=state.surface==='all';$('#raceMeta').textContent=`${r.horses.length}頭 / 過去走${r.horses.reduce((n,h)=>n+eligible(r,h).length,0)}件 / ${r.date} / ${r.source==='db-preview'?'DB予習・馬番は出馬表時点':'PDF掲載時点'}`+(isMix?' ・注意：芝ダ混在':'');
  $('#stats').innerHTML=[['出走馬',`${r.horses.length}頭`,'指数のある馬と未出走馬を含む'],['過去走記録',r.horses.reduce((n,h)=>n+eligible(r,h).length,0),'現在の芝ダ・表示条件で絞った数'],['逃指数 ≥80',scored.filter(x=>(x.ix.nige?.index.value??-999)>=80).length,'過去に80以上を記録'],['脚指数 ≥80',scored.filter(x=>(x.ix.ashi?.index.value??-999)>=80).length,'過去に80以上を記録']].map(x=>`<div class="stat"><small>${x[0]}</small><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
+ const pi=$('#dbPreviewInfo');pi.hidden=r.source!=='db-preview';
+ if(!pi.hidden){const missing=r.horses.filter(h=>!h.previewInfo?.latestIndex),gaps=r.horses.filter(h=>h.previewInfo?.missing&&h.previewInfo?.latestIndex);
+  pi.textContent='【予習版】登録済み・確認できた最新5走のみ。最新の前走が未収録の場合があります。馬名一致で照合（血統登録番号は未確認）。馬番はMY KEIBA LABの出馬表時点（確定前は仮）。正式新聞で再確認してください。\n'+
+   '指数未確認：'+(missing.map(h=>h.number+' '+h.name).join('／')||'なし')+'\n'+
+   '既知の指数欠損：'+(gaps.map(h=>h.number+' '+h.name+'（最新指数 '+h.previewInfo.latestIndex+'）').join('／')||'なし');}
+ else pi.textContent='';
  $('#rankBasis').textContent='順位の基準：'+(state.span==='profile5'?'過去5走の加重平均（新しい順に5・4・3・2・1）':state.span==='last'?'直近の該当走':state.span==='3'?'過去3走の各指数最高値':'過去5走の各指数最高値')+'／'+(state.surface==='course'?'同じ芝・ダート':'芝・ダート混合（参考）');
  $('#ranks').innerHTML=KEYS.map(([k,v])=>{let top=[...scored].filter(x=>x.ix[k]).sort((a,b)=>b.ix[k].index.value-a.ix[k].index.value).slice(0,5);return `<div class="panel rankcard"><div class="ranktitle">${v}指数 TOP 5</div>${top.length?top.map((x,i)=>`<div class="rankline"><span class="name v27-rank-name"><span class="v27-rank-order">${i+1}.</span>${v28SafeRankBadge(x.h,r)}<span class="v27-rank-horse">${escapeHtml(x.h.name)}</span></span><b>${fmt(x.ix[k].index.value)}</b></div>`).join(''):'<p class="tiny">有効指数なし</p>'}</div>`}).join('');
  $('#tbody').innerHTML=sorted.length?sorted.map(({h,ix})=>`<tr><td><input type="checkbox" class="cmp" aria-label="${escapeHtml(h.name)}を比較" data-horse="${escapeHtml(h.name)}" ${state.selected.has(h.name)?'checked':''}></td><td><span class="horse" data-open="${escapeHtml(h.name)}"><span class="num">${escapeHtml(h.number)}</span>${escapeHtml(h.name)}</span><div class="tiny">${h.age}歳${h.sex}・${h.runs.length}走</div></td><td>${typePill(horseType(r,h))}</td>${KEYS.map(([k])=>`<td>${ind(ix[k]?.index)}${ix[k]?.index.adjusted?`<div class="cmpmeta">原${fmt(ix[k].index.rawValue)} → 仮補正</div>`:''}</td>`).join('')}<td>${escapeHtml(ix.ashi?.run?.where||ix.nige?.run?.where||'—')}</td><td><span class="tiny">${escapeHtml(h.rider||'')}</span>${h.flags?.length?`<div class="tiny">${h.flags.map(escapeHtml).join(' · ')}</div>`:''}</td></tr>`).join(''):'<tr><td colspan="10" id="empty">該当する馬がありません</td></tr>';
@@ -472,7 +511,7 @@ function getHorse(r,name){return r.horses.find(h=>h.name===name)}
 function renderDetails(r){const h=getHorse(r,state.activeHorse);if(!h){$('#detailLayer').innerHTML='';return}let a=h.runs;$('#detailLayer').innerHTML=`<div class="panel" style="padding:15px"><div class="heading"><h2>${escapeHtml(h.number)} ${escapeHtml(h.name)}｜全過去走</h2><button class="btn" id="closeDetail">閉じる ×</button></div><div class="detailmeta"><span class="pill">${h.age}歳${h.sex}</span><span class="typetag">${escapeHtml(horseType(r,h).short)}</span><span class="pill">${escapeHtml(h.rider)}</span><span class="pill">今回 ${escapeHtml(r.condition)}</span>${h.flags.map(x=>`<span class="pill">${escapeHtml(x)}</span>`).join('')}</div><p class="note">順位・着差・通過順・上がり・指数は、新聞の過去走をそのまま整理。<strong>芝ダが異なる過去走は行の色で区別せず、表記を確認してください。</strong></p><div class="history"><table><thead><tr><th>過去走</th><th>レース・馬場</th><th>結果</th><th>通過・上がり</th><th>逃</th><th>先</th><th>追</th><th>脚</th><th>ギア</th></tr></thead><tbody>${a.map(z=>`<tr><td>${z.seq}走前</td><td>${escapeHtml((z.date||'')+' '+(z.where||'')+' '+(z.surfaceDistance||'')+' '+(z.going||''))}<div class="tiny">${escapeHtml(z.summary||'')}</div></td><td>${z.finish||'—'}着 / 着差${z.margin??'—'}</td><td>${escapeHtml(z.passing||'—')} / ${z.final3f==null?'—':fmt(z.final3f)}</td>${KEYS.map(([k])=>`<td>${ind(z.indices?.[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="inlinehint" style="margin-top:10px">${escapeHtml(horseType(r,h).description)}。タイプに使ったのは直近の同一走であり、最高指数を寄せ集めたものではありません。正式キャラ名ではありません。</div></div>`;$('#closeDetail').onclick=()=>{state.activeHorse=null;renderDetails(r)}}
 function renderCompare(r){let horses=[...state.selected].map(name=>getHorse(r,name)).filter(Boolean);$('#compareArea').style.display=horses.length?'block':'none';if(!horses.length)return;$('#compareContent').innerHTML=`<div class="warn">異なる馬の最高指数が、同じ競馬場・距離・馬場で記録されたとは限りません。上限の目安として比較してください。</div><div style="overflow:auto"><table><thead><tr><th>馬名・キャラ</th>${KEYS.map(([k,v])=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${horses.map(h=>{let z=ranks(r,h);return `<tr><td><b>${escapeHtml(h.name)}</b><div class="cmpmeta">${escapeHtml(horseType(r,h).short)}</div></td>${KEYS.map(([k])=>{let item=z[k],v=item?.index.value;return `<td>${ind(item?.index)}<div class="bar"><span style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></span></div><div class="tiny">${item?escapeHtml((item.run.surfaceDistance||'')+' '+(item.run.where||'')+' '+(item.run.going||'')+' '+item.run.seq+'走前'):'記録なし'}</div></td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
 function download(filename,type,data){let a=document.createElement('a'),blob=new Blob([data],{type});a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2500)}
-function asCSV(){let r=race(),cols=['馬番','馬名','年齢','性','騎手','過去走数',...KEYS.flatMap(([k,v])=>[v+'指数',v+'ランク',v+'根拠走'])];let csv=[cols,...r.horses.map(h=>{let z=ranks(r,h);return [h.number,h.name,h.age,h.sex,h.rider,h.runs.length,...KEYS.flatMap(([k])=>[z[k]?.index.value??'',z[k]?.index.rank??'',z[k]?.run.raw??''])]})].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('CHARANIZE_'+r.date+'_'+r.venue+r.raceNo+'R.csv','text/csv;charset=utf-8','\uFEFF'+csv)}
+function asCSV(){let r=race(),cols=['馬番','馬名','年齢','性','騎手','過去走数',...KEYS.flatMap(([k,v])=>[v+'指数',v+'ランク',v+'根拠走'])];let csv=[cols,...r.horses.map(h=>{let z=ranks(r,h);return [h.number,h.name,h.age,h.sex,h.rider,h.runs.length,...KEYS.flatMap(([k])=>[z[k]?.index.value??'',z[k]?.index.rank??'',z[k]?.run.raw??''])]})].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download((r.source==='db-preview'?'CHARANIZE_DB予習_':'CHARANIZE_')+r.date+'_'+r.venue+r.raceNo+'R.csv','text/csv;charset=utf-8','\uFEFF'+csv)}
 $('#raceSel').onchange=e=>{state.raceId=e.target.value;state.selected.clear();state.activeHorse=null;render()};
 $('#raceNavigator').onclick=e=>{
  const btn=e.target.closest('button.racePickButton');if(!btn)return;
@@ -484,7 +523,7 @@ $('#raceNavigator').onclick=e=>{
  if(!target||target.id===current.id)return;
  $('#raceSel').value=target.id;
  $('#raceSel').dispatchEvent(new Event('change',{bubbles:true}));
-};$('#surfaceSel').onchange=e=>{state.surface=e.target.value;render()};$('#spanSel').onchange=e=>{state.span=e.target.value;render()};$('#horseSearch').oninput=e=>{state.filter=e.target.value.trim();render()};$('#hideMissing').onchange=e=>{state.hideMissing=e.target.checked;render()};$('#tabs').onclick=e=>{let x=e.target.closest('button[data-sort]');if(x){state.sort=x.dataset.sort;render()}};$('#tbody').onclick=e=>{let el=e.target.closest('[data-open]');if(el){state.activeHorse=el.dataset.open;renderDetails(race());$('#detailLayer').scrollIntoView({behavior:'smooth',block:'start'})}};$('#tbody').onchange=e=>{let el=e.target.closest('input.cmp');if(el){if(el.checked)state.selected.add(el.dataset.horse);else state.selected.delete(el.dataset.horse);renderCompare(race())}};$('#clearCmp').onclick=()=>{state.selected.clear();render()};$('#csvBtn').onclick=asCSV;$('#jsonBtn').onclick=()=>download('CHARANIZE_解析データ.json','application/json;charset=utf-8',JSON.stringify({format:'charanize-viewer-v1',races:state.races},null,1));
+};$('#surfaceSel').onchange=e=>{state.surface=e.target.value;render()};$('#spanSel').onchange=e=>{state.span=e.target.value;render()};$('#horseSearch').oninput=e=>{state.filter=e.target.value.trim();render()};$('#hideMissing').onchange=e=>{state.hideMissing=e.target.checked;render()};$('#tabs').onclick=e=>{let x=e.target.closest('button[data-sort]');if(x){state.sort=x.dataset.sort;render()}};$('#tbody').onclick=e=>{let el=e.target.closest('[data-open]');if(el){state.activeHorse=el.dataset.open;renderDetails(race());$('#detailLayer').scrollIntoView({behavior:'smooth',block:'start'})}};$('#tbody').onchange=e=>{let el=e.target.closest('input.cmp');if(el){if(el.checked)state.selected.add(el.dataset.horse);else state.selected.delete(el.dataset.horse);renderCompare(race())}};$('#clearCmp').onclick=()=>{state.selected.clear();render()};$('#csvBtn').onclick=asCSV;$('#jsonBtn').onclick=()=>download('CHARANIZE_解析データ.json','application/json;charset=utf-8',JSON.stringify({format:'charanize-viewer-v1',races:state.formalRaces},null,1));
 // PDF file import: on-device only, pdfjs-dist loaded from CDN at first use.
 function N(s){return (s||'').normalize('NFKC').replace(/[\u2007\u00a0]/g,' ').replace(/\s+/g,' ').trim()}
 function readValues(t){let ans={};for(let [k,j] of [['逃','nige'],['先','sen'],['追','tsui'],['脚','ashi'],['ギ','gear']]){let m=t.match(new RegExp(k+'\\s*([SABCDEFGZ/])\\s*(-?[0-9]+(?:\\.[0-9]+)?|/)?'));if(m)ans[j]={rank:m[1],value:m[2]&&m[2]!=='/'?Number(m[2]):null}}return ans}
@@ -679,11 +718,11 @@ $('#fileInput').onchange=async e=>{
    parsed=await parsePDF(file);
    incoming=parsed.races;
   }
-  let merged=window.CharanizeStorage.merge(state.races,incoming);
+  let merged=window.CharanizeStorage.merge(state.formalRaces,incoming);
   // Backups only add missing races. A replacement from a newly selected
   // newspaper is explicit, and partial races cannot replace fuller ones.
   if(!json&&merged.conflicts&&confirm('同じ開催日・開催場・Rに保存済みのレースが '+merged.conflicts+' 件あります。今回の指数新聞で更新しますか？ キャンセルしても未登録レースは追加します。')){
-   merged=window.CharanizeStorage.merge(state.races,incoming,true);
+   merged=window.CharanizeStorage.merge(state.formalRaces,incoming,true);
   }
   if(merged.added||merged.updated){
    setStatus('読込成功。端末に保存中…');
@@ -805,7 +844,7 @@ let baseMode='race';let order='number';let dataMarker=null;
 const fmtVal=v=>v==null?'—':Number(v).toFixed(1);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function whereSurface(z){return /^芝/.test(z.surfaceDistance||'')?'芝':/^ダ/.test(z.surfaceDistance||'')?'ダ':null}
-function getDist(z){const m=(z.surfaceDistance||'').match(/^[芝ダ](\d+)$/);return m?Number(m[1])*100:null}
+function getDist(z){const m=(z.surfaceDistance||'').match(/^[芝ダ](\d+(?:\.\d+)?)$/);return m?(z.distance||Number(m[1])*100):null}
 function sourceRun(r,h){let runs=eligible(r,h);if(!runs.length)return null;return runs[0]}
 function getValues(r,h){let runs=eligible(r,h),data={};for(const [k] of labs){let valid=runs.filter(z=>z.indices?.[k]?.value!=null&&Number.isFinite(z.indices[k].value));if(!valid.length){data[k]={v:null,run:null};continue;}
 if(state.span==='profile5'){let ww=valid.map(z=>({z,w:Math.max(1,6-Math.min(5,z.seq||5))}));let sum=ww.reduce((a,t)=>a+t.w*t.z.indices[k].value,0),den=ww.reduce((a,t)=>a+t.w,0);data[k]={v:sum/den,run:valid[0],count:valid.length};continue;}
@@ -813,8 +852,8 @@ const chosen=state.span==='last'?valid[0]:valid.reduce((a,z)=>z.indices[k].value
 function groupDistance(d){if(d==null)return null;return d<=1300?'short':d<=1800?'mile':'long'}
 function measure(samps){const n=samps.length;if(n<4)return {n,mu:null,sd:null};let mu=samps.reduce((a,b)=>a+b,0)/n,variance=samps.reduce((a,b)=>a+(b-mu)**2,0)/n;return {n,mu,sd:Math.sqrt(variance)}}
 // Dedupe repeated race entries across newspaper appearances. Do not merge a horse's distinct races.
-function pool(){let out=[],keys=new Set();for(const r of state.races)for(const h of r.horses)for(const z of h.runs){const sf=whereSurface(z),dist=getDist(z);if(!sf||!dist)continue;let key=[h.name,z.date,z.where,z.surfaceDistance,z.going].join('|');if(keys.has(key))continue;keys.add(key);out.push({horse:h.name,z,sf,dist});}return out}
-function reference(r, horses, selected){let surf=(r.condition||'').charAt(0),dist=Number((r.condition||'').match(/\d+/)?.[0]);let poolData=pool();const byAxis={};const actualSurf=(surf==='芝'||surf==='ダ')?surf:'芝';
+function pool(){let out=[],keys=new Set();for(const r of state.formalRaces)for(const h of r.horses)for(const z of h.runs){const sf=whereSurface(z),dist=getDist(z);if(!sf||!dist)continue;let key=[h.name,z.date,z.where,z.surfaceDistance,z.going].join('|');if(keys.has(key))continue;keys.add(key);out.push({horse:h.name,z,sf,dist});}return out}
+function reference(r, horses, selected){let surf=(r.condition||'').charAt(0),dist=Number((r.condition||'').match(/\d+/)?.[0]);let poolData=pool();if(r.source==='db-preview'){const cutoff=r.date.replace(/-/g,'').slice(2);poolData=poolData.filter(o=>/^\d{6}$/.test(o.z.date||'')&&o.z.date<cutoff);}const byAxis={};const actualSurf=(surf==='芝'||surf==='ダ')?surf:'芝';
 for (const [k] of labs){let samples=[],basis='';if(baseMode==='race'){
  samples=horses.map(h=>getValues(r,h)[k].v).filter(v=>v!=null);basis='同レースの出走馬';
 } else {
@@ -1315,11 +1354,16 @@ function compactCharaText(){
  const clean=v=>String(v??'—').replace(/[\r\n|\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]+/g,' ').trim()||'—';
  const f=v=>Number.isFinite(v)?v.toFixed(1):'—';
  const pack=(values)=>values.join('/');
- const out=['【CHARANIZE LAB｜コンパクト相談 v2.0】',
+ const out=[r.source==='db-preview'?'【CHARANIZE LAB｜コンパクト相談 v2.0・DB予習版】':'【CHARANIZE LAB｜コンパクト相談 v2.0】',
  '開催：'+[r.date,r.venue,r.raceNo+'R',r.name,r.condition].map(clean).join(' ')+'／全'+d.arr.length+'頭',
  '画面②と同一標本。過去走は週次JSON。追＝負荷、—＝保留、*＝距離混合。',
  '同級標本：'+(co.valid?[co.className,co.scope,co.records+'走',co.horses+'頭',co.source==='db'?'DB LAB':'新聞'].join('／'):'保留 '+clean(co.reason)),
  '同級標本指数件数（逃/先/脚/ギ）：'+pack(axes.map(([k])=>co.stats?.[k]?.n??0))];
+ if(r.source==='db-preview'){
+  out.push('【未確定】出馬表時点の馬番。CHARANIZE DB LABと照合した登録済み最新5走。前走・未収録馬は未確認、最新新聞の代用ではない。正式新聞で更新すること。',
+   '馬番|馬名|最新収録指数日|最新確認走日|既知の指数欠損走数|照合');
+  for(const h of r.horses)out.push([h.number,h.name,h.previewInfo?.latestIndex||'—',h.previewInfo?.latestKnown||'—',h.previewInfo?.missing??0,h.previewInfo?.ambiguous?'照合保留':h.previewInfo?.latestIndex?'登録済み指数あり':'指数未確認'].map(clean).join('|'));
+ }
  if(co.dbReason)out.push('DB標本代替理由：'+clean(co.dbReason));
  for(const [k,label] of axes){
   const vs=d.arr.map(st=>v6ClassScore(st,co,k)).filter(Number.isFinite);
@@ -1350,7 +1394,7 @@ function compactCharaText(){
   const own=pack(dual.map(x=>f(x.ownSc.score)+'('+x.ownSc.sourceN+')'+(x.ownBroad?'*':'')));
   out.push([st.h.number,st.h.name,raw,cls,field,own,(()=>{const groups=new Map();dual.forEach((x,i)=>{const b=basis(x);if(!groups.has(b))groups.set(b,[]);groups.get(b).push(['逃','先','追','脚','ギ'][i]);});return groups.size===1?basis(dual[0]):[...groups].map(([b,ks])=>ks.join('')+':'+b).join('／');})(),all.filter(z=>charDualBand(getDist(z))===charDualBand(dist)).length+'/'+all.length].map(clean).join('|'));
  }
- out.push('■芝ダ混合参考TOP5（潜在能力チェック）','全出走馬・新聞過去5走・新しい順5〜1の加重平均。原指数のみ、コース換算なし。主評価・偏差値・構成比・v76/v77に反映しない。追は負荷。');
+ out.push('■芝ダ混合参考TOP5（潜在能力チェック）',(r.source==='db-preview'?'全出走馬・DB収録最新5走':'全出走馬・新聞過去5走')+'・新しい順5〜1の加重平均。原指数のみ、コース換算なし。主評価・偏差値・構成比・v76/v77に反映しない。追は負荷。');
  const mixed=r.horses.map(h=>{
   const runs=h.runs.filter(z=>['芝','ダ'].includes(whereSurface(z))&&z.seq>=1&&z.seq<=5);
   const same=runs.filter(z=>sameSurface(r,z)),other=runs.filter(z=>!sameSurface(r,z));

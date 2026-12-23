@@ -6,7 +6,7 @@
  let db, revision, ready;
  const validRaces=races=>Array.isArray(races)&&races.every(r=>r&&Array.isArray(r.horses)&&r.horses.every(h=>h&&Array.isArray(h.runs)));
  function validate(x){
-  if(!x||!Number.isSafeInteger(x.revision)||x.revision<0||!validRaces(x.races)||!Array.isArray(x.bench))
+  if(!x||!Number.isSafeInteger(x.revision)||x.revision<0||!validRaces(x.races)||!Array.isArray(x.bench)||(x.previews!==undefined&&(!validRaces(x.previews)||x.previews.some(r=>r.source!=='db-preview'))))
    throw Error('保存データの形式を確認できません。元のデータは変更していません');
   return x;
  }
@@ -77,7 +77,7 @@
   return JSON.stringify([norm(r.id)]);
  }
  function merge(existing,incoming,replace=false){
-  if(!validRaces(incoming)||!incoming.length)throw Error('解析JSONのレース形式が違います');
+  if(!validRaces(incoming)||!incoming.length||incoming.some(r=>r.source==='db-preview'))throw Error('正式な解析JSONのレース形式が違います。予習データはDBから再作成してください');
   const races=existing.slice(), positions=new Map(), ids=new Map();
   races.forEach((r,i)=>{
    const key=raceKey(r);

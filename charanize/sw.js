@@ -1,5 +1,5 @@
-const CACHE='charanize-lab-v38-coldmoon-class';
-const ASSETS=['./index.html','./storage-v1.js?v=20261204-idb','./db-cohort-bridge-v1.js?v=20261220-coldmoon','./manifest.webmanifest','./icon.svg'];
+const CACHE='charanize-lab-v39-db-preview';
+const ASSETS=['./index.html','./storage-v1.js?v=20261224-preview','./db-preview-v1.js?v=1','./db-cohort-bridge-v1.js?v=20261220-coldmoon','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
