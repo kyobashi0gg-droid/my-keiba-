@@ -181,7 +181,7 @@
 @media(max-width:950px){.v10Grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:475px){.v10Official{padding:13px 10px}.v10Grid{gap:7px}.v10Axis{padding:9px}.v10Axis .v10Num{font-size:26px}.v10Axis h3{font-size:13px}}
 
-/* v17: separated date → venue → race button navigation, linked to legacy race state. */
+/* v40: month → date → venue → race navigation, linked to existing race state. */
 .raceSelectPanel{padding:16px}
 .raceNavigator{background:#f8fbfb;border:1px solid #d9e9e8;border-radius:15px;padding:14px 15px;margin-bottom:14px}
 .raceNavigatorTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #e0eaea}
@@ -191,6 +191,8 @@
 .raceStepTitle{display:flex;align-items:center;gap:7px;margin-bottom:8px;color:#2b454e;font-size:13px}
 .raceStepNumber{border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;background:#166d69;color:#fff;font-size:12px;font-weight:800}
 .racePills{display:flex;flex-wrap:wrap;gap:8px}
+#raceMonthSel{width:100%;min-height:44px;font:inherit;font-size:15px;font-weight:750;color:#1b5453;background:#fff;border:1px solid #c9dcdb;border-radius:10px;padding:9px 12px;box-sizing:border-box}
+#raceMonthSel:focus-visible{outline:3px solid #7bbec1;outline-offset:2px}
 .racePickButton{font:inherit;font-size:13px;font-weight:750;background:#fff;color:#1b5453;border:1px solid #c9dcdb;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:42px;line-height:1.35;white-space:normal}
 .racePickButton[aria-pressed="true"]{background:#146a66;border-color:#146a66;color:white;box-shadow:0 2px 7px rgba(12,89,82,.14)}
 .racePickButton:focus-visible{outline:3px solid #7bbec1;outline-offset:2px}
@@ -219,7 +221,7 @@
 .charaDualDev p{color:#647d70;line-height:1.65;font-size:11px;margin:10px 0 0}
 </style>
 </head>
-<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v39</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
+<body><header><div class="wrap"><div class="brand"><div class="brandmark">▥</div><div><h1>CHARANIZE LAB <span style="font-size:12px;color:#90d4cb">v40</span></h1><div class="sub">MY KEIBA LABとは独立 ｜ 逃・先・追走負荷・脚・ギアの「キャラ」を見える化</div></div></div></div></header>
 <main class="wrap"><section class="panel" style="margin-top:12px;border-color:#8db8b1;background:#f2faf7"><b>CHARANIZE LAB（個人用・データ非公開）</b><p class="note">CHARANIZEの「指数新聞」PDF、または当サイトの解析済みJSONを読み込むと、公式指数水準と同クラス比較を表示します。読み込みデータはGitHub側には送信せず、お使いのブラウザ内に保存します。</p></section>
 <section class="panel filetools"><div class="tools"><div class="row"><label class="drop" title="PDFを選んで読み込み">📄 指数新聞PDF・解析JSONを取込む<input type="file" id="fileInput" disabled accept=".pdf,.json,.txt,application/pdf,application/json"/></label><button class="btn" id="csvBtn">表示中レースをCSV出力</button><button class="btn" id="jsonBtn" disabled>解析データを保存（正式分）</button></div><span id="status" aria-live="polite">端末の保存データを確認中…</span></div><p class="note" style="margin:9px 0 0">対応形式：<b>CHARANIZEの指数新聞PDF</b>／このビューアで出力した<b>解析JSON</b>。鈴木ショータPDF新聞（菊花賞G1.pdfなど）は別版型のため、CHARANIZEの逃・先・追・脚・ギア指数は取得できません。データは端末内に保存されます。別端末への移行やブラウザのデータ消去に備える場合は、解析JSONを書き出してください。</p></section>
 <section class="panel" style="border-color:#d5b66f;background:#fffbf1">
@@ -231,9 +233,10 @@
  <section class="panel raceSelectPanel" id="raceSelectPanel">
 <div class="raceNavigator" id="raceNavigator" aria-label="レースを選択">
   <div class="raceNavigatorTop"><strong>レース選択</strong><span id="pickedRace" aria-live="polite"></span></div>
-  <div class="raceStep"><div class="raceStepTitle"><span class="raceStepNumber">1</span><strong>日付</strong></div><div class="racePills" id="dayButtons" role="group" aria-label="開催日"></div></div>
-  <div class="raceStep"><div class="raceStepTitle"><span class="raceStepNumber">2</span><strong>開催場</strong></div><div class="racePills" id="venueButtons" role="group" aria-label="開催場"></div></div>
-  <div class="raceStep"><div class="raceStepTitle"><span class="raceStepNumber">3</span><strong>レース</strong></div><div class="raceGrid" id="raceButtons" role="group" aria-label="レース番号"></div></div>
+  <div class="raceStep"><label class="raceStepTitle" for="raceMonthSel"><span class="raceStepNumber">1</span><strong>開催月</strong></label><select id="raceMonthSel" aria-label="開催月"></select></div>
+  <div class="raceStep"><div class="raceStepTitle"><span class="raceStepNumber">2</span><strong>日付</strong></div><div class="racePills" id="dayButtons" role="group" aria-label="開催日"></div></div>
+  <div class="raceStep"><div class="raceStepTitle"><span class="raceStepNumber">3</span><strong>開催場</strong></div><div class="racePills" id="venueButtons" role="group" aria-label="開催場"></div></div>
+  <div class="raceStep"><div class="raceStepTitle"><span class="raceStepNumber">4</span><strong>レース</strong></div><div class="raceGrid" id="raceButtons" role="group" aria-label="レース番号"></div></div>
 </div>
 <select id="raceSel" hidden aria-hidden="true" tabindex="-1"></select>
 <div class="controls"><div class="control"><label for="surfaceSel">参照する過去走</label><select id="surfaceSel"><option value="course">今回と同じ芝・ダ</option><option value="all">芝・ダ両方（参考）</option></select></div><div class="control"><label for="spanSel">指数の集計方法</label><select id="spanSel"><option value="profile5" selected>過去5走の加重平均（基本）</option><option value="last">直近の該当走</option><option value="max">過去5走の各指数最高</option><option value="3">過去3走の最高</option></select></div><div class="control"><label for="horseSearch">馬名で絞る</label><input type="search" id="horseSearch" placeholder="馬名を入力"/></div></div><div class="row" style="margin-top:11px"><label class="switch"><input id="hideMissing" type="checkbox"/> 記録なしの馬を非表示</label><span class="note" id="raceMeta"></span></div><div id="dbPreviewInfo" class="note" hidden style="margin:10px 0;color:#8a5a17;white-space:pre-wrap"></div></section>
@@ -450,13 +453,32 @@ function charaDateLabel(date){const m=String(date||'').match(/^(\d{4})-(\d{2})-(
 const charaVenueOrder=['東京','中山','京都','阪神','中京','新潟','小倉','福島','札幌','函館'];
 function charaOrderedVenues(races){return [...new Set(races.map(r=>r.venue).filter(Boolean))].sort((a,b)=>{let i=charaVenueOrder.indexOf(a),j=charaVenueOrder.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,'ja')})}
 function charaRaceCourseLabel(r){const c=parseTargetCourse(r);return c?`${c.surface==='ダ'?'ダート':c.surface==='障'?'障害':'芝'}${c.distance}m`:'条件未確認'}
+// Navigation is derived only from saved display races; nothing is deleted or resaved.
+function charaMonthKey(date){const m=String(date||'').match(/^(\d{4})-(0[1-9]|1[0-2])-\d{2}$/);return m?m[1]+'-'+m[2]:''}
+function charaMonthLabel(month){return month?month.slice(0,4)+'年'+Number(month.slice(5))+'月':'開催月不明'}
+function charaSavedDays(races){return [...new Set(races.map(r=>String(r.date||'')))].sort().reverse()}
+function charaDaysByMonth(races){
+ const groups=new Map();
+ for(const d of charaSavedDays(races)){const m=charaMonthKey(d);if(!groups.has(m))groups.set(m,[]);groups.get(m).push(d);}
+ return groups;
+}
+function charaRaceForDate(date,current){
+ const candidates=state.races.filter(r=>String(r.date||'')===date);
+ const venue=candidates.some(r=>r.venue===current?.venue)?current.venue:charaOrderedVenues(candidates)[0];
+ const same=candidates.filter(r=>r.venue===venue).sort((a,b)=>Number(a.raceNo)-Number(b.raceNo));
+ return same.find(r=>Number(r.raceNo)===Number(current?.raceNo))||same[0]||candidates[0];
+}
 function updateRacePicker(){
- const current=race(),days=[...new Set(state.races.map(r=>r.date).filter(Boolean))].sort().reverse();
- const d=current?.date,v=current?.venue;
+ const current=race(),groups=charaDaysByMonth(state.races);
+ const d=String(current?.date||''),v=current?.venue,month=charaMonthKey(d);
+ const select=$('#raceMonthSel'),months=[...groups.keys()].sort().reverse();
+ select.innerHTML=months.length?months.map(m=>`<option value="${escapeHtml(m)}">${escapeHtml(charaMonthLabel(m))}（${groups.get(m).length}日）</option>`).join(''):'<option value="">保存済み開催なし</option>';
+ select.disabled=!months.length;select.value=month;
+ const days=groups.get(month)||[];
  $('#dayButtons').innerHTML=days.length?days.map(x=>`<button type="button" class="racePickButton" data-pick-date="${escapeHtml(x)}" aria-pressed="${x===d}">${escapeHtml(charaDateLabel(x))}</button>`).join(''):'<span class="note">新聞PDFを読み込んでください</span>';
- const venues=charaOrderedVenues(state.races.filter(r=>r.date===d));
+ const venues=charaOrderedVenues(state.races.filter(r=>String(r.date||'')===d));
  $('#venueButtons').innerHTML=venues.map(x=>`<button type="button" class="racePickButton" data-pick-venue="${escapeHtml(x)}" aria-pressed="${x===v}">${escapeHtml(x)}</button>`).join('');
- const races=state.races.filter(r=>r.date===d&&r.venue===v).sort((a,b)=>Number(a.raceNo)-Number(b.raceNo));
+ const races=state.races.filter(r=>String(r.date||'')===d&&r.venue===v).sort((a,b)=>Number(a.raceNo)-Number(b.raceNo));
  $('#raceButtons').innerHTML=races.map(x=>`<button type="button" class="racePickButton" data-pick-race="${escapeHtml(x.id)}" aria-pressed="${x.id===current?.id}" aria-label="${escapeHtml(x.raceNo+'R '+(x.name||'')+' '+(x.condition||''))}"><b>${escapeHtml(x.raceNo)}R</b><small>${escapeHtml((x.source==='db-preview'?'【DB予習】':'')+(x.name||''))}</small><small class="raceCourseLabel">${escapeHtml(charaRaceCourseLabel(x))}</small></button>`).join('');
  $('#pickedRace').textContent=current?`${charaDateLabel(current.date)} ${current.venue}${current.raceNo}R｜${(current.source==='db-preview'?'【DB予習】':'')+(current.name||current.condition||'')}`:'レース未選択';
 }
@@ -513,12 +535,19 @@ function renderCompare(r){let horses=[...state.selected].map(name=>getHorse(r,na
 function download(filename,type,data){let a=document.createElement('a'),blob=new Blob([data],{type});a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2500)}
 function asCSV(){let r=race(),cols=['馬番','馬名','年齢','性','騎手','過去走数',...KEYS.flatMap(([k,v])=>[v+'指数',v+'ランク',v+'根拠走'])];let csv=[cols,...r.horses.map(h=>{let z=ranks(r,h);return [h.number,h.name,h.age,h.sex,h.rider,h.runs.length,...KEYS.flatMap(([k])=>[z[k]?.index.value??'',z[k]?.index.rank??'',z[k]?.run.raw??''])]})].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download((r.source==='db-preview'?'CHARANIZE_DB予習_':'CHARANIZE_')+r.date+'_'+r.venue+r.raceNo+'R.csv','text/csv;charset=utf-8','\uFEFF'+csv)}
 $('#raceSel').onchange=e=>{state.raceId=e.target.value;state.selected.clear();state.activeHorse=null;render()};
+$('#raceMonthSel').onchange=e=>{
+ const days=charaDaysByMonth(state.races).get(e.target.value);
+ if(!days?.length)return;
+ const target=charaRaceForDate(days[0],race());
+ if(!target)return;
+ $('#raceSel').value=target.id;$('#raceSel').dispatchEvent(new Event('change',{bubbles:true}));
+};
 $('#raceNavigator').onclick=e=>{
  const btn=e.target.closest('button.racePickButton');if(!btn)return;
  const current=race();if(!current)return;
  let target;
- if(btn.dataset.pickDate!==undefined){let candidates=state.races.filter(r=>r.date===btn.dataset.pickDate),venue=candidates.some(r=>r.venue===current.venue)?current.venue:charaOrderedVenues(candidates)[0];let same=candidates.filter(r=>r.venue===venue);target=same.find(r=>r.raceNo===current.raceNo)||same[0]}
- else if(btn.dataset.pickVenue!==undefined){let same=state.races.filter(r=>r.date===current.date&&r.venue===btn.dataset.pickVenue);target=same.find(r=>r.raceNo===current.raceNo)||same[0]}
+ if(btn.dataset.pickDate!==undefined){target=charaRaceForDate(btn.dataset.pickDate,current)}
+ else if(btn.dataset.pickVenue!==undefined){let same=state.races.filter(r=>String(r.date||'')===String(current.date||'')&&r.venue===btn.dataset.pickVenue);target=same.find(r=>r.raceNo===current.raceNo)||same[0]}
  else if(btn.dataset.pickRace!==undefined){target=state.races.find(r=>r.id===btn.dataset.pickRace)}
  if(!target||target.id===current.id)return;
  $('#raceSel').value=target.id;

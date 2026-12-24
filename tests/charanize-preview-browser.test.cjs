@@ -22,13 +22,15 @@ test('mobile preview, consultation, reload and official import are isolated', {t
   const workspace={revision:1,raw:JSON.stringify({races:[current]})};
   const run={seq:1,date:'261129',where:'中9R',surfaceDistance:'芝16',going:'良',finish:3,indices:{nige:{rank:'B',value:88},sen:{rank:'B',value:88},tsui:{rank:'/',value:null},ashi:{rank:'B',value:88},gear:{rank:'B',value:88}},summary:'1勝'};
   const old={id:'2026-12-20|中山|9',date:'2026-12-20',venue:'中山',raceNo:9,name:'1勝クラス',condition:'芝1600m',horses:[{number:'1',name:'既存馬',runs:[run]}]};
-  const formal={revision:3,races:[old],bench:[]};
+  const nov={...old,id:'2026-11-29|阪神|9',date:'2026-11-29',venue:'阪神',horses:[{...old.horses[0],name:'十一月の馬'}]};
+  const prior={...old,id:'2025-12-28|中山|9',date:'2025-12-28',horses:[{...old.horses[0],name:'前年の馬'}]};
+  const formal={revision:3,races:[prior,nov,old],bench:[]};
   async function write(name,store,key,val){return new Promise((ok,no)=>{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>q.result.createObjectStore(store);q.onsuccess=()=>{const db=q.result,t=db.transaction(store,'readwrite');t.objectStore(store).put(val,key);t.oncomplete=()=>{db.close();ok()};t.onerror=no};q.onerror=no})}
   await write('my-keiba-race-workspace-v1','workspace','active',workspace);
   await write('CHARANIZE_DB_LAB_PRIVATE_V1','settings','private-pack',pack);
   await write('charanize-lab-workspace-v1','workspace','active',formal);
   await new Promise((ok,no)=>{const q=indexedDB.open('my-keiba-horse-db-v1',1);q.onupgradeneeded=()=>{q.result.createObjectStore('horses',{keyPath:'key'});q.result.createObjectStore('runs',{keyPath:'id'}).createIndex('horseKey','horseKey')};q.onsuccess=()=>{const db=q.result,t=db.transaction(['horses','runs'],'readwrite');t.objectStore('horses').put({key:'test0',name:'テスト0'});t.objectStore('runs').put({id:'r1',horseKey:'test0',date:'2026-12-19',track:'中山',surface:'芝',distance:1600});t.oncomplete=()=>{db.close();ok()};t.onerror=no};q.onerror=no});
-  return {pack,workspace,formal,old};
+  return {pack,workspace,formal,old,nov,prior};
  });
  await page.goto(url+'/charanize/');
  await page.locator('#dbPreviewBtn').waitFor();await page.waitForFunction(()=>!document.getElementById('dbPreviewBtn').disabled);
@@ -36,6 +38,18 @@ test('mobile preview, consultation, reload and official import are isolated', {t
  await page.waitForFunction(()=>document.getElementById('dbPreviewStatus').textContent.includes('予習 1レース'));
  assert.match(await page.locator('#dbPreviewInfo').innerText(),/未登録馬/);
  assert.match(await page.locator('#raceMeta').innerText(),/DB予習/);
+ assert.match(await page.locator('#pickedRace').innerText(),/DB予習/);
+ assert.deepEqual(await page.locator('#raceMonthSel option').evaluateAll(a=>a.map(o=>o.value)),['2026-12','2026-11','2025-12']);
+ assert.deepEqual(await page.locator('[data-pick-date]').evaluateAll(a=>a.map(o=>o.dataset.pickDate)),['2026-12-26','2026-12-20']);
+ await page.locator('#raceMonthSel').selectOption('2026-11');
+ assert.deepEqual(await page.locator('[data-pick-date]').evaluateAll(a=>a.map(o=>o.dataset.pickDate)),['2026-11-29']);
+ assert.match(await page.locator('#tbody').innerText(),/十一月の馬/);
+ await page.locator('#raceMonthSel').selectOption('2025-12');
+ assert.match(await page.locator('#tbody').innerText(),/前年の馬/);
+ await page.locator('#raceMonthSel').selectOption('2026-12');
+ await page.locator('[data-pick-date="2026-12-20"]').click();
+ assert.match(await page.locator('#tbody').innerText(),/既存馬/);
+ await page.locator('[data-pick-date="2026-12-26"]').click();
  assert.match(await page.locator('#pickedRace').innerText(),/DB予習/);
  await page.locator('#compactCharaCopy').click();
  const consult=await page.locator('#compactCharaText').inputValue();
@@ -52,9 +66,10 @@ test('mobile preview, consultation, reload and official import are isolated', {t
  assert.match(await page.locator('#pickedRace').innerText(),/中山9R/);
  await page.reload();await page.waitForFunction(()=>!document.getElementById('dbPreviewBtn').disabled);
  const saved=await page.evaluate(async()=>{async function get(name,store,key){return new Promise((ok,no)=>{const q=indexedDB.open(name,1);q.onsuccess=()=>{const db=q.result,r=db.transaction(store,'readonly').objectStore(store).get(key);r.onsuccess=()=>{db.close();ok(r.result)};r.onerror=no};q.onerror=no})}return {formal:await get('charanize-lab-workspace-v1','workspace','active'),pack:await get('CHARANIZE_DB_LAB_PRIVATE_V1','settings','private-pack'),workspace:await get('my-keiba-race-workspace-v1','workspace','active')};});
- assert.deepEqual(saved.formal.races,[fixtures.old,newOfficial]);assert.equal(saved.formal.previews.length,1);assert.equal(saved.formal.previews[0].horses[0].runs[0].indices.sen.value,null);
+ assert.deepEqual(saved.formal.races,[...fixtures.formal.races,newOfficial]);assert.equal(saved.formal.previews.length,1);assert.equal(saved.formal.previews[0].horses[0].runs[0].indices.sen.value,null);
  assert.deepEqual(saved.workspace,fixtures.workspace);assert.deepEqual(saved.pack,fixtures.pack);
  assert.doesNotMatch(await page.locator('#pickedRace').innerText(),/DB予習/);
+ await page.locator('#raceMonthSel').selectOption('2026-11');assert.match(await page.locator('#tbody').innerText(),/十一月の馬/);
  assert.deepEqual(errors,[]);
  }finally{await browser?.close();await new Promise(ok=>server.close(ok));}
 });

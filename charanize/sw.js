@@ -1,4 +1,4 @@
-const CACHE='charanize-lab-v39-db-preview';
+const CACHE='charanize-lab-v40-month-picker';
 const ASSETS=['./index.html','./storage-v1.js?v=20261224-preview','./db-preview-v1.js?v=1','./db-cohort-bridge-v1.js?v=20261220-coldmoon','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
