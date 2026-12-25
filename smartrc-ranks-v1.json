@@ -44335,6 +44335,1768 @@
           "tenTime": 35.4
         }
       ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "中山",
+      "raceNo": 7,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "オリオアルセーリオ",
+          "tenPast1f": 13,
+          "tenPrev1f": 13.6,
+          "tenPattern": 30,
+          "tenRank": null,
+          "agariRank": 6,
+          "tenTime": 36.6
+        },
+        {
+          "number": 2,
+          "name": "ピースフルマインド",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.9,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.6
+        },
+        {
+          "number": 3,
+          "name": "ディアボリカドンナ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 12.7,
+          "tenPattern": 15,
+          "tenRank": 2,
+          "agariRank": 9,
+          "tenTime": 35.2
+        },
+        {
+          "number": 4,
+          "name": "ジャグアール",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 14,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 37.3
+        },
+        {
+          "number": 5,
+          "name": "マジックファイヤー",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 13.6,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.3
+        },
+        {
+          "number": 6,
+          "name": "レイヒストリコ",
+          "tenPast1f": 13,
+          "tenPrev1f": 14,
+          "tenPattern": 0,
+          "tenRank": 9,
+          "agariRank": null,
+          "tenTime": 36.2
+        },
+        {
+          "number": 7,
+          "name": "マイネルアウルム",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 14.1,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 3,
+          "tenTime": 37.3
+        },
+        {
+          "number": 8,
+          "name": "サトノマティーニ",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 13.2,
+          "tenPattern": 0,
+          "tenRank": 3,
+          "agariRank": 6,
+          "tenTime": 35.5
+        },
+        {
+          "number": 9,
+          "name": "マイネルシンベリン",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.7,
+          "tenPattern": 30,
+          "tenRank": 6,
+          "agariRank": null,
+          "tenTime": 36.1
+        },
+        {
+          "number": 10,
+          "name": "ゴンファロニエーレ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.3,
+          "tenPattern": 15,
+          "tenRank": 3,
+          "agariRank": 6,
+          "tenTime": 35.5
+        },
+        {
+          "number": 11,
+          "name": "ヴィジョンメーカー",
+          "tenPast1f": 13.1,
+          "tenPrev1f": 13.1,
+          "tenPattern": 50,
+          "tenRank": 5,
+          "agariRank": 4,
+          "tenTime": 35.8
+        },
+        {
+          "number": 12,
+          "name": "コスモナエマ",
+          "tenPast1f": 12.3,
+          "tenPrev1f": 12.5,
+          "tenPattern": 15,
+          "tenRank": 1,
+          "agariRank": 5,
+          "tenTime": 34.8
+        },
+        {
+          "number": 13,
+          "name": "グランアルト",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 14,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.4
+        },
+        {
+          "number": 14,
+          "name": "タイキアロハ",
+          "tenPast1f": 13.4,
+          "tenPrev1f": 14.3,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.2
+        },
+        {
+          "number": 15,
+          "name": "ポッドクロス",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 12.9,
+          "tenPattern": 15,
+          "tenRank": 6,
+          "agariRank": 2,
+          "tenTime": 36.1
+        },
+        {
+          "number": 16,
+          "name": "ジワタネホ",
+          "tenPast1f": 13.3,
+          "tenPrev1f": 13.3,
+          "tenPattern": 30,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.6
+        },
+        {
+          "number": 17,
+          "name": "イリュストル",
+          "tenPast1f": 13.1,
+          "tenPrev1f": 13.6,
+          "tenPattern": 0,
+          "tenRank": 6,
+          "agariRank": null,
+          "tenTime": 36.1
+        },
+        {
+          "number": 18,
+          "name": "リリエンフェルト",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 15.1,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.2
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "中山",
+      "raceNo": 8,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "ヤヌステソーロ",
+          "tenPast1f": null,
+          "tenPrev1f": null,
+          "tenPattern": null,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": null
+        },
+        {
+          "number": 2,
+          "name": "ヤングアメリカンズ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.2,
+          "tenPattern": 0,
+          "tenRank": 6,
+          "agariRank": 2,
+          "tenTime": 36.8
+        },
+        {
+          "number": 3,
+          "name": "モンスターラッシュ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.2,
+          "tenPattern": 30,
+          "tenRank": 3,
+          "agariRank": 4,
+          "tenTime": 35.8
+        },
+        {
+          "number": 4,
+          "name": "クライングナウ",
+          "tenPast1f": 13.5,
+          "tenPrev1f": 14.2,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 38
+        },
+        {
+          "number": 5,
+          "name": "タマモトリノ",
+          "tenPast1f": 13.3,
+          "tenPrev1f": null,
+          "tenPattern": 0,
+          "tenRank": 7,
+          "agariRank": 8,
+          "tenTime": 37.1
+        },
+        {
+          "number": 6,
+          "name": "アルティテュード",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 12.9,
+          "tenPattern": 50,
+          "tenRank": 7,
+          "agariRank": null,
+          "tenTime": 37.1
+        },
+        {
+          "number": 7,
+          "name": "コズミックボックス",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 12.4,
+          "tenPattern": 15,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": null
+        },
+        {
+          "number": 8,
+          "name": "ジェネチェン",
+          "tenPast1f": 13,
+          "tenPrev1f": null,
+          "tenPattern": null,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": null
+        },
+        {
+          "number": 9,
+          "name": "リュミナーズ",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 13.5,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 37.3
+        },
+        {
+          "number": 10,
+          "name": "サルファー",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.6,
+          "tenPattern": 50,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 35.3
+        },
+        {
+          "number": 11,
+          "name": "エフハリスト",
+          "tenPast1f": 13,
+          "tenPrev1f": 13,
+          "tenPattern": 0,
+          "tenRank": 5,
+          "agariRank": 2,
+          "tenTime": 36.3
+        },
+        {
+          "number": 12,
+          "name": "ピードモント",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 14.5,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 37.3
+        },
+        {
+          "number": 13,
+          "name": "ベルバロン",
+          "tenPast1f": null,
+          "tenPrev1f": null,
+          "tenPattern": null,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": null
+        },
+        {
+          "number": 14,
+          "name": "シンギュラリティ",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.6,
+          "tenPattern": 0,
+          "tenRank": 4,
+          "agariRank": 1,
+          "tenTime": 36.1
+        },
+        {
+          "number": 15,
+          "name": "エルクレスタワー",
+          "tenPast1f": 12.1,
+          "tenPrev1f": null,
+          "tenPattern": null,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": null
+        },
+        {
+          "number": 16,
+          "name": "オリジナルアポジー",
+          "tenPast1f": 13.1,
+          "tenPrev1f": 13.4,
+          "tenPattern": 15,
+          "tenRank": 1,
+          "agariRank": 7,
+          "tenTime": 35
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "中山",
+      "raceNo": 9,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "ララバニュルス",
+          "tenPast1f": 11.7,
+          "tenPrev1f": 13.2,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 35
+        },
+        {
+          "number": 2,
+          "name": "フェルミアーク",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 12.8,
+          "tenPattern": 0,
+          "tenRank": 4,
+          "agariRank": 3,
+          "tenTime": 33.4
+        },
+        {
+          "number": 3,
+          "name": "ヒラボクカレラ",
+          "tenPast1f": 11.9,
+          "tenPrev1f": null,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 35.5
+        },
+        {
+          "number": 4,
+          "name": "ドリーミングアップ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.5,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 34.8
+        },
+        {
+          "number": 5,
+          "name": "スミッコディスコ",
+          "tenPast1f": 12.3,
+          "tenPrev1f": 13.1,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 34.5
+        },
+        {
+          "number": 6,
+          "name": "カラヴァジェスティ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.5,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 35.6
+        },
+        {
+          "number": 7,
+          "name": "バシレウスシチー",
+          "tenPast1f": 11.7,
+          "tenPrev1f": 12.5,
+          "tenPattern": 50,
+          "tenRank": 6,
+          "agariRank": 8,
+          "tenTime": 33.9
+        },
+        {
+          "number": 8,
+          "name": "ガラベイヤ",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 13.6,
+          "tenPattern": 0,
+          "tenRank": 7,
+          "agariRank": 3,
+          "tenTime": 34.2
+        },
+        {
+          "number": 9,
+          "name": "マキシマムドライブ",
+          "tenPast1f": 11.6,
+          "tenPrev1f": 12,
+          "tenPattern": 15,
+          "tenRank": 5,
+          "agariRank": 7,
+          "tenTime": 33.7
+        },
+        {
+          "number": 10,
+          "name": "サクセスカラー",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 13.6,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 34.7
+        },
+        {
+          "number": 11,
+          "name": "マサノユニコーン",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 13.8,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.2
+        },
+        {
+          "number": 12,
+          "name": "アイルドリアン",
+          "tenPast1f": 11.8,
+          "tenPrev1f": 11.9,
+          "tenPattern": 15,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 33.1
+        },
+        {
+          "number": 13,
+          "name": "ヴェナートル",
+          "tenPast1f": 11.9,
+          "tenPrev1f": 12.4,
+          "tenPattern": 15,
+          "tenRank": 3,
+          "agariRank": null,
+          "tenTime": 33.2
+        },
+        {
+          "number": 14,
+          "name": "ゴールドスター",
+          "tenPast1f": 12,
+          "tenPrev1f": 13.1,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 35.3
+        },
+        {
+          "number": 15,
+          "name": "イスラコラソン",
+          "tenPast1f": 11.7,
+          "tenPrev1f": 11.8,
+          "tenPattern": 15,
+          "tenRank": 1,
+          "agariRank": null,
+          "tenTime": 32.7
+        },
+        {
+          "number": 16,
+          "name": "ルージュブリッツ",
+          "tenPast1f": 12.3,
+          "tenPrev1f": 12.5,
+          "tenPattern": 30,
+          "tenRank": 8,
+          "agariRank": null,
+          "tenTime": 34.4
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "中山",
+      "raceNo": 11,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "ノヴァヴェローチェ",
+          "tenPast1f": 12.3,
+          "tenPrev1f": 12.5,
+          "tenPattern": 30,
+          "tenRank": 3,
+          "agariRank": null,
+          "tenTime": 35.5
+        },
+        {
+          "number": 2,
+          "name": "オンユアマークス",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 14,
+          "tenPattern": 0,
+          "tenRank": 3,
+          "agariRank": 1,
+          "tenTime": 35.5
+        },
+        {
+          "number": 3,
+          "name": "デアグランツ",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 12.9,
+          "tenPattern": 0,
+          "tenRank": 3,
+          "agariRank": null,
+          "tenTime": 35.5
+        },
+        {
+          "number": 4,
+          "name": "ショウナンガレオン",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.5,
+          "tenPattern": 30,
+          "tenRank": null,
+          "agariRank": 2,
+          "tenTime": 36.6
+        },
+        {
+          "number": 5,
+          "name": "トロカアニマダ",
+          "tenPast1f": 13.3,
+          "tenPrev1f": 13.6,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 8,
+          "tenTime": 37.5
+        },
+        {
+          "number": 6,
+          "name": "サトノセブンス",
+          "tenPast1f": 13.2,
+          "tenPrev1f": 13.3,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 36.5
+        },
+        {
+          "number": 7,
+          "name": "ベルウッドディープ",
+          "tenPast1f": 13,
+          "tenPrev1f": 13.2,
+          "tenPattern": 0,
+          "tenRank": 7,
+          "agariRank": null,
+          "tenTime": 35.9
+        },
+        {
+          "number": 8,
+          "name": "ポルトブルー",
+          "tenPast1f": 12.3,
+          "tenPrev1f": 12.3,
+          "tenPattern": 15,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 35.3
+        },
+        {
+          "number": 9,
+          "name": "オンザボー",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.2,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.5
+        },
+        {
+          "number": 10,
+          "name": "キャピタルストーン",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 12.8,
+          "tenPattern": 30,
+          "tenRank": 6,
+          "agariRank": null,
+          "tenTime": 35.6
+        },
+        {
+          "number": 11,
+          "name": "スタースポット",
+          "tenPast1f": 13,
+          "tenPrev1f": 13,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.9
+        },
+        {
+          "number": 12,
+          "name": "ショウナンバトレニ",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 12.6,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": 2,
+          "tenTime": 36.5
+        },
+        {
+          "number": 13,
+          "name": "アゴルディーノ",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 13.4,
+          "tenPattern": 50,
+          "tenRank": 1,
+          "agariRank": 5,
+          "tenTime": 35.1
+        },
+        {
+          "number": 14,
+          "name": "ダノンカンタービレ",
+          "tenPast1f": 13.5,
+          "tenPrev1f": 13.5,
+          "tenPattern": 30,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 39.1
+        },
+        {
+          "number": 15,
+          "name": "ソブリオ",
+          "tenPast1f": 13.2,
+          "tenPrev1f": 13.2,
+          "tenPattern": 0,
+          "tenRank": 8,
+          "agariRank": 4,
+          "tenTime": 36.3
+        },
+        {
+          "number": 16,
+          "name": "アラータス",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 13.1,
+          "tenPattern": 30,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 36.8
+        },
+        {
+          "number": 17,
+          "name": "イドム",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 12.9,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "中山",
+      "raceNo": 12,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "チャリングクロス",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.9,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.9
+        },
+        {
+          "number": 2,
+          "name": "エコロレイズ",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.9,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 38.3
+        },
+        {
+          "number": 3,
+          "name": "ショウナンハヤナミ",
+          "tenPast1f": 13.2,
+          "tenPrev1f": 14.7,
+          "tenPattern": 0,
+          "tenRank": 5,
+          "agariRank": null,
+          "tenTime": 35.6
+        },
+        {
+          "number": 4,
+          "name": "ドッビアーコ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.6,
+          "tenPattern": 15,
+          "tenRank": 8,
+          "agariRank": null,
+          "tenTime": 36.2
+        },
+        {
+          "number": 5,
+          "name": "ウインデイジー",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 12.6,
+          "tenPattern": 15,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 34.9
+        },
+        {
+          "number": 6,
+          "name": "サトノクローク",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.2,
+          "tenPattern": 15,
+          "tenRank": 1,
+          "agariRank": 8,
+          "tenTime": 34.1
+        },
+        {
+          "number": 7,
+          "name": "ビーオンザカバー",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 14.1,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.8
+        },
+        {
+          "number": 8,
+          "name": "ウインルーティン",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 13.1,
+          "tenPattern": 0,
+          "tenRank": 7,
+          "agariRank": 5,
+          "tenTime": 35.8
+        },
+        {
+          "number": 9,
+          "name": "キンググローリー",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13.1,
+          "tenPattern": 15,
+          "tenRank": 3,
+          "agariRank": null,
+          "tenTime": 35
+        },
+        {
+          "number": 10,
+          "name": "ダカラフェスティヴ",
+          "tenPast1f": 13.2,
+          "tenPrev1f": 14.1,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 38.1
+        },
+        {
+          "number": 11,
+          "name": "ラージアンサンブル",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.5,
+          "tenPattern": 50,
+          "tenRank": 4,
+          "agariRank": 5,
+          "tenTime": 35.1
+        },
+        {
+          "number": 12,
+          "name": "サトノパトリオット",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 12.6,
+          "tenPattern": 50,
+          "tenRank": 6,
+          "agariRank": 4,
+          "tenTime": 35.7
+        },
+        {
+          "number": 13,
+          "name": "バレンタインガール",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 13.2,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 36.9
+        },
+        {
+          "number": 14,
+          "name": "バドリナート",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 12.7,
+          "tenPattern": 15,
+          "tenRank": 8,
+          "agariRank": 5,
+          "tenTime": 36.2
+        },
+        {
+          "number": 15,
+          "name": "ノラリクラリ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.7,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": 2,
+          "tenTime": 37.2
+        },
+        {
+          "number": 16,
+          "name": "ベトルス",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.5,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 3,
+          "tenTime": 36.6
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "阪神",
+      "raceNo": 7,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "ポッドフォルク",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 12.8,
+          "tenPattern": 50,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 35.6
+        },
+        {
+          "number": 2,
+          "name": "レディゴディヴァ",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 12.8,
+          "tenPattern": 15,
+          "tenRank": 1,
+          "agariRank": 3,
+          "tenTime": 35
+        },
+        {
+          "number": 3,
+          "name": "タガノヘラクレス",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 14.1,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.1
+        },
+        {
+          "number": 4,
+          "name": "クロノスバレット",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.4,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": 4,
+          "tenTime": 37.4
+        },
+        {
+          "number": 5,
+          "name": "メモリーグラス",
+          "tenPast1f": 12,
+          "tenPrev1f": 13.5,
+          "tenPattern": 0,
+          "tenRank": 3,
+          "agariRank": 2,
+          "tenTime": 35.7
+        },
+        {
+          "number": 6,
+          "name": "ファーマドール",
+          "tenPast1f": 12.8,
+          "tenPrev1f": null,
+          "tenPattern": null,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": null
+        },
+        {
+          "number": 7,
+          "name": "メイケイロゼッタ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.2,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.3
+        },
+        {
+          "number": 8,
+          "name": "テイエムパイロット",
+          "tenPast1f": 12,
+          "tenPrev1f": 13.5,
+          "tenPattern": 15,
+          "tenRank": 7,
+          "agariRank": 5,
+          "tenTime": 36.6
+        },
+        {
+          "number": 9,
+          "name": "サンライズシュガー",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 12.8,
+          "tenPattern": 30,
+          "tenRank": 6,
+          "agariRank": null,
+          "tenTime": 36.4
+        },
+        {
+          "number": 10,
+          "name": "フランキーバローズ",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13,
+          "tenPattern": 15,
+          "tenRank": 5,
+          "agariRank": null,
+          "tenTime": 36.3
+        },
+        {
+          "number": 11,
+          "name": "ゼンエスポワール",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 13.3,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 37.1
+        },
+        {
+          "number": 12,
+          "name": "リヒトミューレ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.2,
+          "tenPattern": 0,
+          "tenRank": 4,
+          "agariRank": 7,
+          "tenTime": 35.9
+        },
+        {
+          "number": 13,
+          "name": "ビズロード",
+          "tenPast1f": 12.9,
+          "tenPrev1f": 13.8,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 37.4
+        },
+        {
+          "number": 14,
+          "name": "サパテアール",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13.1,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 38
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "阪神",
+      "raceNo": 8,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "ルミナレーヌ",
+          "tenPast1f": 13.1,
+          "tenPrev1f": 13.1,
+          "tenPattern": 0,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 35.5
+        },
+        {
+          "number": 2,
+          "name": "ニドヅケキンシ",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 12.9,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.2
+        },
+        {
+          "number": 3,
+          "name": "サンタンジェロ",
+          "tenPast1f": 12.3,
+          "tenPrev1f": null,
+          "tenPattern": 50,
+          "tenRank": 1,
+          "agariRank": 3,
+          "tenTime": 35.1
+        },
+        {
+          "number": 4,
+          "name": "メイショウセイクウ",
+          "tenPast1f": 13,
+          "tenPrev1f": 13,
+          "tenPattern": 30,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 35.9
+        },
+        {
+          "number": 5,
+          "name": "ウィエダンド",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13,
+          "tenPattern": 15,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 35.9
+        },
+        {
+          "number": 6,
+          "name": "マーゴットプレ",
+          "tenPast1f": 13.2,
+          "tenPrev1f": 13.4,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 2,
+          "tenTime": 36.2
+        },
+        {
+          "number": 7,
+          "name": "ドミナートル",
+          "tenPast1f": 13.1,
+          "tenPrev1f": 13.5,
+          "tenPattern": 0,
+          "tenRank": 3,
+          "agariRank": null,
+          "tenTime": 35.8
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "阪神",
+      "raceNo": 9,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "ポッドリプル",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.1,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 6,
+          "tenTime": 35.5
+        },
+        {
+          "number": 2,
+          "name": "ラヴオントップ",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 12.9,
+          "tenPattern": 50,
+          "tenRank": 4,
+          "agariRank": null,
+          "tenTime": 35.1
+        },
+        {
+          "number": 3,
+          "name": "ピカラ",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 12.7,
+          "tenPattern": 30,
+          "tenRank": 5,
+          "agariRank": 2,
+          "tenTime": 35.3
+        },
+        {
+          "number": 4,
+          "name": "スターオブロンドン",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13.8,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": 2,
+          "tenTime": 36.2
+        },
+        {
+          "number": 5,
+          "name": "セルジュバローズ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 12.5,
+          "tenPattern": 15,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 35.5
+        },
+        {
+          "number": 6,
+          "name": "ペルセア",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 12.8,
+          "tenPattern": 15,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.1
+        },
+        {
+          "number": 7,
+          "name": "ダノンモンテローザ",
+          "tenPast1f": 11.9,
+          "tenPrev1f": 13.4,
+          "tenPattern": 0,
+          "tenRank": 5,
+          "agariRank": 4,
+          "tenTime": 35.3
+        },
+        {
+          "number": 8,
+          "name": "ペプチドレオン",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 12.1,
+          "tenPattern": 30,
+          "tenRank": 2,
+          "agariRank": 4,
+          "tenTime": 34.8
+        },
+        {
+          "number": 9,
+          "name": "ジェイエルキャリア",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 13,
+          "tenPattern": 50,
+          "tenRank": 5,
+          "agariRank": 6,
+          "tenTime": 35.3
+        },
+        {
+          "number": 10,
+          "name": "グルーヴィーオン",
+          "tenPast1f": 12.3,
+          "tenPrev1f": null,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.3
+        },
+        {
+          "number": 11,
+          "name": "タガノアンファン",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 12.6,
+          "tenPattern": null,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": null
+        },
+        {
+          "number": 12,
+          "name": "ワーズワース",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13.6,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 36.6
+        },
+        {
+          "number": 13,
+          "name": "ヴィエントデコラ",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 12.9,
+          "tenPattern": 50,
+          "tenRank": 3,
+          "agariRank": null,
+          "tenTime": 34.9
+        },
+        {
+          "number": 14,
+          "name": "パンサーズ",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 12.4,
+          "tenPattern": 30,
+          "tenRank": 5,
+          "agariRank": 8,
+          "tenTime": 35.3
+        },
+        {
+          "number": 15,
+          "name": "タイニーワンダー",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 12.5,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 35.7
+        },
+        {
+          "number": 16,
+          "name": "ヴォルスター",
+          "tenPast1f": 11.9,
+          "tenPrev1f": 12.5,
+          "tenPattern": 15,
+          "tenRank": 1,
+          "agariRank": null,
+          "tenTime": 34.7
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "阪神",
+      "raceNo": 10,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "マーシヴィガラス",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 14.5,
+          "tenPattern": 0,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 36.2
+        },
+        {
+          "number": 2,
+          "name": "インザモーメント",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.7,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.1
+        },
+        {
+          "number": 3,
+          "name": "メイショウコガシラ",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 14.4,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 2,
+          "tenTime": 37.3
+        },
+        {
+          "number": 4,
+          "name": "タガノアニマシオン",
+          "tenPast1f": 13.3,
+          "tenPrev1f": 13.3,
+          "tenPattern": 30,
+          "tenRank": 3,
+          "agariRank": 1,
+          "tenTime": 36.3
+        },
+        {
+          "number": 5,
+          "name": "ルクスフレンジー",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 12.8,
+          "tenPattern": 50,
+          "tenRank": 6,
+          "agariRank": 3,
+          "tenTime": 36.9
+        },
+        {
+          "number": 6,
+          "name": "タガノアバンドーネ",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13.2,
+          "tenPattern": 50,
+          "tenRank": null,
+          "agariRank": 4,
+          "tenTime": 37.2
+        },
+        {
+          "number": 7,
+          "name": "オリーブグリーン",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 14.1,
+          "tenPattern": 30,
+          "tenRank": 5,
+          "agariRank": null,
+          "tenTime": 36.7
+        },
+        {
+          "number": 8,
+          "name": "サンライズケヴィン",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 12.7,
+          "tenPattern": 30,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.7
+        },
+        {
+          "number": 9,
+          "name": "ジャイアンバローズ",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 13.2,
+          "tenPattern": 30,
+          "tenRank": 3,
+          "agariRank": 5,
+          "tenTime": 36.3
+        },
+        {
+          "number": 10,
+          "name": "ルーラーリッチ",
+          "tenPast1f": 13,
+          "tenPrev1f": 13.5,
+          "tenPattern": 30,
+          "tenRank": 1,
+          "agariRank": null,
+          "tenTime": 36.1
+        },
+        {
+          "number": 11,
+          "name": "レッドイステル",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 12.9,
+          "tenPattern": 15,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 37
+        },
+        {
+          "number": 12,
+          "name": "メイショウシナノ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.8,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 38.2
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "阪神",
+      "raceNo": 11,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "カヴァレリッツォ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.4,
+          "tenPattern": 0,
+          "tenRank": 5,
+          "agariRank": null,
+          "tenTime": 34.4
+        },
+        {
+          "number": 2,
+          "name": "アルテヴェローチェ",
+          "tenPast1f": 12.3,
+          "tenPrev1f": 13.5,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 35.5
+        },
+        {
+          "number": 3,
+          "name": "ヤマニンアルリフラ",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 13.3,
+          "tenPattern": 0,
+          "tenRank": 5,
+          "agariRank": 7,
+          "tenTime": 34.4
+        },
+        {
+          "number": 4,
+          "name": "エーティーマクフィ",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13.3,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 3,
+          "tenTime": 34.6
+        },
+        {
+          "number": 5,
+          "name": "ダイヤモンドノット",
+          "tenPast1f": 11.8,
+          "tenPrev1f": 12.3,
+          "tenPattern": 50,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 34
+        },
+        {
+          "number": 6,
+          "name": "エコロヴァルツ",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 3,
+          "tenTime": 35
+        },
+        {
+          "number": 7,
+          "name": "ルガル",
+          "tenPast1f": 11.5,
+          "tenPrev1f": null,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 35
+        },
+        {
+          "number": 8,
+          "name": "シックスペンス",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 12.5,
+          "tenPattern": 30,
+          "tenRank": 3,
+          "agariRank": null,
+          "tenTime": 34.1
+        },
+        {
+          "number": 9,
+          "name": "マイネルチケット",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13.3,
+          "tenPattern": 0,
+          "tenRank": 7,
+          "agariRank": 7,
+          "tenTime": 34.5
+        },
+        {
+          "number": 10,
+          "name": "ヤンキーバローズ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.3,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 5,
+          "tenTime": 35.1
+        },
+        {
+          "number": 11,
+          "name": "トライアンフパス",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 12.9,
+          "tenPattern": 30,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 35
+        },
+        {
+          "number": 12,
+          "name": "ダノンマッキンリー",
+          "tenPast1f": 12.2,
+          "tenPrev1f": 13.5,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 34.7
+        },
+        {
+          "number": 13,
+          "name": "ウインマーベル",
+          "tenPast1f": 12.1,
+          "tenPrev1f": 12.3,
+          "tenPattern": 50,
+          "tenRank": 1,
+          "agariRank": null,
+          "tenTime": 33.9
+        },
+        {
+          "number": 14,
+          "name": "ヤブサメ",
+          "tenPast1f": 12.3,
+          "tenPrev1f": 13.3,
+          "tenPattern": 0,
+          "tenRank": 4,
+          "agariRank": 5,
+          "tenTime": 34.3
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "track": "阪神",
+      "raceNo": 12,
+      "revision": 1,
+      "source": "https://www.smartrc.jp/v3/",
+      "observedAt": "2026-12-25T08:27:34Z",
+      "tenPatternChecked": true,
+      "note": "事前取得。スマート出馬表のテン・上がりT順位、テンP、テン1FをJRA確定出馬表の馬番・馬名と全頭照合。順位・タイムの非表示はnull、確認済みテンP空欄は0。テンTとテンPの両方に数値がない馬のテンPは未確認（null）。",
+      "horses": [
+        {
+          "number": 1,
+          "name": "メイショウタクボク",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 13.8,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 6,
+          "tenTime": 36.5
+        },
+        {
+          "number": 2,
+          "name": "ノンブルドール",
+          "tenPast1f": 12.8,
+          "tenPrev1f": 14.2,
+          "tenPattern": 0,
+          "tenRank": 8,
+          "agariRank": null,
+          "tenTime": 35.9
+        },
+        {
+          "number": 3,
+          "name": "エンジェルボイス",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.7,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 8,
+          "tenTime": 36.9
+        },
+        {
+          "number": 4,
+          "name": "リガーレ",
+          "tenPast1f": 12.3,
+          "tenPrev1f": 12.8,
+          "tenPattern": 30,
+          "tenRank": 5,
+          "agariRank": 6,
+          "tenTime": 35.2
+        },
+        {
+          "number": 5,
+          "name": "グランドオーパス",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 12.6,
+          "tenPattern": 50,
+          "tenRank": 1,
+          "agariRank": null,
+          "tenTime": 34.5
+        },
+        {
+          "number": 6,
+          "name": "イーブンパー",
+          "tenPast1f": 13.7,
+          "tenPrev1f": 13.7,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 37.4
+        },
+        {
+          "number": 7,
+          "name": "ラッキーストーン",
+          "tenPast1f": 13.6,
+          "tenPrev1f": 14,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 37.1
+        },
+        {
+          "number": 8,
+          "name": "コスモグローリー",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.4,
+          "tenPattern": 0,
+          "tenRank": 8,
+          "agariRank": null,
+          "tenTime": 35.9
+        },
+        {
+          "number": 9,
+          "name": "アレンテージョ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.3,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": null,
+          "tenTime": 36.2
+        },
+        {
+          "number": 10,
+          "name": "ジーティーメティオ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 12.9,
+          "tenPattern": 15,
+          "tenRank": 2,
+          "agariRank": null,
+          "tenTime": 34.7
+        },
+        {
+          "number": 11,
+          "name": "マイリトルヒーロー",
+          "tenPast1f": 12.4,
+          "tenPrev1f": 13.2,
+          "tenPattern": 50,
+          "tenRank": 4,
+          "agariRank": null,
+          "tenTime": 35
+        },
+        {
+          "number": 12,
+          "name": "カラペルソナ",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 13.6,
+          "tenPattern": 0,
+          "tenRank": 7,
+          "agariRank": 3,
+          "tenTime": 35.6
+        },
+        {
+          "number": 13,
+          "name": "ピエタンツァ",
+          "tenPast1f": 13.4,
+          "tenPrev1f": 14,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 3,
+          "tenTime": 37
+        },
+        {
+          "number": 14,
+          "name": "アドマイヤシュラ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13.3,
+          "tenPattern": 15,
+          "tenRank": 8,
+          "agariRank": null,
+          "tenTime": 35.9
+        },
+        {
+          "number": 15,
+          "name": "オーバースタンド",
+          "tenPast1f": 12.6,
+          "tenPrev1f": 13.9,
+          "tenPattern": 0,
+          "tenRank": null,
+          "agariRank": 1,
+          "tenTime": 36
+        },
+        {
+          "number": 16,
+          "name": "サトノビダーヤ",
+          "tenPast1f": 12.7,
+          "tenPrev1f": 13,
+          "tenPattern": 15,
+          "tenRank": 6,
+          "agariRank": 3,
+          "tenTime": 35.3
+        },
+        {
+          "number": 17,
+          "name": "エレガンシア",
+          "tenPast1f": 12.5,
+          "tenPrev1f": 13.4,
+          "tenPattern": 15,
+          "tenRank": 3,
+          "agariRank": null,
+          "tenTime": 34.8
+        }
+      ]
     }
   ]
 }
