@@ -864,7 +864,7 @@ for(const id of ['v4target','v4aTrack','v4bTrack','v4aIndex','v4bIndex','v4aPace
 sync(true);
 })();
 </script>
-<script src="./db-cohort-bridge-v1.js?v=20261220-coldmoon"></script>
+<script src="./db-cohort-bridge-v1.js?v=20261226-galaxy"></script>
 <script>
 (()=>{'use strict';
 const labs=[['nige','逃'],['sen','先'],['tsui','追負'],['ashi','脚'],['gear','ギ']];
@@ -1046,7 +1046,7 @@ function v6Pool(){if(v6CacheRef!==state.races){v6PoolCache=pool();v6CacheRef=sta
 function v6IsJumpRace(r){return /障|[JＪ][GＧ][123１-３]|ジャンプ/.test(String(r?.name||''))}
 function v6Class(t){t=String(t||'').normalize('NFKC').replace(/ｸﾗｽ/g,'クラス');if(/障|[JＪ][GＧ][123１-３]|ジャンプ/.test(t))return null;
  if(/(?:G3|Ｇ３|GIII|GⅢ)/.test(t))return 'G3';if(/(?:G2|Ｇ２|GII|GⅡ)/.test(t))return 'G2';if(/(?:G1|Ｇ１|GI|GⅠ)/.test(t))return 'G1';
- if(/^(?:タンザナ(?:イト)?|コールド(?:ム(?:ーン)?)?)(?:S|ステークス)?H?$/.test(t.trim()))return 'OP/L';
+ if(/^(?:タンザナ(?:イト)?|ギャラク(?:シー)?|コールド(?:ム(?:ーン)?)?)(?:S|ステークス)?H?$/.test(t.trim()))return 'OP/L';
  if(/(?:OP|オープン|\(L\)|（L）|[ＳS]\(L\))/.test(t))return 'OP/L';
  if(/3勝/.test(t))return '3勝';if(/2勝/.test(t))return '2勝';if(/1勝/.test(t))return '1勝';
  if(/未勝利/.test(t))return '未勝利';if(/新馬/.test(t))return '新馬';return null;

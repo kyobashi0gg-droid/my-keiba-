@@ -90,7 +90,7 @@
     }
     gate.hidden = true;
     const script = document.createElement('script');
-    script.src = './app.js?v=20261220-coldmoon-class';
+    script.src = './app.js?v=20261226-galaxy-class';
     script.onerror = () => {
       gate.hidden = false;
       status.textContent = 'アプリ本体の読み込みに失敗しました。通信状態をご確認ください。';

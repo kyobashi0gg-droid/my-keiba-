@@ -950,7 +950,7 @@ function consultClassProfile(db,races,lapRuns,race,day,runners){
  const cls=v=>{
   const s=norm(v);if(/障|ジャンプ|JG[123]/i.test(s))return null;
   if(/G3|GIII/i.test(s))return 'G3';if(/G2|GII/i.test(s))return 'G2';if(/G1|GI/i.test(s))return 'G1';
-  if(/^(?:コールドム(?:ーン)?|タンザナ(?:イト)?)(?:S|ステークス)?H?$/.test(s))return 'OP/L';
+  if(/^(?:コールドム(?:ーン)?|タンザナ(?:イト)?|ギャラク(?:シー)?)(?:S|ステークス)?H?$/.test(s))return 'OP/L';
   if(/OP|オープン|\(L\)/i.test(s))return 'OP/L';
   return ['3勝','2勝','1勝','未勝利','新馬'].find(c=>s.includes(c))||null;
  };

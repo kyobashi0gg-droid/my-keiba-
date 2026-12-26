@@ -1,5 +1,5 @@
-const CACHE='charanize-lab-v40-month-picker';
-const ASSETS=['./index.html','./storage-v1.js?v=20261224-preview','./db-preview-v1.js?v=1','./db-cohort-bridge-v1.js?v=20261220-coldmoon','./manifest.webmanifest','./icon.svg'];
+const CACHE='charanize-lab-v41-galaxy-class';
+const ASSETS=['./index.html','./storage-v1.js?v=20261224-preview','./db-preview-v1.js?v=1','./db-cohort-bridge-v1.js?v=20261226-galaxy','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
