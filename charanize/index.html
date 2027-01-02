@@ -1088,7 +1088,20 @@ function v6Class(t){t=String(t||'').normalize('NFKC').replace(/ｸﾗｽ/g,'ク�
  if(/未勝利/.test(t))return '未勝利';if(/新馬/.test(t))return '新馬';return null;
 }
 function v6CandidateRuns(r,h){let target=(r.condition||'').charAt(0);return h.runs.filter(z=>target==='芝'||target==='ダ'?whereSurface(z)===target:false).filter(z=>z.seq<=5).sort((a,b)=>a.seq-b.seq);}
-function v6TargetClass(r){return v6Class(r.name)||null}
+// Named open races may change class between years. Only fill verified race cards;
+// explicit class labels always take priority, and unknown historical runs stay unknown.
+function v6TargetClass(r){
+ if(v6IsJumpRace(r))return null;
+ const explicit=v6Class(r?.name);if(explicit)return explicit;
+ const name=String(r?.name||'').normalize('NFKC').replace(/\s+/g,'');
+ const key=[r?.date,r?.venue,Number(r?.raceNo),String(r?.condition||'').normalize('NFKC').replace(/\s+/g,'')].join('|');
+ const known=[
+  ['2027-01-04|京都|10|ダ1800m',/^(?:初夢)(?:S|ステークス)?$/],
+  ['2027-01-04|中山|10|芝1600m',/^(?:ジュニア)(?:C|カップ)?$/],
+  ['2027-01-05|京都|11|芝3000m',/^(?:万葉)(?:S|ステークス)?H?$/]
+ ];
+ return known.some(([k,re])=>k===key&&re.test(name))?'OP/L':null;
+}
 function v6PaperClassCohort(r){if(v6IsJumpRace(r))return {className:null,valid:false,reason:'障害競走は平地指数のクラス比較対象外です'};let className=v6TargetClass(r),sf=(r.condition||'').charAt(0),dist=Number(((r.condition||'').match(/\d+/)||[])[0]);
  if(!className||!['芝','ダ'].includes(sf)||!dist)return {className,valid:false,reason:'開催クラスが不明、または芝ダ・距離を特定できません'};
  let cutoff=String(r.date||'').replace(/\D/g,'').slice(-6);let data=v6Pool().filter(o=>{const day=String(o.z.date||'').replace(/\D/g,'').slice(-6);return cutoff.length===6&&day.length===6&&day<cutoff&&o.sf===sf&&v6Class(o.z.summary?.split(' ')[0])===className}),chosen,scope;
