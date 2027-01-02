@@ -1,4 +1,4 @@
-const CACHE='charanize-lab-v42-blue-ui';
+const CACHE='charanize-lab-v43-class-fix';
 const ASSETS=['./index.html','./storage-v1.js?v=20261224-preview','./db-preview-v1.js?v=1','./db-cohort-bridge-v1.js?v=20261226-galaxy','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
